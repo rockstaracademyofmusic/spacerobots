@@ -8,18 +8,16 @@
 <script>
 /* ===== รายชื่อผู้ใช้ (ชื่อ + รหัสผ่าน) =====
    เพิ่มหรือเปลี่ยนผู้ใช้: เปิดไฟล์ set-password.html ใส่ชื่อกับรหัส แล้วคัดลอกบรรทัดที่ได้มาเพิ่มในรายการข้างล่างนี้
-   ชื่อต้องพิมพ์ตัวเล็ก (ภาษาไทยได้) (ผู้ดูแลในไฟล์คือ aong; ผู้ใช้อื่นให้ผู้ดูแลกดปุ่ม ครู ที่หน้าล็อกอินเพื่อเพิ่ม) */
+   ชื่อต้องพิมพ์ตัวเล็ก (ภาษาไทยได้) (ไม่มีผู้ใช้ฝังในไฟล์แล้ว: เข้าได้เฉพาะผู้ใช้ในฐานข้อมูลออนไลน์ Google Sheets) */
 window.WEDO_USERS = {
-  'aong': '9c0cc49224d57bfe2ba17e2c8e4acda7acaefba1d8620874b9df0638d0f88fab'
 };
 window.WEDO_FILE_USERS = window.WEDO_USERS;
-window.WEDO_ADMINS = ['aong'];
+window.WEDO_ADMINS = [];
 /* รหัสเข้าหน้าจัดการผู้ใช้ (แยกจากรหัสเข้าใช้งาน) */
 window.WEDO_ADMIN_HASH = 'f604116b899d118b6f57c65e8ca6c0ca0ada923e687f7eff1266f6bc6810aa75';
 window.__mergeUsers = function(){
   var m = {}, k, f = window.WEDO_FILE_USERS;
   for(k in f) m[k] = f[k];
-  try{ var l = JSON.parse(localStorage.getItem('wedo.users') || '{}'); for(k in l){ if(l[k] === null) delete m[k]; else if(typeof l[k] === 'string') m[k] = l[k]; } }catch(e){}
   /* ผู้ใช้จากฐานข้อมูลออนไลน์ (Google Sheets) ที่เคยเข้าผ่านในเครื่องนี้ */
   try{ var o = JSON.parse(localStorage.getItem('wedo.online') || '{}'); for(k in o){ if(!(k in m) && typeof o[k] === 'string') m[k] = o[k]; } }catch(e){}
   return m;
@@ -46,6 +44,7 @@ window.WEDO_NO_LOGIN = false; window.__teacherOK = (function(){ try{ return sess
   });
   if(!u && window.WEDO_NO_LOGIN) u = 'guest';
   window.WEDO_USER = u;
+  try{ if(u && (JSON.parse(localStorage.getItem('wedo.onlinerole') || '{}') || {})[u] === 'teacher') window.__teacherOK = true; }catch(e){}
   if(!u) document.documentElement.classList.add('locked');
   /* ล็อกอินแล้ว: ซ่อนหน้าเกมไว้ก่อนจนกว่าหน้า 'เข้าสู่เกม' จะขึ้น (กันหน้าเกมแวบ) */
   try{ if(u && u !== 'guest' && localStorage.getItem('wedo.kiosk') !== '0' && !(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) && !document.fullscreenElement){ document.documentElement.classList.add('fsboot'); var bs = document.createElement('style'); bs.textContent = 'html.fsboot,html.fsboot body{background:#2B1237!important}html.fsboot body>*:not(#fsGate){visibility:hidden!important}#pzDemo{display:none!important}'; document.head.appendChild(bs); setTimeout(function(){ document.documentElement.classList.remove('fsboot'); }, 6000); } }catch(e){}
@@ -1960,7 +1959,6 @@ html[lang="en"].arena.arDock .langBtn.arFix::after{content:'Language'}
     <label class="gk"><input type="checkbox" id="gateKeep" checked> จำไว้ในเครื่องนี้</label>
     <button type="submit" class="gbtn">เข้าสู่ระบบ</button>
     <div class="gerr" id="gateErr" role="alert"></div>
-    <button type="button" class="gteach" id="gateTeach">👩‍🏫 ครู: เพิ่ม/จัดการผู้ใช้</button>
   </form>
 </div>
 
@@ -5234,10 +5232,10 @@ document.addEventListener('click', function(ev){
         if(role === null){ delete o[un]; delete r[un]; } else { o[un] = hh; r[un] = role || 'student'; }
         localStorage.setItem('wedo.online', JSON.stringify(o)); localStorage.setItem('wedo.onlinerole', JSON.stringify(r)); }catch(e){}
     }
-    function localOnly(){ try{ var l = JSON.parse(localStorage.getItem('wedo.users') || '{}') || {}; return l[un] === hh; }catch(e){ return false; } }
+    function localOnly(){ return false; } /* ปิด: เข้าได้เฉพาะผู้ใช้ในฐานข้อมูลออนไลน์ */
     if(!un){ bad(); return; }
     var fileUser = Object.prototype.hasOwnProperty.call(window.WEDO_FILE_USERS || {}, un);
-    if(fileUser || !window.WEDO_LOGIN_URL){ if(window.WEDO_USERS[un] === hh) finish(); else bad(); return; }
+    if(fileUser){ if(window.WEDO_USERS[un] === hh) finish(); else bad(); return; }
     if(f.__busy) return;
     f.__busy = true; if(sb) sb.disabled = true; err.textContent = 'กำลังตรวจสอบกับฐานข้อมูลออนไลน์...';
     function done(){ f.__busy = false; if(sb) sb.disabled = false; }
@@ -9402,7 +9400,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v182';
+  var VER = 'v183';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
