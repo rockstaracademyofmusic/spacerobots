@@ -34,6 +34,8 @@ window.WEDO_NO_LOGIN = false; window.__teacherOK = (function(){ try{ return sess
   if(!u && window.WEDO_NO_LOGIN) u = 'guest';
   window.WEDO_USER = u;
   if(!u) document.documentElement.classList.add('locked');
+  /* ล็อกอินแล้ว: ซ่อนหน้าเกมไว้ก่อนจนกว่าหน้า 'เข้าสู่เกม' จะขึ้น (กันหน้าเกมแวบ) */
+  try{ if(u && u !== 'guest' && localStorage.getItem('wedo.kiosk') !== '0' && !(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) && !document.fullscreenElement){ document.documentElement.classList.add('fsboot'); var bs = document.createElement('style'); bs.textContent = 'html.fsboot,html.fsboot body{background:#2B1237!important}html.fsboot body>*:not(#fsGate){visibility:hidden!important}#pzDemo{display:none!important}'; document.head.appendChild(bs); setTimeout(function(){ document.documentElement.classList.remove('fsboot'); }, 6000); } }catch(e){}
   if(window.WEDO_NO_LOGIN) document.documentElement.classList.add('nologin');
 })();
 </script>
@@ -1092,6 +1094,7 @@ html.locked body>#userAdmin:not([hidden]){display:flex!important;z-index:10000}
 .pzdemo{min-height:30px;padding:0 12px;border:2px solid #2B1237;border-radius:999px;background:#fff;color:#2B1237;font-weight:700;font-size:13px;box-shadow:0 2px 0 #2B1237}
 .pzmenu .m5{background:#FFD21F}
 @media (max-width:600px){.pzmain{grid-template-columns:minmax(0,1fr)}.pzmain>*,.pzside>*{min-width:0}.pzside{min-width:0;max-width:100%}}
+#pzDemo{display:none!important}
 #arenaBar{display:none}
 html.arena.arMenu #arenaBar{display:flex;flex-direction:column;position:fixed;right:8px;top:60px;width:min(380px,calc(100vw - 16px));max-height:calc(100vh - 72px);overflow:auto;z-index:60;gap:8px;padding:10px;background:#FFF4C2;border:3px solid #2B1237;border-radius:16px;box-shadow:4px 4px 0 #2B1237}
 #arMenuBtn{display:none}
@@ -6087,7 +6090,7 @@ document.addEventListener('click', function(ev){
   }
 
   /* ---------- เพื่อนตัวอย่าง (จำลอง) ให้เห็นภาพห้องที่มีหลายคน ---------- */
-  var demoOn = (function(){ var v = null; try{ v = localStorage.getItem('wedo.demofriends'); }catch(e){} return v === null ? !remote : v === '1'; })();
+  var demoOn = false; /* ปิดเพื่อนตัวอย่างถาวร (ใช้ออนไลน์จริงแล้ว) */
   var DEMO = [
     {u: 'น้องมิ้นท์', st: 'อยู่สนามแข่ง', x: 0.22, y: 0.35, av: I.built('น้องมิ้นท์', {ml: 1, wl: 0, face: 4, chC: 0, ctC: 5, mc: 2})},
     {u: 'ต้นกล้า', st: 'กำลังเขียนโปรแกรม', x: 0.5, y: 0.7, av: I.built('ต้นกล้า', {ml: 2, wl: 1, face: 2, chC: 3, ctC: 7, mc: 1})},
@@ -6105,7 +6108,7 @@ document.addEventListener('click', function(ev){
     });
   }
   setInterval(demoStep, 700);
-  function setDemo(on){ demoOn = on; try{ localStorage.setItem('wedo.demofriends', on ? '1' : '0'); }catch(e){} var b = $('pzDemo'); if(b) b.textContent = on ? '👥 ซ่อนเพื่อนตัวอย่าง' : '👥 แสดงเพื่อนตัวอย่าง'; render(); }
+  function setDemo(){ demoOn = false; }
 
   function onlineList(){
     var now = sNow(), r = [], k;
@@ -9359,7 +9362,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v180';
+  var VER = 'v181';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -9619,11 +9622,12 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
 (function(){
   'use strict';
   var root = document.documentElement;
+  function unboot(){ root.classList.remove('fsboot'); }
   function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function enabled(){ try{ return localStorage.getItem('wedo.kiosk') !== '0'; }catch(e){ return true; } }
   var can = !!(root.requestFullscreen || root.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
   var user = window.WEDO_USER;
-  if(!user || user === 'guest' || window.WEDO_NO_LOGIN || root.classList.contains('locked') || !enabled()) return;
+  if(!user || user === 'guest' || window.WEDO_NO_LOGIN || root.classList.contains('locked') || !enabled()){ unboot(); return; }
   var admin = false;
   try{ admin = (window.WEDO_ADMINS || []).indexOf(user) >= 0; }catch(e){}
   /* ---------- กันแก้โค้ด/ดูซอร์สโดยผู้ใช้ทั่วไป (ครูไม่โดน) ---------- */
@@ -9643,8 +9647,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       if(dtStrikes >= 2) trip();
     }, 1200);
   }
-  if(!can) return;
-  try{ if(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) return; }catch(e){}
+  if(!can){ unboot(); return; }
+  try{ if(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches){ unboot(); return; } }catch(e){}
   var wasFs = false, unloading = false, grace = 0, ov = null, bleUntil = 0, blurAt = 0;
   function bleTouch(ms){ bleUntil = Math.max(bleUntil, Date.now() + ms); }
   window.addEventListener('blur', function(){ blurAt = Date.now(); });
@@ -9669,7 +9673,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(ov);
     ov.querySelector('#fsGo').addEventListener('click', enter);
   }
-  function show(msg){ if(!ov) mk(); ov.hidden = false; var e = ov.querySelector('#fsErr'); if(e) e.textContent = msg || ''; }
+  function show(msg){ if(!ov) mk(); ov.hidden = false; unboot(); var e = ov.querySelector('#fsErr'); if(e) e.textContent = msg || ''; }
   function hide(){ if(ov) ov.hidden = true; }
   function lockEsc(){ try{ if(navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function(){}); }catch(e){} }
   function enter(){
@@ -9729,7 +9733,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       if(location.hash && location.hash !== '#lobby'){ history.replaceState(null, '', location.pathname + location.search + '#lobby'); window.dispatchEvent(new Event('hashchange')); }
     }catch(e){}
   }
-  function start(){ if(!fsEl()){ toPrep(); show(''); } else { wasFs = true; } }
+  function start(){ if(!fsEl()){ toPrep(); show(''); } else { wasFs = true; unboot(); } }
   if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.__kiosk = {state: function(){ return {fs: !!fsEl(), wasFs: wasFs, grace: grace, ble: Date.now() < bleUntil, admin: admin}; }};
 })();
