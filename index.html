@@ -24,6 +24,8 @@ window.__mergeUsers = function(){
 };
 /* ===== ฐานข้อมูลล็อกอินออนไลน์ (Google Sheets ผ่าน Apps Script) ใส่ '' เพื่อปิด ===== */
 window.WEDO_LOGIN_URL = 'https://script.google.com/macros/s/AKfycbxNLuI3chQToLvcy3y-xvw_l1WGv3UzIyeQg7DFeuvOXFz0RkOEvet9bNQlrFG3Mymq/exec';
+/* ===== เซิร์ฟเวอร์ห้องรวม/ออนไลน์ (Firebase Realtime Database) ทุกเครื่องใช้ร่วมกัน ===== */
+window.WEDO_LOBBY_URL = 'https://sr-stutio-default-rtdb.asia-southeast1.firebasedatabase.app';
 try{ (function(){ var r = JSON.parse(localStorage.getItem('wedo.onlinerole') || '{}'); for(var k in r){ if(r[k] === 'teacher' && window.WEDO_ADMINS.indexOf(k) < 0) window.WEDO_ADMINS.push(k); } })(); }catch(e){}
 window.__onlineLogin = function(un, pw){
   var u = window.WEDO_LOGIN_URL;
@@ -6067,7 +6069,7 @@ document.addEventListener('click', function(ev){
   var pz = $('plaza'); if(!pz) return;
   try{ var pb = $('pzBot'), mb0 = $('bot'); if(pb && mb0) pb.innerHTML = mb0.innerHTML; }catch(e){}
   var NS = 'spacerobots';
-  function baseUrl(){ var u = ''; try{ u = localStorage.getItem('wedo.lobbyurl') || ''; }catch(e){} u = (u || window.WEDO_LOBBY_URL || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/.test(u) ? u : ''; }
+  function baseUrl(){ var u = ''; try{ u = localStorage.getItem('wedo.lobbyurl') || ''; }catch(e){} u = (window.WEDO_LOBBY_URL || u || '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s]+$/.test(u) ? u : ''; }
   var remote = !!baseUrl();
   function K(n){ return encodeURIComponent(n).replace(/\./g, '%2E'); }
   /* ที่เก็บ : ถ้าตั้งเซิร์ฟเวอร์ไว้ใช้ผ่านเน็ต (รูปแบบ Firebase Realtime Database REST) ถ้าไม่ตั้งใช้ในเครื่องนี้ */
@@ -9400,7 +9402,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v183';
+  var VER = 'v184';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
