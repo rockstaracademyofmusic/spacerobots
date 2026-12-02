@@ -6179,7 +6179,7 @@ document.addEventListener('click', function(ev){
       var s = JSON.stringify(p.av || {});
       if(avStr[id] !== s){ avStr[id] = s; e.querySelector('.pav').innerHTML = A.svgOf(cfgOf(p.av), {mood: 'idle', wave: false}); }
       var x = Math.max(0, Math.min(1, +p.x || 0)), y = Math.max(0, Math.min(1, +p.y || 0));
-      if(x !== e._x){ e.classList.toggle('flip', x < e._x); e.classList.add('walk'); clearTimeout(e._w); e._w = setTimeout(function(){ e.classList.remove('walk'); }, 1300); e._x = x; }
+      if(x !== e._x){ e.classList.toggle('flip', x > e._x); /* หุ่นหันหน้าไปทางที่เดิน (รูปหุ่นตั้งต้นหันซ้าย) */ e.classList.add('walk'); clearTimeout(e._w); e._w = setTimeout(function(){ e.classList.remove('walk'); }, 1300); e._x = x; }
       e.style.left = (6 + x * 88) + '%'; e.style.top = (FLOOR0 + y * FLOORH) + '%'; e.style.setProperty('--s', (0.78 + y * 0.42).toFixed(2)); e.style.zIndex = 10 + Math.round(y * 100);
       e.classList.toggle('me', !!p.me);
       e.querySelector('.pan').textContent = p.u;
@@ -8952,9 +8952,9 @@ document.addEventListener('click', function(ev){
     var e = $('fm_opp'); if(e) u = e.value; if(!u) return;
     var c = readCfg(), rid = Date.now() + '_' + myKey;
     M = {rid: rid, host: true, opp: u, cfg: c, state: 'wait', myRdy: false, ts: Date.now()};
-    api('PUT', 'fbm/' + rid, {h: U, g: u, cfg: c, s: 'invite', ts: TS()}).catch(function(){});
     ov('<div class="rcard"><h3>⏳ รอ ' + esc(u) + ' ตอบรับ…</h3>' + cfgTxt(c) + '<div class="rbtn"><button type="button" data-fm="cancel">ยกเลิกคำท้า</button></div></div>');
-    startPoll();
+    /* เริ่มติดตามสถานะหลังบันทึกคำท้าเสร็จ (ถ้าอ่านก่อนบันทึกเสร็จจะเห็นว่าว่าง แล้วเข้าใจผิดว่าถูกยกเลิก) */
+    api('PUT', 'fbm/' + rid, {h: U, g: u, cfg: c, s: 'invite', ts: TS()}).then(function(){ if(M && M.rid === rid) startPoll(); }, function(){ if(M && M.rid === rid){ ov('<div class="rcard"><h3>ส่งคำท้าไม่สำเร็จ</h3><p>ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); done(); } });
   }
   /* ---------- ฝั่งผู้ถูกท้า + ติดตามสถานะจากเซิร์ฟเวอร์ ---------- */
   window.__fbmData = function(R){
@@ -8986,7 +8986,7 @@ document.addEventListener('click', function(ev){
   function onDoc(d){
     var o;
     if(!d){
-      if(M.state === 'wait' || M.state === 'invited'){ ov(''); done(); }
+      if((M.state === 'wait' || M.state === 'invited') && Date.now() - M.ts > 8000){ ov(''); done(); }
       else if(M.state !== 'fin' && M.state !== 'over'){ end('🤝 คู่แข่งออกจากแมตช์', 'ไม่มีการแข่งต่อ', 1); }
       return;
     }
@@ -9505,7 +9505,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v186';
+  var VER = 'v187';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
