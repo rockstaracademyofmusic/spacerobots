@@ -5101,7 +5101,7 @@ var SIM = (function(){
     c.restore();
     if(window.__gunDraw) window.__gunDraw(c);
     if(window.__duelDraw) window.__duelDraw(c);
-    if(window.__ghost){ var gh = window.__ghost; var gim = window.__ghostPic && window.__ghostPic(); c.save(); c.translate(gh.x, gh.y); c.rotate(gh.th || 0); if(gim){ c.rotate(Math.PI / 2); c.globalAlpha = .88; c.drawImage(gim, -10, -10.4, 20, 20.8); c.restore(); c.save(); c.fillStyle = '#2B1237'; c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.fillText(gh.name || '', gh.x, gh.y + 15); c.restore(); } else { c.globalAlpha = .6; c.lineWidth = .8; c.strokeStyle = '#2B1237'; c.fillStyle = '#6BB4FF'; c.beginPath(); if(c.roundRect) c.roundRect(-7, -5.5, 14, 11, 3); else c.rect(-7, -5.5, 14, 11); c.fill(); c.stroke(); c.fillStyle = '#fff'; [-3, 3].forEach(function(yy){ c.beginPath(); c.arc(5, yy, 1.7, 0, 6.3); c.fill(); c.stroke(); }); c.restore(); c.save(); c.fillStyle = '#2B1237'; c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.fillText(gh.name || '', gh.x, gh.y - 9); c.restore(); } }
+    if(window.__ghost){ var gh = window.__ghost; var gim = window.__ghostPic && window.__ghostPic(); c.save(); c.translate(gh.x, gh.y); c.rotate(gh.th || 0); if(gim){ c.rotate(Math.PI / 2); c.globalAlpha = .88; c.drawImage(gim, -10, -10.4, 20, 20.8); c.restore(); c.save(); c.fillStyle = '#2B1237'; c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.lineWidth = 1.2; c.strokeStyle = '#fff'; c.strokeText(gh.name || '', gh.x, gh.y - 11.5); c.fillText(gh.name || '', gh.x, gh.y - 11.5); c.restore(); } else { c.globalAlpha = .6; c.lineWidth = .8; c.strokeStyle = '#2B1237'; c.fillStyle = '#6BB4FF'; c.beginPath(); if(c.roundRect) c.roundRect(-7, -5.5, 14, 11, 3); else c.rect(-7, -5.5, 14, 11); c.fill(); c.stroke(); c.fillStyle = '#fff'; [-3, 3].forEach(function(yy){ c.beginPath(); c.arc(5, yy, 1.7, 0, 6.3); c.fill(); c.stroke(); }); c.restore(); c.save(); c.fillStyle = '#2B1237'; c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.fillText(gh.name || '', gh.x, gh.y - 9); c.restore(); } }
     if(window.__placeDraw2) window.__placeDraw2(c, s, scenes[s.scene], t);
     var ba = now - s.beepAt;
     if(ba < 600){ c.strokeStyle = 'rgba(198,163,255,' + (1 - ba / 600).toFixed(2) + ')'; c.lineWidth = 1; for(var q2 = 0; q2 < 2; q2++){ c.beginPath(); c.arc(s.x, s.y, 8 + ba / 40 + q2 * 4, 0, 6.3); c.stroke(); } }
@@ -7817,17 +7817,19 @@ document.addEventListener('click', function(ev){
   function setOpt(o){ if(o.pad) OPT.pad = o.pad === 'pad' ? 'pad' : 'key'; if(o.ctl) OPT.ctl = o.ctl === 'auto' ? 'auto' : 'manual'; if(o.two !== undefined) OPT.two = !!o.two; if(o.solo !== undefined) OPT.solo = !!o.solo; try{ localStorage.setItem('wedo.fbopt', JSON.stringify(OPT)); }catch(e){} }
   /* ----- แมตช์ออนไลน์ (ท้ากัน): ตั้งค่าชั่วคราว ไม่เขียนทับค่าที่เลือกไว้ในเครื่อง ----- */
   var ON = null;
-  function online(cfg){ ON = {cfg: cfg, ts: Date.now(), saved: JSON.parse(JSON.stringify(OPT))}; OPT.two = false; OPT.solo = cfg.mode === 'solo'; if(cfg.ctl === 'manual' || cfg.ctl === 'auto') OPT.ctl = cfg.ctl; }
+  function online(cfg, role, opp){ ON = {cfg: cfg, ts: Date.now(), saved: JSON.parse(JSON.stringify(OPT)), role: role === 'g' ? 'g' : 'h', opp: opp || ''}; OPT.two = false; OPT.solo = cfg.mode === 'solo'; if(cfg.ctl === 'manual' || cfg.ctl === 'auto') OPT.ctl = cfg.ctl; }
   function offOnline(){ if(ON && ON.saved){ OPT.two = ON.saved.two; OPT.solo = ON.saved.solo; OPT.ctl = ON.saved.ctl; } ON = null; }
   function OL(){ return window.__fbOnline || null; }
   function playT(){ return st.f.lim - remain(); }
   function onlineEnd(){ if(!st || st.over) return; st.over = true; var o = OL(); if(o) o.finish({my: st.my, op: st.op, t: st.lastGoalT === null || st.lastGoalT === undefined ? null : +st.lastGoalT.toFixed(2)}); }
-  function sideNow(){ return myTeam === 'blue' ? 1 : 0; }
+  function NETON(){ return !!(ON && ON.cfg && ON.cfg.net); }
+  function myCol(){ return NETON() ? (ON.role === 'g' ? 'blue' : 'red') : myTeam; }
+  function sideNow(){ return NETON() ? (ON.role === 'g' ? 1 : 0) : myTeam === 'blue' ? 1 : 0; }
   function startPos(){ return sideNow() ? {x: W - 32, y: 33, th: Math.PI} : {x: 32, y: 33, th: 0}; }
   /* ความกว้างสนามปรับตามหน้าจอ: สูง 80 เท่าเดิม กว้าง 120–170 */
   function prepWorld(on){
     var sc = null; try{ sc = S._sc()[SC]; }catch(e){}
-    if(!on || OPT.ctl === 'auto'){ W = WB; AR = 1.5; if(sc) delete sc.world; return; }
+    if(!on || OPT.ctl === 'auto' || NETON()){ W = WB; AR = 1.5; if(sc) delete sc.world; return; }
     var pw = window.innerWidth - (window.innerWidth < 700 ? 16 : 0), ph = window.innerHeight - (window.innerWidth < 700 ? 16 : 0), top = 58;
     var land = pw > ph * 1.25 && ph < 560, padH = land || ph < pw * .8 ? 0 : 100, ah = Math.max(60, ph - top - padH);
     W = clamp(Math.round(80 * pw / ah), WB, 170); AR = W / 80; if(sc) sc.world = [W, 80];
@@ -7849,14 +7851,15 @@ document.addEventListener('click', function(ev){
       var y = R[i ^ 1].out ? 40 : (i % 2 ? 47 : 33);
       r.x = i < 2 ? mx : ox; r.y = y; r.th = i < 2 ? mt : ot; r.v = r.vx = r.vy = 0; r.dashT = 0; r.dashCd = 0; r.sth = r.th; r.sv = {x: 0, y: 0}; r.aim = (Math.random() - .5) * 20;
     });
-    st.ball = {x: W / 2, y: 40, vx: 0, vy: 0, holder: null, cool: 0, ang: 0};
+    st.ball = {x: W / 2, y: 40, vx: 0, vy: 0, holder: null, cool: 0, ang: 0}; st.fe = (st.fe || 0) + 1;
     var s = S._s; s.x = R[0].x; s.y = R[0].y; s.th = R[0].th;
   }
   function reset(){
-    var f = st.f; st.side = sideNow(); TEAM = [TC[myTeam], TC[myTeam === 'red' ? 'blue' : 'red']];
+    var f = st.f; st.side = sideNow(); var mc0 = myCol(); TEAM = [TC[mc0], TC[mc0 === 'red' ? 'blue' : 'red']];
     st.R = [mk('p1', 0, 0, 0, 0, 1, -1, 1), mk('t', 0, 0, 0, 0, st.two ? 2 : 0, 1, .85), mk('o1', 1, 0, 0, 0, 0, 1, f.sp), mk('o2', 1, 0, 0, 0, 0, 1, f.sp)];
     st.R[1].lbl = st.two ? 'P2' : '';
     st.solo = !st.two && OPT.solo; if(st.solo){ st.R[1].out = st.R[3].out = 1; st.R[1].ko = st.R[3].ko = Infinity; }
+    if(st.net){ var o2 = st.R[2]; o2.human = 2; o2.remote = true; o2.lbl = String(st.net.opp || 'เพื่อน').slice(0, 10); st.R[0].lbl = 'ฉัน'; if(st.net.role === 'g'){ st.R[1].remote = st.R[3].remote = true; } st.net.fe = -1; st.net.dn = st.net.fn = 0; st.net.sc = -1; st.lgOp = null; }
     st.phase = st.online ? (st.auto ? 'idle' : 'owait') : st.auto ? 'idle' : 'ready'; st.lastGoalT = null; st.rt0 = now(); st.cd0 = 0; st.cdTxt = ''; st.cornerT = 0; st.rdySig = ''; st.launch = false;
     var rp0 = $('fbReady'); if(rp0) rp0.hidden = true;
     st.t0 = 0; st.pt0 = 0; st.ot = false; st.started = false; st.otPend = false; st.my = 0; st.op = 0; st.over = false; st.freeze = 0; st.msg = ''; st.msgT = 0; st.msgC = ''; st.fx = []; st.last = now(); st.tip = ''; st.tipT = 0; st.noGunT = 0; BL = [];
@@ -7865,7 +7868,7 @@ document.addEventListener('click', function(ev){
   function setup(f){
     var on0 = ON && Date.now() - ON.ts < 20000 ? ON : null; if(ON && !on0) offOnline();
     if(on0){ var f2 = {}, k2; for(k2 in f) f2[k2] = f[k2]; f2.lim = on0.cfg.lim; if(!on0.cfg.gun) f2.gun = -1; f = f2; }
-    st = {f: f, two: OPT.two, auto: OPT.ctl === 'auto', online: on0}; var cl = document.documentElement.classList; cl.toggle('fbOnl', !!on0); cl.add('fbFit'); cl.toggle('fbMode', !st.auto); cl.toggle('fbCode', st.auto);
+    st = {f: f, two: OPT.two, auto: OPT.ctl === 'auto', online: on0, net: on0 && on0.cfg && on0.cfg.net ? {role: on0.role, opp: on0.opp} : null}; var cl = document.documentElement.classList; cl.toggle('fbOnl', !!on0); cl.add('fbFit'); cl.toggle('fbMode', !st.auto); cl.toggle('fbCode', st.auto);
     if(st.auto){ var pd = $('fbPad'); if(pd) pd.hidden = true; } else mkPad();
     mkStop(); reset(); watchHud(); layoutPlay(false);
   }
@@ -7885,7 +7888,7 @@ document.addEventListener('click', function(ev){
   }
   function stop(){ snd('motorOff'); if(st && st.online){ try{ var o0 = OL(); if(o0) o0.stopped(!st.over); }catch(e){} offOnline(); } st = null; prepWorld(false); document.documentElement.classList.remove('fbMode', 'fbFit', 'fbCode', 'fbOnl'); ['--fbTop', '--fbL', '--fbT2', '--fbW', '--fbH'].forEach(function(k){ document.documentElement.style.removeProperty(k); }); if(hudRO){ hudRO.disconnect(); hudRO = null; } var d = $('fbPad'); if(d) d.hidden = true; var rp = $('fbReady'); if(rp) rp.hidden = true; var h = $('spHud'), sb = h && h.querySelector('[data-fb="stop"]'); if(sb) sb.hidden = true; padS = {up: 0, down: 0, left: 0, right: 0, dash: 0, fire: 0}; keys = {}; BL = []; }
   function elapsed(){ return st && st.t0 ? (now() - st.t0) / 1000 : 0; }
-  function remain(){ return st ? (st.pt0 ? Math.max(0, st.f.lim - (now() - st.pt0) / 1000) : st.f.lim) : 0; }
+  function remain(){ if(st && st.net && st.net.role === 'g' && st.net.rmAt && st.started){ return Math.max(0, st.net.rm - (st.net.ph ? (now() - st.net.rmAt) / 1000 : 0)); } return st ? (st.pt0 ? Math.max(0, st.f.lim - (now() - st.pt0) / 1000) : st.f.lim) : 0; }
   function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function teamTxt(){ return myTeam === 'blue' ? '🔵 ทีมน้ำเงิน' : '🔴 ทีมแดง'; }
   function modeTxt(){ return st.two ? '2 คน (P1 + P2 ร่วมทีม) ต่อ AI 2' : st.solo ? '1 ต่อ 1 ตัวต่อตัว' : '1 คน + ผู้ช่วย AI ต่อ AI 2'; }
@@ -7895,7 +7898,7 @@ document.addEventListener('click', function(ev){
     var f = st.f, hint = st.auto ? '🐍 เขียนโค้ด Python แล้วกด ▶ รัน → เข้าหน้าแข่ง กดพร้อมให้ครบ → นับถอยหลัง 3-2-1' + (st.two ? ' · P2: ลูกศร + Enter + Shift ขวา' : '') : st.two ? '👥 P1: W A S D + Space (พุ่ง) + F (ยิง) · P2: ลูกศร + Enter (พุ่ง) + Shift ขวา (ยิง)' : 'W A S D หรือลูกศร + Space (พุ่ง) + F (ยิงปืนกล) หรือใช้ปุ่มบนจอ';
     return teamTxt() + ' (' + (st.side ? 'ฝั่งขวา ยิงประตูซ้าย' : 'ฝั่งซ้าย ยิงประตูขวา') + ') · ' + modeTxt() + ' · แข่ง ' + fmt(f.lim) + ' นาที เสมอต่อเวลาอีก ' + fmt(f.lim) + ' · บอลติดมุมเกิน 5 วิ รีเซ็ต · ' + hint + ' →';
   }
-  function short(){ if(!st) return ''; if(st.online){ var o2 = OL(); return o2 ? o2.shortTxt(st.my, st.op, fmt(remain())) : ''; } var me = myTeam === 'red' ? '🔴' : '🔵', ot = myTeam === 'red' ? '🔵' : '🔴'; return me + ' ' + st.my + '-' + st.op + ' ' + ot + ' · ⏱ ' + fmt(remain()) + (st.ot ? ' (ต่อเวลา)' : ''); }
+  function short(){ if(!st) return ''; if(st.online){ var o2 = OL(); return o2 ? o2.shortTxt(st.my, st.op, fmt(remain())) : ''; } var me = myCol() === 'red' ? '🔴' : '🔵', ot = myTeam === 'red' ? '🔵' : '🔴'; return me + ' ' + st.my + '-' + st.op + ' ' + ot + ' · ⏱ ' + fmt(remain()) + (st.ot ? ' (ต่อเวลา)' : ''); }
   /* ----- ปุ่มบนจอ + แป้นพิมพ์ ----- */
   function mkPad(){
     var pane = $('simPanePy'); if(!pane) return;
@@ -8038,7 +8041,7 @@ document.addEventListener('click', function(ev){
     st.R.forEach(function(o){ if(o.team === r.team && o !== r) other = o; });
     var dMe = Math.hypot(b.x - r.x, b.y - r.y), dOt = Math.hypot(b.x - other.x, b.y - other.y);
     var attacker = dMe < dOt || (dMe === dOt && r.id < other.id);
-    if(!opp && other.human && dOt < dMe + 6) attacker = false;
+    if(other.human && !other.out && dOt < dMe + 6) attacker = false;
     if(other.ko) attacker = true;
     if(b.holder === r){
       var ty = 40 + r.aim, c = steer(r, gx, ty), ang = wrap(Math.atan2(ty - r.y, gx - r.x) - r.th);
@@ -8055,7 +8058,7 @@ document.addEventListener('click', function(ev){
   }
   /* ----- ปืนกล + แถบพลัง (40 นัด = 1 ขีด, 3 ขีด) ----- */
   var GN = [1, 1, 2, 3, 12];
-  function gunLevel(r){ if(st.online && !st.online.cfg.gun) return -1; if(r.id === 'p1' || (r.id === 't' && st.two)) return window.__botGun ? window.__botGun() : -1; return st.f.gun === undefined ? -1 : st.f.gun; }
+  function gunLevel(r){ if(st.online && !st.online.cfg.gun) return -1; if(r.remote && r.human) return r.gl === undefined ? -1 : r.gl; if(r.id === 'p1' || (r.id === 't' && st.two)) return window.__botGun ? window.__botGun() : -1; return st.f.gun === undefined ? -1 : st.f.gun; }
   function spawnB(r, sp, pw, lv){
     if(!st || st.over || r.ko) return; snd('shot', lv, pn(r.x), dg(r.x, r.y));
     var th = r.th + sp; BL.push({x: r.x + Math.cos(r.th) * (RR + 3), y: r.y + Math.sin(r.th) * (RR + 3), dx: Math.cos(th), dy: Math.sin(th), t: 0, pw: pw, team: r.team});
@@ -8082,7 +8085,7 @@ document.addEventListener('click', function(ev){
     }
   }
   function bulletHit(b, team, t){
-    var i, r, bl = st.ball;
+    var i, r, bl = st.ball; if(st.net && st.net.role === 'g') return false;
     for(i = 0; i < 4; i++){ r = st.R[i]; if(r.team === team || r.ko || t < r.inv) continue; if(Math.hypot(r.x - b.x, r.y - b.y) < 8){ damage(r, t); snd('hit', pn(b.x), dg(b.x, b.y)); st.fx.push({x: b.x, y: b.y, dx: -b.dx, dy: -b.dy, t: t, c: '#FF8A2B'}); return true; } }
     if(Math.hypot(bl.x - b.x, bl.y - b.y) < BR + 1.2){ snd('tap', .7, pn(bl.x), dg(bl.x, bl.y)); bl.holder = null; bl.cool = t + 250; bl.vx += b.dx * 16 * b.pw; bl.vy += b.dy * 16 * b.pw; return true; }
     return false;
@@ -8141,10 +8144,11 @@ document.addEventListener('click', function(ev){
     if(st.over || t < st.freeze){ if(st.pt0 && !st.over) st.pt0 += dt * 1000; return; }
     if(st.freeze){ st.freeze = 0; formation(); return; }
     var in1 = readP1(), in2 = st.two ? readP2() : null;
+    if(st.net && st.net.role === 'g'){ guestStep(in1, dt, t); return; }
     for(i = 0; i < 4; i++){ if(R[i].ko && t >= R[i].ko){ R[i].ko = 0; R[i].hp = HP; R[i].inv = t + 2000; } }
     var idle = {f: 0, t: 0, dash: false};
     var ctl = [in1, st.two ? in2 : (st.started ? ai(R[1]) : idle), st.started ? ai(R[2]) : idle, st.started ? ai(R[3]) : idle];
-    for(i = st.auto ? 1 : 0; i < 4; i++) move(R[i], ctl[i], dt, t);
+    for(i = st.auto ? 1 : 0; i < 4; i++){ if(R[i].remote) follow(R[i], dt); else move(R[i], ctl[i], dt, t); }
     if(t - (st.mt || 0) > 40){
       st.mt = t;
       for(i = 0; i < 4; i++){
@@ -8154,7 +8158,7 @@ document.addEventListener('click', function(ev){
         snd('motor', i, sp0, mr.ko ? 0 : clamp(wz, 0, 1), mr.dashT > 0, pn(mr.x), dg(mr.x, mr.y));
       }
     }
-    if(in1.fire) fireP1(t);
+    if(in1.fire){ if(st.net) fireBot(P, t); else fireP1(t); }
     if(st.two && in2.fire) fireBot(R[1], t);
     if(st.started){
       for(i = 1; i < 4; i++){
@@ -8165,7 +8169,7 @@ document.addEventListener('click', function(ev){
     stepBullets(dt, t);
     for(i = 0; i < 4; i++) for(j = i + 1; j < 4; j++){
       var a = R[i], c2 = R[j], dx = c2.x - a.x, dy = c2.y - a.y, d = Math.hypot(dx, dy), m = RR * 2;
-      if(d < m && !a.ko && !c2.ko){ if(d < 1e-4){ dx = 1; dy = 0; d = 1; } var nx = dx / d, ny = dy / d, pu = (m - d) / 2; var cs = (a.vx - c2.vx) * nx + (a.vy - c2.vy) * ny; if(cs > 5){ var pk2 = i * 4 + j; st.pcd = st.pcd || {}; if(t > (st.pcd[pk2] || 0)){ st.pcd[pk2] = t + 380; snd('clash', clamp(cs / 55, .15, 1), pn((a.x + c2.x) / 2), dg((a.x + c2.x) / 2, (a.y + c2.y) / 2)); } } a.x -= nx * pu; a.y -= ny * pu; c2.x += nx * pu; c2.y += ny * pu; a.v *= .8; c2.v *= .8; }
+      if(d < m && !a.ko && !c2.ko && !(a.out || c2.out)){ if(d < 1e-4){ dx = 1; dy = 0; d = 1; } var nx = dx / d, ny = dy / d, pu = (m - d) / 2, pa = a.remote ? 0 : c2.remote ? 2 : 1, pc = c2.remote ? 0 : a.remote ? 2 : 1; var cs = (a.vx - c2.vx) * nx + (a.vy - c2.vy) * ny; if(cs > 5){ var pk2 = i * 4 + j; st.pcd = st.pcd || {}; if(t > (st.pcd[pk2] || 0)){ st.pcd[pk2] = t + 380; snd('clash', clamp(cs / 55, .15, 1), pn((a.x + c2.x) / 2), dg((a.x + c2.x) / 2, (a.y + c2.y) / 2)); } } a.x -= nx * pu * pa; a.y -= ny * pu * pa; c2.x += nx * pu * pc; c2.y += ny * pu * pc; if(pa) a.v *= .8; if(pc) c2.v *= .8; }
     }
     R.forEach(function(r){ r.x = clamp(r.x, RR, W - RR); r.y = clamp(r.y, RR, H - RR); });
     s.x = P.x; s.y = P.y; s.th = P.th;
@@ -8231,10 +8235,10 @@ document.addEventListener('click', function(ev){
   }
   function goalNow(side, t){
     var b = st.ball, mine = (side > 0) === (st.side === 0), col = TEAM[mine ? 0 : 1];
-    if(mine){ st.my++; st.lastGoalT = playT(); } else st.op++;
+    if(mine){ st.my++; st.lastGoalT = playT(); } else { st.op++; st.lgOp = playT(); }
     snd('goal', mine, pn(side > 0 ? W : 0)); snd('motorOff');
     st.msg = 'GOAL!'; st.msgC = col; st.msgT = t + 1300; st.freeze = t + 1400; b.vx = b.vy = 0; b.holder = null;
-    if(st.online && mine && st.online.cfg.rule === 'golden') onlineEnd();
+    if(st.online && (mine || st.net) && st.online.cfg.rule === 'golden') onlineEnd();
     for(var k = 0; k < 16; k++){ var a = k / 16 * 6.283; st.fx.push({x: side > 0 ? W - 1 : 1, y: b.y, dx: Math.cos(a), dy: Math.sin(a), t: t, c: k % 2 ? '#FFD21F' : col}); }
   }
   function finish(res){
@@ -8243,6 +8247,82 @@ document.addEventListener('click', function(ev){
     var h = res === 'd' ? '🤝 เสมอ ' + sc + ' แม้ต่อเวลาแล้ว' : '😅 แพ้แล้ว ' + sc;
     var p = res === 'd' ? 'ยังไม่มีผู้ชนะ ลองอีกครั้งนะ ต้องทำประตูให้ได้มากกว่าคู่แข่งเมื่อหมดเวลา' : (st.auto ? 'ลองปรับโค้ดให้หุ่นหาบอลและเตะเข้าประตูเร็วขึ้น แล้วกด ▶ รันใหม่ · เหล็กรับบอลช่วยเลี้ยงบอลได้' : 'ลองใหม่นะ ใช้ปุ่ม ⚡ พุ่งเตะบอลให้แรงขึ้น และเลี้ยงบอลด้วยเหล็กรับบอลจะช่วยได้มาก');
     setTimeout(function(){ if(st) Core.card('<div class="spBox spSmall"><h3>' + h + '</h3><p>' + p + '</p><div class="spBtns"><button type="button" data-sp="redo">↺ เล่นใหม่</button><button type="button" data-sp="exit">← ล็อบบี้</button></div></div>'); }, 1100);
+  }
+
+  /* ---------- สนามเดียวกันผ่านเน็ต: ผู้ท้า (h) คำนวณลูกบอล/ประตู/เวลา · แต่ละคนคุมหุ่นตัวเอง ---------- */
+  function r2(v){ return Math.round(v * 100) / 100; }
+  function follow(r, dt){
+    var g = r.tg; if(!g) return;
+    var age = Math.min(.3, (now() - g.at) / 1000), px = g.x + g.vx * age, py = g.y + g.vy * age;
+    if(Math.hypot(px - r.x, py - r.y) > 20){ r.x = px; r.y = py; r.th = g.th; }
+    var q = Math.min(1, dt * 12); r.x += (px - r.x) * q; r.y += (py - r.y) * q; r.th += wrap(g.th - r.th) * q;
+    r.v = g.v; r.vx = g.vx; r.vy = g.vy; r.sv = {x: g.vx, y: g.vy}; r.dashT = g.ds ? .1 : 0;
+  }
+  function setTg(r, x, y, th, v, ds){ r.tg = {x: x, y: y, th: th, v: v, vx: Math.cos(th) * v, vy: Math.sin(th) * v, ds: ds, at: now()}; }
+  function netFrame(){
+    var n = st.net, ol = OL(), t = now(); if(!ol || !ol.netPeek) return;
+    var pk = ol.netPeek();
+    if(pk && pk.d && pk.d.q !== n.seen){ n.seen = pk.d.q; if(n.role === 'h') hostRecv(pk.d, t); else guestRecv(pk.d, t); }
+    if(t - (n.sentAt || 0) < 60) return; n.sentAt = t;
+    if(n.role === 'h') ol.netPush(hostSnap(t));
+    else { var P = st.R[0]; ol.netPush({x: r2(P.x), y: r2(P.y), th: r2(P.th), v: r2(P.v), ds: P.dashT > 0 ? 1 : 0, cl: P.cl, gl: window.__botGun ? window.__botGun() : -1, dn: n.dn, fn: n.fn, fe: n.fe}); }
+  }
+  function hostRecv(d, t){
+    var r = st.R[2]; if(typeof d.x !== 'number') return;
+    /* หลังประตู/เริ่มใหม่: รอให้อีกฝ่ายรู้ตำแหน่งเริ่มก่อน แล้วค่อยตามตำแหน่งที่ส่งมา */
+    if(d.fe !== st.fe){ r.tg = null; r.v = r.vx = r.vy = 0; r.sv = {x: 0, y: 0}; } else setTg(r, d.x, d.y, d.th, d.v || 0, d.ds); r.cl = typeof d.cl === 'number' ? d.cl : -1; r.gl = d.gl;
+    if(st.phase !== 'play' || st.over) { st.net.dn = d.dn || 0; st.net.fn = d.fn || 0; return; }
+    if((d.dn || 0) > st.net.dn){ st.net.dn = d.dn; if(!r.ko){ r.dashT = DASHT; snd('dash', pn(r.x), dg(r.x, r.y)); dashKick(r, t); } }
+    if((d.fn || 0) > st.net.fn){ st.net.fn = d.fn; fireBot(r, t); }
+  }
+  function hostSnap(t){
+    var b = st.ball, R = st.R, hi = b.holder ? R.indexOf(b.holder) : -1;
+    return {ph: st.phase === 'play' && !st.over && !(st.freeze && t < st.freeze) ? 1 : 0, st: st.started ? 1 : 0, rm: r2(remain()), L: st.my, Rr: st.op, fe: st.fe, fz: st.freeze ? Math.max(0, Math.round(st.freeze - t)) : 0,
+      m: st.msg && t < st.msgT ? st.msg : '', mc: st.msgC || '', mt: Math.max(0, Math.round(st.msgT - t)), ov: st.over ? 1 : 0, lg: [st.lastGoalT == null ? -1 : r2(st.lastGoalT), st.lgOp == null ? -1 : r2(st.lgOp)],
+      r: R.map(function(r){ return r.out ? 0 : [r2(r.x), r2(r.y), r2(r.th), r2(r.v), r.dashT > 0 ? 1 : 0, r.hp, r.ko ? Math.max(1, Math.round(r.ko - t)) : 0, r.cl, r.inv > t ? 1 : 0]; }),
+      b: [r2(b.x), r2(b.y), r2(b.vx), r2(b.vy), hi, r2(b.ang)],
+      bl: BL.slice(-24).map(function(q){ return [r2(q.x), r2(q.y), r2(q.dx), r2(q.dy), q.team, q.pw]; })};
+  }
+  function guestRecv(d, t){
+    var n = st.net, R = st.R, P = R[0], i; if(!d.r) return;
+    if(d.fe !== n.fe){ formation(); P.dashT = 0; }
+    n.snap = d; n.snapAt = t; n.rm = d.rm; n.rmAt = t; n.ph = d.ph;
+    for(i = 0; i < 4; i++){
+      var e = d.r[i], r = R[i ^ 2]; if(!e || r.out) continue;
+      r.hp = e[5]; r.ko = e[6] ? t + e[6] : 0; r.inv = e[8] ? t + 300 : 0;
+      if(r === P){
+        continue;
+      }
+      setTg(r, e[0], e[1], e[2], e[3], e[4]); r.cl = e[7];
+      if(n.fe !== d.fe){ r.x = e[0]; r.y = e[1]; r.th = e[2]; }
+    }
+    n.fe = d.fe;
+    var b = st.ball, bb = d.b; b.tg = {x: bb[0], y: bb[1], vx: bb[2], vy: bb[3], at: t}; b.hold = bb[4] >= 0 ? R[bb[4] ^ 2] : null; b.ang = bb[5];
+    BL = (d.bl || []).map(function(q){ return {x: q[0], y: q[1], dx: q[2], dy: q[3], t: 0, pw: q[5], team: q[4] ^ 1}; });
+    var my = d.Rr, op = d.L;
+    if(n.sc !== -1 && (my !== st.my || op !== st.op)) snd('goal', my > st.my, pn(my > st.my ? 0 : W));
+    n.sc = 1; st.my = my; st.op = op; st.lastGoalT = d.lg && d.lg[1] >= 0 ? d.lg[1] : null;
+    if(d.m){ st.msg = d.m; st.msgC = d.mc; st.msgT = t + d.mt; }
+    st.freeze = d.fz ? t + d.fz : 0;
+    if(d.ov && !st.over){ snd('whistle', 2); snd('motorOff'); onlineEnd(); }
+  }
+  function guestStep(in1, dt, t){
+    var n = st.net, R = st.R, P = R[0], i, b = st.ball;
+    var frozen = st.freeze && t < st.freeze;
+    if(!frozen && !st.over){
+      if(!st.auto) move(P, in1, dt, t);
+      if(in1.dash && !P.ko) n.dn++;
+      if(in1.fire && !P.ko && t >= P.gcd){ var gl = gunLevel(P); if(gl >= 0){ n.fn++; P.gcd = t + ((GN[gl] - 1) * (gl === 4 ? .085 : .13) + .22) * 1000; } else if(t > st.noGunT){ st.tip = st.online && !st.online.cfg.gun ? 'แมตช์นี้ปิดปืนกล' : 'ยังไม่ได้ติดปืนกล · ไปติดที่โรงประกอบก่อนนะ'; st.tipT = t + 1800; st.noGunT = t + 2200; } }
+    } else { P.v = 0; P.vx = P.vy = 0; }
+    for(i = 1; i < 4; i++) if(!R[i].out) follow(R[i], dt);
+    for(i = 1; i < 4; i++){ var o = R[i]; if(o.out || o.ko || P.ko) continue; var dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy), m = RR * 2; if(d < m && d > 1e-4){ P.x += dx / d * (m - d); P.y += dy / d * (m - d); P.v *= .8; } }
+    P.x = clamp(P.x, RR, W - RR); P.y = clamp(P.y, RR, H - RR);
+    var s = S._s; s.x = P.x; s.y = P.y; s.th = P.th;
+    if(b.hold && !b.hold.out){ var se = seatOf(b.hold), q0 = Math.min(1, 14 * dt); b.x += (se.x - b.x) * q0; b.y += (se.y - b.y) * q0; b.vx = b.hold.vx; b.vy = b.hold.vy; }
+    else if(b.tg){ var age = Math.min(.35, (t - b.tg.at) / 1000), fr = Math.exp(-.6 * age), ex = b.tg.x + b.tg.vx * age * (1 + fr) / 2, ey = b.tg.y + b.tg.vy * age * (1 + fr) / 2;
+      if(Math.hypot(ex - b.x, ey - b.y) > 18){ b.x = ex; b.y = ey; } var q1 = Math.min(1, dt * 14); b.x += (ex - b.x) * q1; b.y += (ey - b.y) * q1; b.vx = b.tg.vx; b.vy = b.tg.vy; }
+    for(i = BL.length - 1; i >= 0; i--){ var u = BL[i]; u.x += u.dx * BSPD * dt; u.y += u.dy * BSPD * dt; u.t += dt; if(u.t > .5 || u.x < 0 || u.x > W || u.y < 0 || u.y > H) BL.splice(i, 1); }
+    if(t - (st.mt || 0) > 40){ st.mt = t; var sp0 = P.ko ? 0 : clamp(Math.abs(P.v) / (VMAX * 1.3), 0, 1); snd('motor', 0, sp0, 0, P.dashT > 0, pn(P.x), dg(P.x, P.y)); }
   }
   /* ---- ฮุกเข้ากับสนามจำลอง ---- */
   var rs0 = window.__simReset;
@@ -8298,6 +8378,7 @@ document.addEventListener('click', function(ev){
     if(gd0) gd0(c);
     if(!active()) return;
     step(); if(!st) return;
+    if(st.net) netFrame();
     var t = now(), b = st.ball, R = st.R;
     var P = R[0];
     c.save(); c.strokeStyle = TEAM[0]; c.lineWidth = .7; c.setLineDash([1.6, 1.2]); c.beginPath(); c.arc(P.x, P.y, 9.5, 0, 6.3); c.stroke(); c.restore();
@@ -8305,7 +8386,7 @@ document.addEventListener('click', function(ev){
     for(var i = 1; i < 4; i++) if(!R[i].out && !(R[i].inv > t && ((t / 90) | 0) % 2)) drawBot(c, R[i], t);
     BL.forEach(function(q){ c.save(); c.strokeStyle = 'rgba(255,138,43,.85)'; c.lineWidth = .9; c.beginPath(); c.moveTo(q.x - q.dx * 4, q.y - q.dy * 4); c.lineTo(q.x, q.y); c.stroke(); c.fillStyle = TEAM[q.team]; c.strokeStyle = '#2B1237'; c.lineWidth = .5; c.beginPath(); c.arc(q.x, q.y, q.pw < 1 ? .8 : 1.3, 0, 6.3); c.fill(); c.stroke(); c.restore(); });
     R.forEach(function(r){ if(!r.out) drawStatus(c, r, t); });
-    c.save(); c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.lineWidth = 1.2; c.strokeStyle = '#2B1237'; c.fillStyle = '#fff'; c.strokeText('P1', P.x, P.y - 10.5); c.fillText('P1', P.x, P.y - 10.5); c.restore();
+    c.save(); c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.lineWidth = 1.2; c.strokeStyle = '#2B1237'; c.fillStyle = '#fff'; var pl = st.net ? 'ฉัน' : 'P1'; c.strokeText(pl, P.x, P.y - 10.5); c.fillText(pl, P.x, P.y - 10.5); c.restore();
     if(!st.freeze || st.over || t >= st.freeze || (st.msg.indexOf('GOAL') !== 0)){
       c.fillStyle = 'rgba(43,18,55,.25)'; c.beginPath(); c.ellipse(b.x + .8, b.y + 1.6, BR, BR * .6, 0, 0, 6.3); c.fill();
       c.save(); c.translate(b.x, b.y); c.rotate(b.ang);
@@ -8322,7 +8403,7 @@ document.addEventListener('click', function(ev){
     if(st.phase === 'idle'){ c.save(); c.font = 'bold 4.6px Kanit, sans-serif'; c.textAlign = 'center'; c.lineWidth = 1.4; c.strokeStyle = '#2B1237'; c.fillStyle = '#fff'; c.strokeText('กด ▶ รันโค้ด เพื่อเข้าหน้าแข่ง', 60, 62); c.fillText('กด ▶ รันโค้ด เพื่อเข้าหน้าแข่ง', 60, 62); c.restore(); }
     if(st.tip && t < st.tipT){ c.save(); c.font = 'bold 4.4px Kanit, sans-serif'; c.textAlign = 'center'; c.lineWidth = 1.4; c.strokeStyle = '#2B1237'; c.fillStyle = '#fff'; c.strokeText(st.tip, 60, 16); c.fillText(st.tip, 60, 16); c.restore(); }
     var fb = $('fbPad') && $('fbPad').querySelector('.fbFire'); if(fb){ var gl = st.online && !st.online.cfg.gun ? -1 : window.__botGun ? window.__botGun() : -1; if(fb.hidden !== (gl < 0)) fb.hidden = gl < 0; }
-    var rs = myTeam === 'red' ? st.my : st.op, bs = myTeam === 'red' ? st.op : st.my, rm = remain();
+    var rs = myCol() === 'red' ? st.my : st.op, bs = myCol() === 'red' ? st.op : st.my, rm = remain();
     c.save(); c.fillStyle = 'rgba(43,18,55,.9)'; c.beginPath(); if(c.roundRect) c.roundRect(41, .8, 38, 8.6, 2.4); else c.rect(41, .8, 38, 8.6); c.fill();
     c.fillStyle = TC.red; c.beginPath(); c.arc(45, 5.1, 1.9, 0, 6.3); c.fill(); c.fillStyle = TC.blue; c.beginPath(); c.arc(75, 5.1, 1.9, 0, 6.3); c.fill();
     c.font = 'bold 5.6px Kanit, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(String(rs), 50.2, 5.4); c.fillText(String(bs), 69.8, 5.4);
@@ -8817,20 +8898,19 @@ document.addEventListener('click', function(ev){
   window.__tourn = {open: open, close: close, state: function(){ return T; }, rounds: koRounds};
 })();
 
-/* ---------- ฟุตบอลออนไลน์: ท้าเพื่อนแข่ง / จัดแมตช์พิเศษ ----------
-   ทั้งสองคนเข้าสนามฟุตบอลของตัวเองพร้อมกัน (สู้กับ AI ชุดเดียวกัน กติกาเดียวกัน) กดพร้อมครบ → นับถอยหลังพร้อมกัน
-   แล้วเทียบผลกัน เห็นสกอร์ของคู่แข่งสด ๆ (ไม่ได้ใช้ลูกบอลลูกเดียวกัน เพราะห้องรวมส่งข้อมูลผ่านเน็ตทุก ~1 วินาที) */
+/* ---------- ฟุตบอลออนไลน์: คนต่อคนในสนามเดียวกัน ลูกบอลลูกเดียวกัน ----------
+   ผู้ท้า = เจ้าของสนาม (คำนวณลูกบอล ประตู เวลา) · แต่ละคนคุมหุ่นของตัวเอง ส่งตำแหน่งให้กันผ่านเซิร์ฟเวอร์ ~10 ครั้ง/วินาที */
 (function(){
   var P = window.__plaza, B = window.__spBall, SPA = window.__specialAPI, Core = window.__spCore, I = window.__avatarInternals;
   if(!P || !B || !SPA || !Core || !I) return;
   var $ = function(id){ return document.getElementById(id); };
   var U = P.U, myKey = P.K(U), api = P.api, sNow = P.sNow, TS = P.TS, esc = P.esc, K = P.K;
   var RULES = {
-    diff: {n: '🥅 ผลต่างประตู', d: 'ผลต่างประตู (ยิงได้ − เสีย) มากกว่าชนะ · เสมอ → ใครยิงได้มากกว่าชนะ'},
-    goals: {n: '⚽ ยิงเยอะ', d: 'ยิงประตูได้มากกว่าชนะ (ไม่สนว่าเสียกี่ลูก) · เสมอ → ใครยิงลูกสุดท้ายได้เร็วกว่าชนะ'},
-    golden: {n: '🥇 ประตูทอง', d: 'ใครยิงประตูแรกได้เร็วกว่าชนะ · ยิงได้แล้วจบทันที ถ้าหมดเวลายังไม่ยิง = ไม่ได้เวลา'}
+    diff: {n: '⚽ ยิงได้มากกว่าชนะ', d: 'หมดเวลา ใครยิงประตูได้มากกว่าชนะ · เท่ากัน = เสมอ'},
+    goals: {n: '⚽ ยิงได้มากกว่าชนะ (เสมอ → ใครยิงลูกล่าสุดก่อน)', d: 'หมดเวลา ใครยิงได้มากกว่าชนะ · เท่ากัน → ใครยิงลูกสุดท้ายของตัวเองได้เร็วกว่าชนะ'},
+    golden: {n: '🥇 ประตูทอง', d: 'ใครยิงประตูแรกได้ชนะทันที · หมดเวลายังไม่มีใครยิง = เสมอ'}
   };
-  var LIMS = [60, 90, 120, 180], LV = ['', '🟢 AI มือใหม่', '🟡 AI ระดับกลาง', '🔴 AI ระดับแชมป์'];
+  var LIMS = [60, 90, 120, 180], LV = ['', '🟢 ผู้ช่วย AI มือใหม่', '🟡 ผู้ช่วย AI ระดับกลาง', '🔴 ผู้ช่วย AI ระดับแชมป์'], NETV = 2;
   var CTL = {any: '🎮🐍 ใครจะเล่นแบบไหนก็ได้', manual: '🎮 บังคับแมนนวลทั้งคู่', auto: '🐍 เขียนโค้ด Python ทั้งคู่'};
   var DEF = {lim: 90, rule: 'diff', lvl: 1, mode: 'solo', ctl: 'any', gun: false};
   try{ var d0 = JSON.parse(localStorage.getItem('wedo.fmcfg') || '{}'); if(LIMS.indexOf(d0.lim) >= 0) DEF.lim = d0.lim; if(RULES[d0.rule]) DEF.rule = d0.rule; if(d0.lvl >= 1 && d0.lvl <= 3) DEF.lvl = d0.lvl | 0; if(d0.mode === 'helper') DEF.mode = 'helper'; if(CTL[d0.ctl]) DEF.ctl = d0.ctl; if(d0.gun) DEF.gun = true; }catch(e){}
@@ -8839,7 +8919,7 @@ document.addEventListener('click', function(ev){
   function fmtT(s){ return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function ov(h){ var e = $('fbmOv'); if(!e){ e = document.createElement('div'); e.id = 'fbmOv'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); document.body.appendChild(e); } e.innerHTML = h || ''; e.hidden = !h; }
   function cfgTxt(c){
-    return '<ul class="fmL"><li>⏱ เวลา <b>' + fmtT(c.lim) + '</b> นาที</li><li>' + RULES[c.rule].n + ' · ' + esc(RULES[c.rule].d) + '</li><li>' + LV[c.lvl] + ' · ' + (c.mode === 'solo' ? '⚔️ ตัวต่อตัว 1 ต่อ 1' : '🤖 มีผู้ช่วย AI 2 ต่อ 2') + '</li><li>' + CTL[c.ctl] + '</li><li>' + (c.gun ? '🔫 เปิดใช้ปืนกลได้' : '🚫 ปิดปืนกล') + '</li></ul>';
+    return '<ul class="fmL"><li>🌐 สนามเดียวกัน ลูกบอลลูกเดียวกัน</li><li>⏱ เวลา <b>' + fmtT(c.lim) + '</b> นาที</li><li>' + RULES[c.rule].n + ' · ' + esc(RULES[c.rule].d) + '</li><li>' + (c.mode === 'solo' ? '⚔️ คนต่อคน 1 ต่อ 1' : '🤖 คน + ผู้ช่วย AI 2 ต่อ 2 · ' + LV[c.lvl]) + '</li><li>' + CTL[c.ctl] + '</li><li>' + (c.gun ? '🔫 เปิดใช้ปืนกลได้' : '🚫 ปิดปืนกล') + '</li></ul>';
   }
   /* ---------- ฝั่งผู้ท้า: ตั้งกติกาแมตช์พิเศษ ---------- */
   function open(u){
@@ -8854,17 +8934,17 @@ document.addEventListener('click', function(ev){
       (u ? '<p>คู่แข่ง: <b>' + esc(u) + '</b></p>' : '<label>คู่แข่ง ' + sel('opp', opp.map(function(p){ return [p.u, p.u + ' · ' + (p.st || '')]; }), '') + '</label>') +
       '<div class="fmG"><label>⏱ เวลา ' + sel('lim', LIMS.map(function(x){ return [x, fmtT(x) + ' นาที']; }), c.lim) + '</label>' +
       '<label>📏 กติกา ' + sel('rule', Object.keys(RULES).map(function(k){ return [k, RULES[k].n]; }), c.rule) + '</label>' +
-      '<label>🤖 ระดับ AI ' + sel('lvl', [[1, LV[1]], [2, LV[2]], [3, LV[3]]], c.lvl) + '</label>' +
-      '<label>👥 รูปแบบ ' + sel('mode', [['solo', '⚔️ 1 ต่อ 1'], ['helper', '🤖 2 ต่อ 2 (มีผู้ช่วย AI)']], c.mode) + '</label>' +
+      '<label>🤖 ผู้ช่วย AI (2 ต่อ 2) ' + sel('lvl', [[1, LV[1]], [2, LV[2]], [3, LV[3]]], c.lvl) + '</label>' +
+      '<label>👥 รูปแบบ ' + sel('mode', [['solo', '⚔️ 1 ต่อ 1 (คนต่อคน)'], ['helper', '🤖 2 ต่อ 2 (คน + ผู้ช่วย AI)']], c.mode) + '</label>' +
       '<label>🕹️ วิธีบังคับ ' + sel('ctl', Object.keys(CTL).map(function(k){ return [k, CTL[k]]; }), c.ctl) + '</label>' +
       '<label>🔫 ปืนกล ' + sel('gun', [['0', '🚫 ปิด'], ['1', '🔫 เปิด']], c.gun ? '1' : '0') + '</label></div>' +
       '<p class="fmN" id="fmRuleNote">' + esc(RULES[c.rule].d) + '</p>' +
-      '<small>ทั้งสองคนเล่นในสนามของตัวเองพร้อมกัน สู้ AI ชุดเดียวกัน แล้วเทียบผลกัน · เห็นสกอร์ของคู่แข่งสด ๆ · ผู้ชนะได้ 2 โทเค็น 🪙</small>' +
+      '<small>ทั้งสองคนลงสนามเดียวกัน แย่งลูกบอลลูกเดียวกัน คุมหุ่นของตัวเอง · คุณเป็นทีมแดง (ซ้าย) เพื่อนเป็นทีมน้ำเงิน (ขวา) · ผู้ชนะได้ 2 โทเค็น 🪙</small>' +
       '<div class="rbtn"><button type="button" data-fm="send" data-u="' + esc(u || '') + '">ส่งคำท้า</button><button type="button" data-fm="close">ยกเลิก</button></div></div>');
   }
   function readCfg(){
     var v = function(n){ var e = $('fm_' + n); return e ? e.value : ''; };
-    var c = {lim: +v('lim') || 90, rule: RULES[v('rule')] ? v('rule') : 'diff', lvl: Math.max(1, Math.min(3, +v('lvl') || 1)), mode: v('mode') === 'helper' ? 'helper' : 'solo', ctl: CTL[v('ctl')] ? v('ctl') : 'any', gun: v('gun') === '1'};
+    var c = {net: NETV, lim: +v('lim') || 90, rule: RULES[v('rule')] ? v('rule') : 'diff', lvl: Math.max(1, Math.min(3, +v('lvl') || 1)), mode: v('mode') === 'helper' ? 'helper' : 'solo', ctl: CTL[v('ctl')] ? v('ctl') : 'any', gun: v('gun') === '1'};
     if(LIMS.indexOf(c.lim) < 0) c.lim = 90;
     DEF = c; try{ localStorage.setItem('wedo.fmcfg', JSON.stringify(c)); }catch(e){} return c;
   }
@@ -8883,6 +8963,7 @@ document.addEventListener('click', function(ev){
       for(k in R){ var r = R[k]; if(r && r.s === 'invite' && r.g === U && typeof r.ts === 'number' && now - r.ts < 60000 && r.cfg){
         M = {rid: k, host: false, opp: r.h, cfg: r.cfg, state: 'invited', myRdy: false, ts: Date.now()};
         var okr = hasRobot();
+        if(r.cfg.net !== NETV){ M = null; api('PATCH', 'fbm/' + k, {s: 'no'}).catch(function(){}); ov('<div class="rcard"><h3>⚽ ' + esc(r.h) + ' ท้าแข่งฟุตบอล</h3><p>แต่เครื่องของ ' + esc(r.h) + ' ยังเป็นเกมเวอร์ชันเก่า (ยังเล่นกับ AI แยกกัน) ให้เพื่อนปิดแล้วเปิดเกมใหม่ แล้วท้ากันอีกครั้ง</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); break; }
         ov('<div class="rcard"><h3>⚽ ' + esc(r.h) + ' ท้าคุณแข่งฟุตบอล!</h3>' + cfgTxt(r.cfg) + (okr ? '' : '<p class="fmW">⚠ ต้องประกอบหุ่นก่อนจึงรับคำท้าได้</p>') + '<div class="rbtn">' + (okr ? '<button type="button" data-fm="accept">รับคำท้า</button>' : '<button type="button" data-fm="build">🔧 ไปประกอบหุ่น</button>') + '<button type="button" data-fm="decline">ไม่รับ</button></div></div>');
         startPoll(); break; } }
     }
@@ -8928,16 +9009,38 @@ document.addEventListener('click', function(ev){
   }
   function begin(){
     M.state = 'prep'; ov('');
-    B.online(M.cfg); SPA.enter('fm' + M.cfg.lvl);
+    B.online(M.cfg, M.host ? 'h' : 'g', M.opp); SPA.enter('fm' + M.cfg.lvl);
+    netStart();
   }
+  /* ---------- ช่องส่งข้อมูลสด (สนามเดียวกัน): เขียนของตัวเอง อ่านของอีกฝ่าย ~10 ครั้ง/วินาที ---------- */
+  var NET = null;
+  function netStart(){
+    netStop();
+    NET = {mine: M.host ? 'h' : 'g', other: M.host ? 'g' : 'h', rid: M.rid, out: null, outSeq: 0, sentSeq: 0, pBusy: false, gBusy: false, last: null, lastAt: 0, lastSeq: -1, tm: 0, sent: 0, got: 0};
+    NET.tm = setInterval(netTick, 90);
+  }
+  function netStop(){ if(NET){ clearInterval(NET.tm); NET = null; } }
+  function netTick(){
+    var n = NET; if(!n || !M) return;
+    if(n.out && n.outSeq !== n.sentSeq && !n.pBusy){
+      var seq = n.outSeq; n.pBusy = true;
+      api('PUT', 'fbm/' + n.rid + '/live/' + n.mine, n.out).then(function(){ n.pBusy = false; n.sentSeq = seq; n.sent++; }, function(){ n.pBusy = false; });
+    }
+    if(!n.gBusy){
+      n.gBusy = true;
+      api('GET', 'fbm/' + n.rid + '/live/' + n.other).then(function(d){ n.gBusy = false; if(d && typeof d.q === 'number' && d.q !== n.lastSeq){ n.lastSeq = d.q; n.last = d; n.lastAt = performance.now(); n.got++; } }, function(){ n.gBusy = false; });
+    }
+  }
+  function netPush(o){ var n = NET; if(!n) return; n.outSeq++; o.q = n.outSeq; n.out = o; }
+  function netPeek(){ var n = NET; return n && n.last ? {d: n.last, at: n.lastAt} : null; }
   /* ---------- เรียกจากสนามฟุตบอล ---------- */
   function ready(v){ if(!M || M.myRdy === v) return; M.myRdy = v; if(M.state === 'prep') api('PATCH', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, rdy: v, ts: TS()}).catch(function(){}); }
   function startAt(){ return M && M.doc && M.doc.s === 'go' && M.doc.at ? M.doc.at : 0; }
   function opp(){ var o = oppP(); return {name: M ? M.opp : '?', rdy: !!(o && o.rdy), here: !!(o && o.here)}; }
-  function shortTxt(my, op, tm){ var o = oppP() || {}; return '🌐 ฉัน ' + my + '-' + op + ' · ' + (M ? M.opp : '') + ' ' + (o.my || 0) + '-' + (o.op || 0) + ' · ⏱ ' + tm; }
+  function shortTxt(my, op, tm){ return '🌐 ฉัน ' + my + ' - ' + op + ' ' + (M ? M.opp : '') + ' · ⏱ ' + tm; }
   function hudTxt(auto){
     if(!M) return ''; var c = M.cfg;
-    return '🌐 แมตช์ท้าแข่งกับ ' + M.opp + ' · ' + RULES[c.rule].n + ' · ' + fmtT(c.lim) + ' นาที · ' + LV[c.lvl] + ' · ' + (c.mode === 'solo' ? '1 ต่อ 1' : '2 ต่อ 2') + ' · ' + (c.gun ? 'เปิดปืน' : 'ปิดปืน') + ' · ' + (auto ? '🐍 โค้ดรันเองตอน START' : '🎮 W A S D / ลูกศร + Space พุ่ง') + ' · ออกจากแมตช์ = ยอมแพ้ →';
+    return '🌐 สนามเดียวกับ ' + M.opp + ' · ' + (M.host ? '🔴 คุณทีมแดง (ซ้าย)' : '🔵 คุณทีมน้ำเงิน (ขวา)') + ' · ' + RULES[c.rule].n + ' · ' + fmtT(c.lim) + ' นาที · ' + (c.mode === 'solo' ? '1 ต่อ 1' : '2 ต่อ 2 + ผู้ช่วย AI') + ' · ' + (c.gun ? 'เปิดปืน' : 'ปิดปืน') + ' · ' + (auto ? '🐍 โค้ดรันเองตอน START' : '🎮 W A S D / ลูกศร + Space พุ่ง') + ' · ออกจากแมตช์ = ยอมแพ้ →';
   }
   function finish(r){
     if(!M || M.fin) return; M.fin = r; M.state = 'fin';
@@ -8955,7 +9058,7 @@ document.addEventListener('click', function(ev){
     if(forfeit && !M.fin) left();
     if(M.state === 'over') done();
   }
-  function done(){ stopPoll(); M = null; }
+  function done(){ stopPoll(); netStop(); M = null; }
   /* ---------- ตัดสินผล ---------- */
   function cmp(rule, a, b){
     var ta = a.t == null || a.t < 0 ? 1e9 : a.t, tb = b.t == null || b.t < 0 ? 1e9 : b.t;
@@ -8972,7 +9075,7 @@ document.addEventListener('click', function(ev){
     if(res > 0 && !M.paid){ M.paid = 1; try{ I.addTokens(2); if(window.__starsUi) window.__starsUi(); pay = '<p>ชนะ! ได้ <b>2</b> โทเค็น 🪙</p>'; }catch(e){} }
     var why = o.ff ? '<p>' + esc(M.opp) + ' ยอมแพ้/ออกจากแมตช์</p>' : (timeout && !o.fin ? '<p>' + esc(M.opp) + ' ไม่ส่งผลภายในเวลา</p>' : '');
     var opp0 = M.opp, cfg0 = M.cfg;
-    M.state = 'over'; M.res = res; stopPoll();
+    M.state = 'over'; M.res = res; stopPoll(); netStop();
     if(M.host) api('PATCH', 'fbm/' + M.rid, {s: 'done'}).catch(function(){});
     M.again = {u: opp0};
     Core.card('<div class="spBox spSmall' + (res > 0 ? ' win' : '') + '"><h3>' + title + '</h3><p>' + RULES[rule].n + ' · ' + fmtT(cfg0.lim) + ' นาที</p>' + why +
@@ -8980,7 +9083,7 @@ document.addEventListener('click', function(ev){
       '<div class="spBtns"><button type="button" data-fm="again" data-u="' + esc(opp0) + '">⚽ ท้าอีกครั้ง</button><button type="button" data-sp="exit">← ล็อบบี้</button></div></div>');
   }
   function end(h, p, quiet, win){
-    if(!M) return; var o = {}; M.state = 'over'; stopPoll(); try{ B.abort(); }catch(e){}
+    if(!M) return; var o = {}; M.state = 'over'; stopPoll(); netStop(); try{ B.abort(); }catch(e){}
     var pay = '';
     if(win && !M.paid){ M.paid = 1; try{ I.addTokens(2); if(window.__starsUi) window.__starsUi(); pay = '<p>ได้ <b>2</b> โทเค็น 🪙</p>'; }catch(e){} }
     Core.card('<div class="spBox spSmall' + (win ? ' win' : '') + '"><h3>' + h + '</h3><p>' + p + '</p>' + pay + '<div class="spBtns"><button type="button" data-sp="exit">← ล็อบบี้</button></div></div>');
@@ -8998,7 +9101,7 @@ document.addEventListener('click', function(ev){
     else if(a === 'accept'){ if(M && M.state === 'invited'){ api('PATCH', 'fbm/' + M.rid, {s: 'prep'}).catch(function(){}); begin(); startPoll(); } }
   });
   document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'fm_rule'){ var n = $('fmRuleNote'); if(n) n.textContent = RULES[ev.target.value].d; } });
-  window.__fbOnline = {open: open, ready: ready, startAt: startAt, sNow: sNow, opp: opp, shortTxt: shortTxt, hudTxt: hudTxt, finish: finish, stopped: stopped, active: function(){ return !!sti(); }, state: function(){ return M; }, _rules: RULES};
+  window.__fbOnline = {netPush: netPush, netPeek: netPeek, netStats: function(){ return NET ? {sent: NET.sent, got: NET.got} : null; }, open: open, ready: ready, startAt: startAt, sNow: sNow, opp: opp, shortTxt: shortTxt, hudTxt: hudTxt, finish: finish, stopped: stopped, active: function(){ return !!sti(); }, state: function(){ return M; }, _rules: RULES};
 })();
 
 /* ---------- เพลงพื้นหลังแต่ละหน้า: สร้างเสียงเองด้วย Web Audio (ไม่ต้องมีไฟล์เพลง ใช้ออฟไลน์ได้) ----------
@@ -9402,7 +9505,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v185';
+  var VER = 'v186';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
