@@ -1828,10 +1828,11 @@ button.tnT{cursor:pointer}
 #fbmOv,#nkOv{position:fixed;inset:0;z-index:134;display:flex;align-items:center;justify-content:center;background:rgba(43,18,55,.55);padding:12px}
 #fbmOv[hidden],#nkOv[hidden]{display:none}
 .rcard input{min-height:42px;border:3px solid #2B1237;border-radius:12px;padding:2px 10px;font-size:17px;background:#fff;color:#2B1237;width:min(220px,60vw)}
-.fmCard{max-height:calc(100dvh - 24px);overflow:auto;max-width:min(94vw,560px)}
-.fmG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;text-align:left}
-.fmG label{flex-direction:column;align-items:stretch;gap:3px;justify-content:flex-start;font-size:14px}
-.fmG select{width:100%;min-height:38px;font-size:15px}
+.fmCard{max-height:calc(100dvh - 24px);overflow:auto;width:min(94vw,620px);max-width:min(94vw,620px)!important}
+.fmG{display:flex;flex-direction:column;gap:8px;text-align:left}
+.fmG label{display:grid!important;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:10px;justify-content:stretch;font-size:16px;white-space:nowrap}
+.fmG label[hidden]{display:none!important}
+.fmG select{width:100%;min-height:42px;font-size:16px}
 .fmN{font-size:14px!important;background:#FFF4C9;border-radius:10px;padding:6px 10px}
 .fmCard small,.rcard small{font-size:13px;color:#5B3A78}
 .fmL{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:15px}
@@ -1839,7 +1840,7 @@ button.tnT{cursor:pointer}
 .fmT{border-collapse:collapse;margin:0 auto;font-size:16px}.fmT th,.fmT td{border:2px solid #2B1237;padding:3px 10px}.fmT th{background:#FFE08A}
 .plc.plf{margin-left:2px}
 html.fbOnl #spHud [data-sp="redo"],html.fbOnl #spHud [data-fb="stop"]{display:none!important}
-@media (max-width:700px){.rcard{padding:14px 14px}.rcard h3{font-size:22px!important}.fmG{gap:6px}}
+@media (max-width:700px){.rcard{padding:14px 14px}.rcard h3{font-size:22px!important}.fmG{gap:6px}.fmG label{grid-template-columns:1fr;gap:3px;font-size:14px}}
 .bgmBtn{flex:none;font:inherit;font-size:16px;line-height:1;min-width:38px;height:34px;padding:0 8px;border-radius:12px;border:3px solid #2B1237;background:#FFD21F;color:#2B1237;box-shadow:0 3px 0 #2B1237;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .bgmBtn.off{background:#fff;opacity:.85}
 .bgmBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2B1237}
@@ -8955,8 +8956,8 @@ document.addEventListener('click', function(ev){
       (u ? '<p>คู่แข่ง: <b>' + esc(u) + '</b></p>' : '<label>คู่แข่ง ' + sel('opp', opp.map(function(p){ return [p.u, p.u + ' · ' + (p.st || '')]; }), '') + '</label>') +
       '<div class="fmG"><label>⏱ เวลา ' + sel('lim', LIMS.map(function(x){ return [x, fmtT(x) + ' นาที']; }), c.lim) + '</label>' +
       '<label>📏 กติกา ' + sel('rule', Object.keys(RULES).map(function(k){ return [k, RULES[k].n]; }), c.rule) + '</label>' +
-      '<label>🤖 ผู้ช่วย AI (2 ต่อ 2) ' + sel('lvl', [[1, LV[1]], [2, LV[2]], [3, LV[3]]], c.lvl) + '</label>' +
       '<label>👥 รูปแบบ ' + sel('mode', [['solo', '⚔️ 1 ต่อ 1 (คนต่อคน)'], ['helper', '🤖 2 ต่อ 2 (คน + ผู้ช่วย AI)']], c.mode) + '</label>' +
+      '<label id="fmLvlRow"' + (c.mode === 'helper' ? '' : ' hidden') + '>🤖 ผู้ช่วย AI ' + sel('lvl', [[1, LV[1]], [2, LV[2]], [3, LV[3]]], c.lvl) + '</label>' +
       '<label>🕹️ วิธีบังคับ ' + sel('ctl', Object.keys(CTL).map(function(k){ return [k, CTL[k]]; }), c.ctl) + '</label>' +
       '<label>🔫 ปืนกล ' + sel('gun', [['0', '🚫 ปิด'], ['1', '🔫 เปิด']], c.gun ? '1' : '0') + '</label></div>' +
       '<p class="fmN" id="fmRuleNote">' + esc(RULES[c.rule].d) + '</p>' +
@@ -9143,7 +9144,7 @@ document.addEventListener('click', function(ev){
     else if(a === 'cancel' || a === 'decline'){ if(M){ api('PATCH', 'fbm/' + M.rid, {s: 'no'}).catch(function(){}); done(); } ov(''); }
     else if(a === 'accept'){ if(M && M.state === 'invited'){ api('PATCH', 'fbm/' + M.rid, {s: 'prep'}).catch(function(){}); begin(); startPoll(); } }
   });
-  document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'fm_rule'){ var n = $('fmRuleNote'); if(n) n.textContent = RULES[ev.target.value].d; } });
+  document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'fm_rule'){ var n = $('fmRuleNote'); if(n) n.textContent = RULES[ev.target.value].d; } if(ev.target && ev.target.id === 'fm_mode'){ var lr = $('fmLvlRow'); if(lr) lr.hidden = ev.target.value !== 'helper'; } });
   window.__fbOnline = {picState: picState, oppPic: function(){ return M && M.picOk ? M.pic : null; }, netPush: netPush, netPeek: netPeek, netStats: function(){ return NET ? {sent: NET.sent, got: NET.got} : null; }, open: open, ready: ready, startAt: startAt, sNow: sNow, opp: opp, shortTxt: shortTxt, hudTxt: hudTxt, finish: finish, stopped: stopped, active: function(){ return !!sti(); }, state: function(){ return M; }, _rules: RULES};
 })();
 
@@ -9548,7 +9549,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v188';
+  var VER = 'v189';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
