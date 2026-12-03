@@ -2037,7 +2037,7 @@ html[lang="en"].arena.arDock .langBtn.arFix::after{content:'Language'}
       <div class="pzchat"><div class="pzlog" id="pzLog" aria-live="polite" aria-label="ข้อความ"></div>
         <form class="pzsend" id="pzForm" autocomplete="off">
           <div class="pzq" id="pzQ" role="menu" aria-label="ข้อความด่วน" hidden><button type="button" role="menuitem" data-pz="q">สวัสดี 👋</button><button type="button" role="menuitem" data-pz="q">เก่งมาก! 👍</button><button type="button" role="menuitem" data-pz="q">ช่วยหน่อย 🙏</button><button type="button" role="menuitem" data-pz="q">สนุกจัง 🎉</button></div>
-          <button type="button" class="pzqbtn" data-pz="qmenu" aria-label="ข้อความด่วน" aria-haspopup="menu" aria-expanded="false" title="ข้อความด่วน">🔊</button>
+          <button type="button" class="pzqbtn" data-pz="qmenu" aria-label="ข้อความด่วน" aria-haspopup="menu" aria-expanded="false" title="ข้อความด่วน">💬</button>
           <input id="pzMsg" maxlength="80" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ">
           <button type="submit" class="pzgo">ส่ง</button>
         </form>
@@ -9610,7 +9610,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v190';
+  var VER = 'v191';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
