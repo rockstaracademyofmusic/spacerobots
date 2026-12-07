@@ -6009,14 +6009,14 @@ document.addEventListener('click', function(ev){
     else if(kind === 'wheel') h += bar('🛞 แรงยึดเกาะ', d.g);
     else if(kind === 'gun') h += bar('🔫 พลังปืน', d.p);
     h += '<p>' + d.t + '</p>';
-    if(seqBlock(kind, l)) h += '<p class="lbseq">🔒 ต้องซื้อ “' + N[kind][l - 1] + '” ก่อน จึงจะซื้อชิ้นนี้ได้</p>';
+    if(seqBlock(kind, l)) h += '<p class="lbseq">🔒 ต้องซื้อ' + N[kind][l - 1] + 'ก่อน</p>';
     return h + '</div>';
   }
   function levels(kind, key, p, inst){
     var nm = N[kind];
     return '<div class="lbrow"><b>'+(kind === 'wheel' ? 'เลือกยางของ ' : 'อัปเกรด ')+LBL[key]+'</b><div class="lbth">'+nm.map(function(t, l){
       var own = I.isOwned(kind, l), price = I.PRICE[kind][l], sq = seqBlock(kind, l);
-      return '<button type="button" class="'+(own ? '' : 'lock')+(sq ? ' sqlk' : '')+(peek && peek.k === 'lvl' && peek.key === key && peek.i === l ? ' peek' : '')+'" data-act="lvl" data-key="'+key+'" data-i="'+l+'" aria-pressed="'+(p.l === l)+'" aria-label="'+t+(own ? '' : ' ล็อก ราคา '+price+' โทเค็น')+'">'+A.partSvg(kind, l, p.c, p.p)+'<small>'+t.replace(' (', '<br>(')+'</small>'+(sq ? '<span class="shp sqlk">🔒 ซื้อชิ้นก่อน</span>' : tag(own, price, !!inst && p.l === l))+'</button>';
+      return '<button type="button" class="'+(own ? '' : 'lock')+(sq ? ' sqlk' : '')+(peek && peek.k === 'lvl' && peek.key === key && peek.i === l ? ' peek' : '')+'" data-act="lvl" data-key="'+key+'" data-i="'+l+'" aria-pressed="'+(p.l === l)+'" aria-label="'+t+(own ? '' : ' ล็อก ราคา '+price+' โทเค็น')+'">'+A.partSvg(kind, l, p.c, p.p)+'<small>'+t.replace(' (', '<br>(')+'</small>'+(sq ? '<span class="shp sqlk"><i class="coin"></i> ' + price + '</span>' : tag(own, price, !!inst && p.l === l))+'</button>';
     }).join('')+'</div></div>' + (INFO[kind] ? infoBox(kind, key, p.l) : '');
   }
   function pats(key, p){
@@ -6144,7 +6144,7 @@ document.addEventListener('click', function(ev){
     if(a === 'face'){ var fi = +t.dataset.i; if(!I.isOwned('face', fi)){ if(!(peek && peek.k === 'face' && peek.i === fi)){ peek = {k: 'face', i: fi}; stage(); drawOpts(); say('ตัวอย่างหน้าจอ “' + N.face[fi] + '” ล็อกอยู่ ใช้ ' + I.PRICE.face[fi] + ' 🪙 กดอีกครั้งเพื่อปลดล็อก (ตอนนี้มี ' + I.tokens() + ')'); return; } if(!I.buyPart('face', fi)){ say('ต้องมี ' + I.PRICE.face[fi] + ' 🪙 ปลดล็อก (ตอนนี้มี ' + I.tokens() + ') ผ่านด่านใหม่ได้ด่านละ ' + I.REWARD + ' 🪙'); return; } say('ปลดล็อกหน้าจอ “' + N.face[fi] + '” แล้ว! เหลือ ' + I.tokens() + ' 🪙'); } cfg.face = fi; commit(); return; }
     if(a === 'lvl'){
       var lk = t.dataset.key, ll = +t.dataset.i, pp = lk === 'ar' ? {set l(v){ cfg.arL = v; }} : lk === 'gn' ? {set l(v){ cfg.gl = v; }} : lk === 'bc' ? {set l(v){ cfg.bl = v; }} : getP(lk), kind = lk === 'ar' ? 'armor' : lk === 'gn' ? 'gun' : lk === 'bc' ? 'catcher' : (lk[0] === 'm' ? 'motor' : 'wheel');
-      if(seqBlock(kind, ll)){ peek = {k: 'lvl', key: lk, i: ll}; stage(); drawOpts(); say('ต้องซื้อ “' + N[kind][ll - 1] + '” ก่อน จึงจะซื้อ “' + N[kind][ll] + '” ได้'); return; }
+      if(seqBlock(kind, ll)){ peek = {k: 'lvl', key: lk, i: ll}; stage(); drawOpts(); say('🔒 ต้องซื้อ' + N[kind][ll - 1] + 'ก่อน'); return; }
       if(!I.isOwned(kind, ll)){ if(!(peek && peek.k === 'lvl' && peek.key === lk && peek.i === ll)){ peek = {k: 'lvl', key: lk, i: ll}; stage(); drawOpts(); say('ตัวอย่าง ' + N[kind][ll] + ' ล็อกอยู่ ใช้ ' + I.PRICE[kind][ll] + ' 🪙 กดอีกครั้งเพื่อปลดล็อก (ตอนนี้มี ' + I.tokens() + ')'); return; } if(!I.buyPart(kind, ll)){ say('ต้องมี ' + I.PRICE[kind][ll] + ' 🪙 ปลดล็อก (ตอนนี้มี ' + I.tokens() + ') ผ่านด่านใหม่ได้ด่านละ ' + I.REWARD + ' 🪙'); return; } say('ปลดล็อก ' + N[kind][ll] + ' แล้ว! เหลือ ' + I.tokens() + ' 🪙'); }
       pp.l = ll; pop = lk; commit(); clearTimeout(moodT); moodT = setTimeout(function(){ pop = ''; stage(); }, 700); return;
     }
@@ -9737,7 +9737,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v198';
+  var VER = 'v199';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
