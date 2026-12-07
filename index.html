@@ -2015,6 +2015,10 @@ html[lang="en"].arena.arDock .langBtn.arFix::after{content:'Language'}
 #rsmOv[hidden]{display:none}
 #rsmOv .rsmR{font-size:15px!important;line-height:1.55}
 #rsmOv .rbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* v196: เอาออกจากล็อบบี้ — สนามพิเศษ / สอบ / จัดสายแข่ง (จัดสายแข่งย้ายไปในฟุตบอลและ Robo Arena) */
+#pzSpBtn,#pzExBtn,#pzTnBtn{display:none!important}
+#tnOv{z-index:9700!important}
 </style>
 </head>
 <body>
@@ -7762,7 +7766,7 @@ document.addEventListener('click', function(ev){
       '<p class="spNote">' + why + '</p><div class="spPrev">' + prev(f) + '</div><h4>' + f.ico + ' ' + esc(f.n) + '</h4>' +
       (f.type === 'ball' ? modePick(f) + teamPick(f) : '') + '<div class="spMeta"><span>' + TYPE[f.type] + '</span><span>' + STARS[f.st] + '</span><span class="tk">+1 <i class="coin"></i></span></div><p>' + esc(f.d) + '</p>' +
       (only ? '' : '<div class="spProg"><b>ผ่านแล้ว ' + done + ' / ' + total + ' สนาม</b><div class="spDots">' + dots + '</div></div>') +
-      '<div class="spBtns"><button type="button" data-sp="go" data-id="' + f.id + '">▶ เข้าสนาม</button>' + (only ? '<button type="button" data-fm="open">🌐 ท้าเพื่อนแข่งออนไลน์</button>' : '') + '<button type="button" data-sp="close">ไว้ทีหลัง</button></div></div>');
+      '<div class="spBtns"><button type="button" data-sp="go" data-id="' + f.id + '">▶ เข้าสนาม</button>' + (only ? '<button type="button" data-fm="open">🌐 ท้าเพื่อนแข่งออนไลน์</button><button type="button" data-tn="open">🏆 จัดสายแข่ง</button>' : '') + '<button type="button" data-sp="close">ไว้ทีหลัง</button></div></div>');
   }
   /* ----- สัตว์ประหลาด ----- */
   function resetMons(){
@@ -9662,7 +9666,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v195';
+  var VER = 'v196';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -10071,7 +10075,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
 
   /* ---------- หน้าต่างเต็มจอ: เกม 3D และคู่มือ ---------- */
   var ov = document.createElement('div'); ov.id = 'extOv'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-  ov.innerHTML = '<div class="exBar"><b id="exT"></b><button type="button" class="alt" id="exMan" hidden>📘 คู่มือ</button><button type="button" id="exX">✕ ปิด</button></div>';
+  ov.innerHTML = '<div class="exBar"><b id="exT"></b><button type="button" class="alt" id="exTn" hidden>🏆 จัดสายแข่ง</button><button type="button" class="alt" id="exMan" hidden>📘 คู่มือ</button><button type="button" id="exX">✕ ปิด</button></div>';
   document.body.appendChild(ov);
   var cur = '', frames = {};
   function doc(kind){
@@ -10097,7 +10101,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       if(opts && opts.net) f.addEventListener('load', function(){ try{ f.contentWindow.__rsa.net(opts.net); }catch(e){} }); f.title = T[kind]; f.setAttribute('allow', 'gamepad'); f.srcdoc = doc(kind);
       ov.appendChild(f); frames[kind] = f;
     }
-    cur = kind; $('exT').textContent = T[kind]; ov.className = kind === 'arena' ? 'game' : ''; $('exMan').hidden = kind !== 'arena';
+    cur = kind; $('exT').textContent = T[kind]; ov.className = kind === 'arena' ? 'game' : ''; $('exMan').hidden = kind !== 'arena'; $('exTn').hidden = kind !== 'arena';
     ov.hidden = false; document.documentElement.classList.add('extOpen');
     setTimeout(function(){ try{ frames[kind].focus(); frames[kind].contentWindow.focus(); }catch(e){} }, 60);
   }
@@ -10119,7 +10123,14 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var g = frames.arena; if(g){ g.hidden = true; }
     var f = frames.manual;
     if(!f){ f = document.createElement('iframe'); f.title = 'คู่มือ Python'; f.srcdoc = doc('manual'); ov.appendChild(f); frames.manual = f; }
-    f.hidden = false; cur = 'manual'; $('exT').textContent = '📘 คู่มือ Python · Space Robots Studio'; ov.className = ''; $('exMan').hidden = true;
+    f.hidden = false; cur = 'manual'; $('exT').textContent = '📘 คู่มือ Python · Space Robots Studio'; ov.className = ''; $('exMan').hidden = true; $('exTn').hidden = true;
+  });
+  /* v196: ปุ่มจัดสายแข่ง อยู่ในสนามฟุตบอล (การ์ดฟุตบอล) และใน Robo Arena แทนหน้าล็อบบี้ */
+  $('exTn').addEventListener('click', function(){ if(window.__tourn) window.__tourn.open(); });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-tn="open"]'); if(!b) return;
+    var c = document.querySelector('#spOv [data-sp="close"]'); if(c) c.click();
+    if(window.__tourn) window.__tourn.open();
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !ov.hidden) close(); });
   window.__ext = {open: open, close: close};
@@ -10374,3 +10385,4 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
 </script>
 </body>
 </html>
+         
