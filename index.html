@@ -2057,6 +2057,62 @@ html[lang="en"].arena.arDock .langBtn.arFix::after{content:'Language'}
 .fbInvMsg{text-align:center;font-size:13px;font-weight:700;color:#2F7D4F;min-height:1.2em;margin:0}
 .fbInvRow{flex:0 0 100%;text-align:center}
 .spX{height:40px!important;min-height:0!important;width:40px!important}
+
+/* ===== v201: หน้าเขียนโปรแกรม ===== */
+/* แถวที่ 1: ปุ่มต่างๆ ในหัวหน้า */
+.row1{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px}
+.row1 > *{flex:none}
+.row1 .langBtn{width:auto!important;min-width:0!important;padding:0 10px!important}
+.row1 .bgmBtn{width:42px!important;min-width:0!important;padding:0!important}
+.row1 > #btnDiag,.row1 > #btnLib3,.row1 > #btnManual,.row1 > #btnDrive3,.v201 .hubbtn{min-height:42px;padding:2px 14px;border-radius:12px;border:3px solid #2B1237;background:var(--sun,#FFD21F);color:#2B1237;font-weight:800;font-size:15px;box-shadow:0 3px 0 #2B1237;white-space:nowrap}
+/* ไอคอนแทนข้อความ (ข้อความยังอยู่ให้โปรแกรมอ่านหน้าจอ แต่ซ่อนด้วยขนาดตัวอักษร 0) */
+#btnRun,#btnStop,#btnDrive3,#btnLobby{font-size:0!important;background-repeat:no-repeat;background-position:center;}
+#btnRun::before,#btnStop::before,#btnDrive3::before,#btnLobby::before{content:"";display:block;margin:auto;background-repeat:no-repeat;background-position:center;background-size:contain}
+#btnRun{min-width:64px;min-height:44px;padding:0 14px!important} #btnRun::before{width:26px;height:26px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%204.5v15l12.5-7.5z%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+#btnStop{min-width:64px;min-height:44px;padding:0 14px!important} #btnStop::before{width:24px;height:24px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%222.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222%22/%3E%3C/svg%3E")}
+#btnDrive3{min-width:58px;padding:0 10px!important} #btnDrive3::before{width:34px;height:26px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2024%22%3E%3Cpath%20d%3D%22M9%204h14c4.4%200%207.4%203.6%207.9%208.5l.6%205.4c.3%202.6-2.6%204.2-4.6%202.5L22.6%2017H9.4l-4.3%203.4c-2%201.7-4.9.1-4.6-2.5l.6-5.4C1.6%207.6%204.6%204%209%204z%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M8.5%208.2v5.6M5.7%2011h5.6%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%229%22%20r%3D%221.7%22%20fill%3D%22%23FF5FA8%22/%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2212.2%22%20r%3D%221.7%22%20fill%3D%22%232FBF71%22/%3E%3Ccircle%20cx%3D%2218.6%22%20cy%3D%2212.2%22%20r%3D%221.7%22%20fill%3D%22%236BB4FF%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2215.2%22%20r%3D%221.7%22%20fill%3D%22%23FFD21F%22/%3E%3C/svg%3E")}
+#btnLobby{min-width:48px!important;width:48px;height:44px;padding:0!important;border-radius:12px!important} #btnLobby::before{width:26px;height:26px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2011.2%2012%203.5l9%207.7%22%20fill%3D%22none%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.5%209.8V20h4.8v-5.6h3.4V20h4.8V9.8%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+#btnLobby #lbMini,#btnLobby #lbBtnStar{display:none!important}
+/* ปุ่มฮับรวม + หน้าต่างย่อย */
+.hubwrap{position:relative;display:inline-block}
+#hubPop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;display:flex;flex-direction:column;gap:8px;min-width:190px;padding:10px;background:#fff;border:3px solid #2B1237;border-radius:14px;box-shadow:0 5px 0 #2B1237}
+#hubPop[hidden]{display:none}
+#hubPop b{font-size:13px;color:#5B4A6B}
+#hubPop button{width:100%;min-height:40px;border:2px solid #2B1237;border-radius:10px;font-weight:800;font-size:14px}
+/* แถวที่ 2: เล่น/หยุด ซ้าย · บล็อก/ไพธอน ขวาสุด */
+.v201 #hCode{display:none}
+.v201 #bTools:empty{display:none}
+.v201 #runTop{display:flex;gap:10px}
+/* ปุ่มเชื่อมต่อฮับ มุมขวาล่าง (แทนถังขยะ) */
+.v201 section.card.prog{position:relative}
+#connDock{position:absolute;right:14px;bottom:12px;z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#connDock > *{pointer-events:auto}
+#connDock #status{font-size:12px;max-width:260px}
+#connDock #btnConnect,#connDock #btnDisconnect{min-height:46px;padding:4px 18px;border-radius:14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #2B1237}
+/* ถังขยะเดิม: ซ่อน แต่ยังใช้แถบบล็อกด้านล่างเป็นที่ทิ้งบล็อก (ลากบล็อกกลับไปที่แถบล่างเพื่อลบ) */
+.v201 .wt-bot{position:relative}
+#bin.binPal{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;opacity:0;pointer-events:none;z-index:4;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:opacity .15s}
+#bin.binPal > *{display:none}
+#bin.binPal.armed{opacity:1;background:rgba(255,95,168,.14);outline:3px dashed #E0107E;outline-offset:-3px}
+#bin.binPal.armed::after{content:"🗑️ ปล่อยที่นี่เพื่อลบบล็อก";font:800 15px Kanit,"Noto Sans Thai",sans-serif;color:#B4235A;background:#fff;border:2px solid #B4235A;border-radius:999px;padding:4px 14px}
+#bin.binPal.over{background:rgba(255,95,168,.3)}
+/* บังคับแนวนอน */
+#rotOv{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:#2B1237;color:#fff;padding:24px;text-align:center}
+#rotOv[hidden]{display:none}
+#rotOv .rotIco{font-size:64px;line-height:1;margin-bottom:12px;animation:rotWig 1.6s ease-in-out infinite}
+#rotOv h3{font-size:24px;margin:0 0 8px}
+#rotOv p{font-size:16px;line-height:1.6;margin:0;color:#E6DDF2}
+@keyframes rotWig{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+
+.row1 > #btnUser,.row1 .langBtn,.row1 .bgmBtn,.row1 #btnLobby{min-height:42px}
+/* จอเล็ก (แท็บเล็ต/มือถือแนวนอน): ย่อปุ่มให้แถวเดียวพอดี */
+@media (max-width:1100px){.row1{gap:6px}.row1 > #btnDiag,.row1 > #btnLib3,.row1 > #btnManual,.v201 .hubbtn{font-size:13px;padding:2px 9px;min-height:38px}.row1 > #btnUser{font-size:13px}}
+@media (max-height:500px){.row1{margin-bottom:6px}.row1 > *{min-height:34px!important}.row1 > #btnDiag,.row1 > #btnLib3,.row1 > #btnManual,.v201 .hubbtn{font-size:12px;padding:1px 7px}#btnRun,#btnStop{min-height:36px}#btnLobby{height:36px}}
+.row1.inHead{margin:0}
+
+/* ปุ่มกลับหน้าหลัก (ในเกมฟุตบอล / โรงประกอบหุ่น) เป็นไอคอนบ้าน */
+button[data-sp="exit"],.lbback[data-go="lobby"]{font-size:0!important;min-width:52px;display:inline-flex;align-items:center;justify-content:center}
+button[data-sp="exit"]::before,.lbback[data-go="lobby"]::before{content:"";width:26px;height:26px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2011.2%2012%203.5l9%207.7%22%20fill%3D%22none%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5.5%209.8V20h4.8v-5.6h3.4V20h4.8V9.8%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -2704,7 +2760,7 @@ function setStatus(text, kind){
 }
 function refreshConn(){
   var n = hubs.filter(function(h){ return h.connected; }).length, vc = hub.connected;
-  $('btnConnect').hidden = n >= 2;
+  $('btnConnect').hidden = n >= 2; $('btnConnect').disabled = false;
   $('btnConnect').textContent = n === 1 ? 'เชื่อมต่อฮับที่ 2' : 'เชื่อมต่อฮับ';
   $('btnDisconnect').hidden = n === 0;
   $('btnDisconnect').textContent = '✓ ต่อแล้ว ' + n + ' ตัว (กดเพื่อตัด)';
@@ -9643,7 +9699,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v200';
+  var VER = 'v201';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -10193,6 +10249,68 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   setInterval(fitPop, 150); window.addEventListener('resize', fitPop);
   if(!addMan()){ var tm = 0, im = setInterval(function(){ if(addMan() || ++tm > 40) clearInterval(im); }, 250); }
+})();
+
+/* ===== v201: จัดหน้าเขียนโปรแกรมใหม่ 2 แถว · ปุ่ม Home · ปุ่มฮับรวม · ปุ่มเชื่อมต่อฮับมุมขวาล่าง · บังคับแนวนอน ===== */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function ready(){ return $('btnLobby') && $('bTools') && $('runTop') && $('btnConnect') && $('bin') && document.querySelector('.conn') && $('btnManual'); }
+  function setup(){
+    if(!ready() || $('btnHub')) return !!$('btnHub');
+    var conn = document.querySelector('.conn'), card = document.querySelector('section.card.prog');
+    /* ----- แถวที่ 1 (หัวหน้า): ตรวจปัญหา · ห้องสมุดโค้ด · คู่มือ Python · จอย · ฮับ · ภาษา · ลำโพง · สมาชิก · Home ----- */
+    var lang = conn.querySelector('.langBtn'), bgm = conn.querySelector('.bgmBtn');
+    var hub = document.createElement('button'); hub.type = 'button'; hub.id = 'btnHub'; hub.className = 'hubbtn'; hub.setAttribute('aria-haspopup', 'true'); hub.setAttribute('aria-expanded', 'false'); hub.textContent = 'ฮับ ▾'; hub.title = 'ฮับ 1 · ฮับ 2 · เลือกฮับที่จะสั่ง';
+    var pop = document.createElement('div'); pop.id = 'hubPop'; pop.hidden = true; pop.setAttribute('role', 'menu');
+    pop.innerHTML = '<b>เลือกฮับ</b>';
+    ['btnConn3', 'btnConn4', 'btnTarget'].forEach(function(id){ var b = $(id); if(b) pop.appendChild(b); });
+    var hw = document.createElement('span'); hw.className = 'hubwrap'; hw.appendChild(hub); hw.appendChild(pop);
+    var order = [$('btnDiag'), $('btnLib3'), $('btnManual'), $('btnDrive3'), hw, lang, bgm, $('btnUser'), $('btnLobby')];
+    /* แถวที่ 1 อยู่บนสุดของกรอบโปรแกรม (ใช้ความกว้างเต็มแถว ไม่ชนโลโก้ และยังเห็นบนมือถือแนวนอน) */
+    var row1 = document.createElement('div'); row1.id = 'row1'; row1.className = 'row1';
+    order.forEach(function(e){ if(e) row1.appendChild(e); });
+    /* จอกว้าง: แถวที่ 1 อยู่บนหัวหน้าข้างโลโก้ · จอแคบหรือเตี้ย: ย้ายลงมาบนสุดของกรอบโปรแกรม */
+    function place(){
+      var hd = conn.parentElement, wide = window.innerWidth >= 1200 && hd && hd.offsetParent !== null && getComputedStyle(hd).display !== 'none';
+      var tgt = wide ? conn : card; if(row1.parentNode !== tgt){ if(wide) conn.appendChild(row1); else card.insertBefore(row1, card.firstChild); }
+      row1.classList.toggle('inHead', wide);
+    }
+    place(); window.addEventListener('resize', place); setInterval(place, 1000);
+    hub.addEventListener('click', function(e){ e.stopPropagation(); pop.hidden = !pop.hidden; hub.setAttribute('aria-expanded', String(!pop.hidden)); });
+    document.addEventListener('click', function(e){ if(!pop.hidden && !hw.contains(e.target)) { pop.hidden = true; hub.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !pop.hidden){ pop.hidden = true; hub.setAttribute('aria-expanded', 'false'); } });
+    /* ป้ายเสียงอ่านหน้าจอของปุ่มที่เหลือแต่ไอคอน */
+    [['btnRun', 'เริ่มโปรแกรม'], ['btnStop', 'หยุดทั้งหมด'], ['btnDrive3', 'หน้าบังคับ (จอย)'], ['btnLobby', 'กลับหน้าหลัก']].forEach(function(p){ var b = $(p[0]); if(b){ b.setAttribute('aria-label', p[1]); b.title = p[1]; } });
+    /* ----- ปุ่มเชื่อมต่อฮับ: ย้ายไปมุมขวาล่างของหน้า (แทนถังขยะ) ----- */
+    var dock = document.createElement('div'); dock.id = 'connDock';
+    [$('status'), $('btnConnect'), $('btnDisconnect')].forEach(function(e){ if(e) dock.appendChild(e); });
+    if(card) card.appendChild(dock);
+    /* ถังขยะ: ไม่แสดงแล้ว · ลากบล็อกกลับไปที่แถบบล็อกด้านล่างเพื่อลบแทน */
+    var bot = document.querySelector('.wt-bot'), bin = $('bin');
+    if(bot && bin){ bot.appendChild(bin); bin.classList.add('binPal'); }
+    document.documentElement.classList.add('v201');
+    return true;
+  }
+  /* ป้ายอ่านหน้าจอของปุ่มบ้าน */
+  setInterval(function(){ document.querySelectorAll('button[data-sp="exit"]:not([aria-label]),.lbback[data-go="lobby"]:not([aria-label])').forEach(function(b){ b.setAttribute('aria-label', 'กลับหน้าหลัก'); b.title = 'กลับหน้าหลัก'; }); }, 800);
+  if(!setup()){ var n = 0, iv = setInterval(function(){ if(setup() || ++n > 60) clearInterval(iv); }, 200); }
+
+  /* ----- หน้าเขียนโปรแกรมบนมือถือ/แท็บเล็ต: ใช้แนวนอนเท่านั้น ----- */
+  var rot = document.createElement('div'); rot.id = 'rotOv'; rot.hidden = true; rot.setAttribute('role', 'alertdialog');
+  rot.innerHTML = '<div class="rotBox"><div class="rotIco" aria-hidden="true">📱↻</div><h3>หมุนจอเป็นแนวนอน</h3><p>หน้าเขียนโปรแกรมใช้ได้เฉพาะแนวนอน<br>หมุนโทรศัพท์หรือแท็บเล็ตเป็นแนวนอนแล้วจะใช้งานต่อได้ทันที</p></div>';
+  document.body.appendChild(rot);
+  function touch(){ try{ return (window.matchMedia && matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0; }catch(e){ return false; } }
+  function onCode(){
+    var c = document.querySelector('section.card.prog'); if(!c || !c.offsetParent || document.documentElement.classList.contains('locked')) return false;
+    /* ต้องเป็นหน้าที่มองเห็นอยู่จริง (ไม่ใช่มีล็อบบี้/โรงประกอบหุ่นทับอยู่) */
+    var r = c.getBoundingClientRect(), x = Math.min(window.innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(window.innerHeight - 2, Math.max(1, r.top + 40));
+    var st = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
+    for(var i = 0; i < st.length; i++){ if(rot.contains(st[i])) continue; return c.contains(st[i]); }
+    return false;
+  }
+  function chk(){ var bad = touch() && window.innerHeight > window.innerWidth && onCode(); if(rot.hidden === bad){ rot.hidden = !bad; document.documentElement.classList.toggle('needLand', bad); } }
+  window.addEventListener('resize', chk); window.addEventListener('orientationchange', function(){ setTimeout(chk, 200); }); window.addEventListener('hashchange', function(){ setTimeout(chk, 100); });
+  setInterval(chk, 700); setTimeout(chk, 300);
 })();
 
 /* ---------- Robo Smash Arena ออนไลน์: ท้าเพื่อนแข่งคนต่อคน 1 ต่อ 1 ----------
