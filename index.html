@@ -2058,6 +2058,24 @@ html[lang="en"].arena.arDock .langBtn.arFix::after{content:'Language'}
 .fbInvRow{flex:0 0 100%;text-align:center}
 .spX{height:40px!important;min-height:0!important;width:40px!important}
 
+/* v202: ห้องแข่งแบบทีม ทีม A / ทีม B */
+.fmRoom{width:min(94vw,640px)!important;max-width:min(94vw,640px)!important}
+.fmTeams{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.fmTeam{border:3px solid #2B1237;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.fmTeam.a{background:#FFE5E5}.fmTeam.b{background:#E3EEFF}
+.fmTeam h4{margin:0;font-size:16px}
+.fmSlot{display:grid;grid-template-columns:1fr auto;grid-template-areas:"sl sl" "nm out" "em out";align-items:center;gap:2px 8px;background:#fff;border:2px solid #2B1237;border-radius:10px;padding:6px 8px;min-height:62px}
+.fmSlot .sl{grid-area:sl;font-size:11px;font-weight:800;color:#5B4A6B}
+.fmSlot b{grid-area:nm;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmSlot em{grid-area:em;font-style:normal;font-size:12px;font-weight:700}
+.fmSlot.ok em{color:#2F7D4F}.fmSlot.no em{color:#B4235A}.fmSlot.inv em{color:#8a6a00}
+.fmSlot .fmAdd{grid-column:1 / -1}
+.fmOut{grid-area:out;border:2px solid #2B1237;border-radius:999px;background:#FFD6E2;color:#2B1237;font-weight:800;font-size:13px;padding:4px 12px;cursor:pointer}
+.fmAdd{border:2px dashed #2B1237;border-radius:10px;background:#FFF8E6;color:#2B1237;font-weight:800;font-size:14px;padding:8px 10px;cursor:pointer}
+.fmPick{margin-top:10px;border:3px solid #2B1237;border-radius:14px;padding:8px;background:#FFF8E6;display:flex;flex-direction:column;gap:8px}
+.fmCard .rbtn button[disabled]{opacity:.45;cursor:not-allowed}
+@media (max-width:560px){.fmTeams{grid-template-columns:1fr}}
+
 /* ===== v201: หน้าเขียนโปรแกรม ===== */
 /* แถวที่ 1: ปุ่มต่างๆ ในหัวหน้า */
 .row1{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px}
@@ -7751,45 +7769,57 @@ document.addEventListener('click', function(ev){
     var c1 = o.ctl === 'auto' ? '🐍 <b>ออโต้</b>: เขียนโค้ด Python ให้หุ่นเล่นเอง แล้วกด ▶ รัน → เข้าหน้าแข่ง · ใช้ <code>distance()</code> หาบอล <code>motors()</code> ขับ <code>shoot()</code> ยิง (มีตัวอย่างในห้องสมุดโค้ด → หมวดฟุตบอล)' : '🎮 <b>แมนนวล</b>: W A S D หรือลูกศร = เดินหน้า/ถอย/เลี้ยว · Space = ⚡ พุ่งเตะ · F = 🔫 ยิง (หรือกดปุ่มบนจอ)';
     return p1 + '<br>' + c1 + pd + '<br>🏁 ทุกคนต้องกด <b>พร้อม</b> ให้ครบก่อน แล้วนับถอยหลัง 3-2-1 · ⚠ บอลติดมุมเกิน 5 วินาที จะรีเซ็ตกลับจุดเริ่ม<br>ติด <b>เหล็กรับบอล</b> ที่โรงประกอบจะเลี้ยงบอลได้ · ลูกบอลขนาดพอดีกับเหล็กรับบอลขนาดกลาง';
   }
-  /* v197: แข่ง 2 คน = จับคู่กับเพื่อน (ออนไลน์) แทนการเล่น 2 คนเครื่องเดียว */
-  var FB2 = false;
-  function friendsHtml(){
-    var L = []; try{ L = (window.__plaza && window.__plaza.list ? window.__plaza.list() : []).filter(function(p){ return p && p.u && p.u !== window.WEDO_USER; }); }catch(e){}
-    var inv = '<div class="fbInvRow"><button type="button" class="fbInvAll" data-fbinv="1">📨 เชิญเพื่อนมาแข่ง (ส่งข้อความในแชท)</button><p class="fbInvMsg" id="fbInvMsg" aria-live="polite"></p></div>';
-    if(!L.length) return inv + '<p class="spNote">ยังไม่มีเพื่อนออนไลน์ · กดปุ่มเชิญด้านบน หรือให้เพื่อนเปิดแอปและล็อกอิน แล้วชื่อจะขึ้นที่นี่</p>';
-    var nm = function(u){ try{ return window.__plaza.nameOf ? window.__plaza.nameOf(u) : u; }catch(e){ return u; } };
-    return inv + L.map(function(p){ var u = String(p.u).replace(/[&<>"]/g, ''); return '<button type="button" class="fbFrB" data-fbfr="' + u + '">📨 เชิญ ' + String(nm(p.u)).replace(/[&<>"]/g, '') + '</button>'; }).join('');
+  /* v202: เลือกรูปแบบ 1 : 1 (กับเพื่อน / กับบอท) หรือ แบบทีม (คน 2 : บอท 2 / คน 2 : คน 2) */
+  var FBM = {f: '1', s1: 'bot', st: 'coop'};
+  function nmU(u){ try{ return window.__plaza.nameOf ? window.__plaza.nameOf(u) : u; }catch(e){ return u; } }
+  function friendsHtml(mode){
+    var L = []; try{ L = (window.__plaza && window.__plaza.list ? window.__plaza.list() : []).filter(function(p){ return p && p.u && p.u !== window.WEDO_USER && !p.demo; }); }catch(e){}
+    var inv = '<div class="fbInvRow"><button type="button" class="fbInvAll" data-fbinv="1">📨 ชวนเพื่อนในแชท</button><p class="fbInvMsg" id="fbInvMsg" aria-live="polite"></p></div>';
+    if(!L.length) return inv + '<p class="spNote">ยังไม่มีเพื่อนออนไลน์ · กดชวนในแชท หรือให้เพื่อนเปิดแอปและล็อกอิน แล้วชื่อจะขึ้นที่นี่</p>';
+    return inv + L.map(function(p){ var u = String(p.u).replace(/[&<>"]/g, ''); return '<button type="button" class="fbFrB" data-fbfr="' + u + '" data-mode="' + mode + '">📨 ' + (mode === 'coop' ? 'ชวนเข้าทีม ' : 'เชิญ ') + String(nmU(p.u)).replace(/[&<>"]/g, '') + '</button>'; }).join('');
   }
+  function fbView(){
+    var bot = FBM.f === '1' && FBM.s1 === 'bot';
+    var show = function(id, on){ var e = ov.querySelector('#' + id); if(e) e.hidden = !on; };
+    show('fbSub1', FBM.f === '1'); show('fbSubT', FBM.f === 't');
+    show('fbPan1', FBM.f === '1' && FBM.s1 === 'friend'); show('fbPanCoop', FBM.f === 't' && FBM.st === 'coop'); show('fbPanT4', FBM.f === 't' && FBM.st === 't4');
+    show('fbPadRow', bot); show('fbModeNote', bot);
+    ov.querySelectorAll('.fbTeam,.spPrev,[data-sp="go"],.fbBotOnly').forEach(function(e){ e.hidden = !bot; });
+    var p1 = ov.querySelector('#fbPan1 .fbFr'); if(p1 && FBM.f === '1' && FBM.s1 === 'friend') p1.innerHTML = friendsHtml('solo');
+    var pc = ov.querySelector('#fbPanCoop .fbFr'); if(pc && FBM.f === 't' && FBM.st === 'coop') pc.innerHTML = friendsHtml('coop');
+    if(window.__spBall) window.__spBall.setOpt({two: false, solo: true});
+  }
+  function rad(name, val, cur, txt){ return '<label><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? ' checked' : '') + '><span>' + txt + '</span></label>'; }
   function modePick(f){
-    var o = window.__spBall ? window.__spBall.opts() : {two: false, solo: false, ctl: 'manual'}; FB2 = false;
-    return '<div class="fbOpt" role="radiogroup" aria-label="เลือกรูปแบบสนาม"><b>① เลือกรูปแบบสนาม:</b>' +
-      '<label><input type="radio" name="fbplayers" value="1"' + (FB2 ? '' : ' checked') + '><span>👤 แข่ง 1 คน</span></label>' +
-      '<label><input type="radio" name="fbplayers" value="2"' + (FB2 ? ' checked' : '') + '><span>👥 แข่ง 2 คน · จับคู่กับเพื่อน</span></label></div>' +
-      '<div class="fbOpt" id="fbHelpRow" role="radiogroup" aria-label="เลือกผู้ช่วย"' + (FB2 ? ' hidden' : '') + '><b>↳ แข่ง 1 คน เลือก:</b>' +
-      '<label><input type="radio" name="fbhelp" value="ai"' + (o.solo ? '' : ' checked') + '><span>🤖 มีผู้ช่วย AI · 2 ต่อ 2</span></label>' +
-      '<label><input type="radio" name="fbhelp" value="solo"' + (o.solo ? ' checked' : '') + '><span>⚔️ ตัวต่อตัว · 1 ต่อ 1</span></label></div>' +
-      '<div class="fbOpt" id="fbFriends"' + (FB2 ? '' : ' hidden') + '><b>↳ แข่ง 2 คน: เลือกเพื่อนที่ออนไลน์อยู่ แล้วส่งคำท้า</b><div class="fbFr">' + friendsHtml() + '</div></div>' +
-      '<div class="fbOpt" id="fbPadRow" role="radiogroup" aria-label="เลือกตัวควบคุม"' + (FB2 ? ' hidden' : '') + '><b>② ตัวควบคุม:</b>' +
+    var o = window.__spBall ? window.__spBall.opts() : {pad: 'key'}; FBM = {f: '1', s1: 'bot', st: 'coop'};
+    if(window.__spBall) window.__spBall.setOpt({two: false, solo: true});
+    return '<div class="fbOpt" role="radiogroup" aria-label="เลือกรูปแบบการแข่ง"><b>① รูปแบบการแข่ง:</b>' + rad('fbfmt', '1', FBM.f, '⚔️ 1 : 1') + rad('fbfmt', 't', FBM.f, '👥 แบบทีม') + '</div>' +
+      '<div class="fbOpt" id="fbSub1" role="radiogroup" aria-label="1 ต่อ 1"><b>↳ 1 : 1 แข่งกับ:</b>' + rad('fbs1', 'friend', FBM.s1, '🧑 แข่งกับเพื่อน') + rad('fbs1', 'bot', FBM.s1, '🤖 แข่งกับบอท') + '</div>' +
+      '<div class="fbOpt" id="fbSubT" role="radiogroup" aria-label="แบบทีม" hidden><b>↳ แบบทีม:</b>' + rad('fbst', 'coop', FBM.st, '👥 คน 2 : บอท 2') + rad('fbst', 't4', FBM.st, '👥 คน 2 : คน 2') + '</div>' +
+      '<div class="fbOpt" id="fbPan1" hidden><b>เลือกเพื่อนที่ออนไลน์ แล้วส่งคำเชิญแข่ง 1 : 1</b><div class="fbFr"></div></div>' +
+      '<div class="fbOpt" id="fbPanCoop" hidden><b>เลือกเพื่อน 1 คนมาเข้าทีมกับคุณ สู้กับทีมบอท</b><div class="fbFr"></div></div>' +
+      '<div class="fbOpt" id="fbPanT4" hidden><b>ทีม A 2 คน · ทีม B 2 คน</b><p class="spNote">คุณเป็นเจ้าของห้องและอยู่ทีม A คนแรก · เลือกเพื่อนเข้าทีม A อีก 1 คน และทีม B อีก 2 คน · มีปุ่ม “ออก” ให้จัดทีมใหม่ได้</p><button type="button" class="fbInvAll" data-fbroom="1">🏟️ สร้างห้องแข่ง ทีม A / ทีม B</button></div>' +
+      '<div class="fbOpt" id="fbPadRow" role="radiogroup" aria-label="เลือกตัวควบคุม"><b>② ตัวควบคุม:</b>' +
       '<label><input type="radio" name="fbpad" value="key"' + (o.pad === 'pad' ? '' : ' checked') + '><span>⌨️ คีย์บอร์ด / ปุ่มบนจอ</span></label>' +
       '<label><input type="radio" name="fbpad" value="pad"' + (o.pad === 'pad' ? ' checked' : '') + '><span>🎮 จอยเกม (PS4 / Xbox)</span></label>' +
       '<span class="fbPadSt" id="fbPadSt" aria-live="polite"></span></div>' +
-      '<p class="spNote" id="fbModeNote">' + modeNote(o) + '</p>';
+      '<p class="spNote" id="fbModeNote">⚔️ <b>1 : 1 กับบอท</b>: คุณ 1 ตัว สู้บอท 1 ตัว · W A S D หรือลูกศร = ขับ · Space = ⚡ พุ่งเตะ · F = 🔫 ยิง (หรือกดปุ่มบนจอ) · ทุกคนต้องกด <b>พร้อม</b> ก่อนนับถอยหลัง</p>';
   }
   function teamPick(f){
     var mt = window.__spBall ? window.__spBall.team() : 'red';
     return '<div class="fbTeam" role="radiogroup" aria-label="เลือกทีมของคุณ" data-id="' + f.id + '"><b>เลือกทีมของคุณ:</b>' +
       '<label class="red"><input type="radio" name="fbteam" value="red"' + (mt === 'red' ? ' checked' : '') + '><span>🔴 ทีมแดง · ฝั่งซ้าย</span></label>' +
       '<label class="blue"><input type="radio" name="fbteam" value="blue"' + (mt === 'blue' ? ' checked' : '') + '><span>🔵 ทีมน้ำเงิน · ฝั่งขวา</span></label></div>' +
-      '<p class="spNote">⏱ แข่งครั้งละ <b>2:30 นาที</b> นับถอยหลัง (เริ่มจับเวลาเมื่อคุณขยับครั้งแรก) · ใครทำประตูได้มากกว่าชนะ · ถ้าเสมอ <b>ต่อเวลาอีก 1 เกม</b> (2:30 นาที)</p><p class="spNote">🔫 <b>ยิงคู่ต่อสู้ได้</b> (ต้องติดปืนกล): ปุ่ม F · ทุกคนมี <b>แถบพลัง 3 ขีด</b> โดนยิง 40 นัดลง 1 ขีด · พลังหมดจะสลบ (KO) 8 วินาทีแล้วฟื้นพลังเต็ม · ยิงเพื่อนร่วมทีมไม่โดน</p>';
+      '<p class="spNote fbBotOnly">⏱ แข่งครั้งละ <b>2:30 นาที</b> นับถอยหลัง (เริ่มจับเวลาเมื่อคุณขยับครั้งแรก) · ใครทำประตูได้มากกว่าชนะ · ถ้าเสมอ <b>ต่อเวลาอีก 1 เกม</b> (2:30 นาที)</p><p class="spNote fbBotOnly">🔫 <b>ยิงคู่ต่อสู้ได้</b> (ต้องติดปืนกล): ปุ่ม F · ทุกคนมี <b>แถบพลัง 3 ขีด</b> โดนยิง 40 นัดลง 1 ขีด · พลังหมดจะสลบ (KO) 8 วินาทีแล้วฟื้นพลังเต็ม · ยิงเพื่อนร่วมทีมไม่โดน</p>';
   }
   function aiCard(only){
     only = only === 'ball' ? 'ball' : '';
     var p = pick(only), f = p.f, o = hist(), FL = F.filter(function(x){ return only ? x.type === only : x.type !== 'ball'; }), total = FL.length, done = passedCount(only);
     var why = only ? '🤖 AI เลือกระดับทีมคู่แข่งให้ · แข่งได้ไม่จำกัดรอบ' : p.why === 'new' ? '🆕 สนามใหม่ที่คุณยังไม่เคยผ่าน · AI เลือกตามลำดับง่ายไปยาก' : '🔁 คุณผ่านครบทุกสนามแล้ว! AI เลือกสนามที่ไม่ได้เล่นนานที่สุดมาให้ทบทวน';
     var dots = FL.map(function(x){ return '<i class="' + (o.h[x.id] ? 'on' : '') + '" title="' + (o.h[x.id] ? 'ผ่านแล้ว' : 'ยังไม่ผ่าน') + '">' + (o.h[x.id] ? '✅' : '⬜') + '</i>'; }).join('');
-    card('<div class="spBox spAi"><div class="spHead"><h3>🤖 AI เลือกสนามให้คุณ</h3><button type="button" class="spX" data-sp="close" aria-label="ปิด">✕</button></div>' +
-      '<p class="spNote">' + why + '</p><div class="spPrev">' + prev(f) + '</div><h4>' + f.ico + ' ' + esc(f.n) + '</h4>' +
-      (f.type === 'ball' ? modePick(f) + teamPick(f) : '') + '<div class="spMeta"><span>' + TYPE[f.type] + '</span><span>' + STARS[f.st] + '</span><span class="tk">+1 <i class="coin"></i></span></div><p>' + esc(f.d) + '</p>' +
+    card('<div class="spBox spAi"><div class="spHead"><h3>' + (only ? '⚽ ฟุตบอล' : '🤖 AI เลือกสนามให้คุณ') + '</h3><button type="button" class="spX" data-sp="close" aria-label="ปิด">✕</button></div>' +
+      (only ? '' : '<p class="spNote">' + why + '</p>') + '<div class="spPrev">' + prev(f) + '</div>' + (only ? '' : '<h4>' + f.ico + ' ' + esc(f.n) + '</h4>') +
+      (f.type === 'ball' ? modePick(f) + teamPick(f) : '') + '<div class="spMeta' + (only ? ' fbBotOnly' : '') + '"><span>' + TYPE[f.type] + '</span><span>' + STARS[f.st] + '</span><span class="tk">+1 <i class="coin"></i></span></div><p' + (only ? ' class="fbBotOnly"' : '') + '>' + (only ? '⚔️ 1 : 1 กับบอท · บังคับหุ่นของคุณเองด้วยแป้นพิมพ์หรือปุ่มบนจอ · ใครทำประตูได้มากกว่าชนะ' : esc(f.d)) + '</p>' +
       (only ? '' : '<div class="spProg"><b>ผ่านแล้ว ' + done + ' / ' + total + ' สนาม</b><div class="spDots">' + dots + '</div></div>') +
       '<div class="spBtns"><button type="button" data-sp="go" data-id="' + f.id + '">▶ เข้าสนาม</button>' + (only ? '<button type="button" data-tn="open">🏆 จัดสายแข่ง</button>' : '') + '<button type="button" data-sp="close">ไว้ทีหลัง</button></div></div>');
   }
@@ -7918,12 +7948,9 @@ document.addEventListener('click', function(ev){
     else if(a === 'exit'){ leave(); location.hash = 'lobby'; }
   });
   document.addEventListener('change', function(ev){
-    if(ev.target && ev.target.name === 'fbplayers'){
-      FB2 = ev.target.value === '2'; if(window.__spBall) window.__spBall.setOpt({two: false});
-      ['fbHelpRow', 'fbPadRow'].forEach(function(id){ var e = ov.querySelector('#' + id); if(e) e.hidden = FB2; });
-      var fr = ov.querySelector('#fbFriends'); if(fr){ fr.hidden = !FB2; var fl = fr.querySelector('.fbFr'); if(fl) fl.innerHTML = friendsHtml(); }
-      ov.querySelectorAll('.fbTeam,.spPrev,#fbModeNote,[data-sp="go"]').forEach(function(e){ e.hidden = FB2; });
-      return;
+    if(ev.target && (ev.target.name === 'fbfmt' || ev.target.name === 'fbs1' || ev.target.name === 'fbst')){
+      if(ev.target.name === 'fbfmt') FBM.f = ev.target.value; else if(ev.target.name === 'fbs1') FBM.s1 = ev.target.value; else FBM.st = ev.target.value;
+      fbView(); return;
     }
     var r = ev.target; if(r && (r.name === 'fbctl' || r.name === 'fbhelp' || r.name === 'fbpad') && window.__spBall){
       window.__spBall.setOpt(r.name === 'fbplayers' ? {two: r.value === '2'} : r.name === 'fbhelp' ? {solo: r.value === 'solo'} : r.name === 'fbpad' ? {pad: r.value} : {ctl: r.value });
@@ -7957,14 +7984,14 @@ document.addEventListener('click', function(ev){
   function setOpt(o){ if(o.pad) OPT.pad = o.pad === 'pad' ? 'pad' : 'key'; OPT.ctl = 'manual'; /* v197: ฟุตบอลบังคับเองเท่านั้น */ if(o.two !== undefined) OPT.two = !!o.two; if(o.solo !== undefined) OPT.solo = !!o.solo; try{ localStorage.setItem('wedo.fbopt', JSON.stringify(OPT)); }catch(e){} }
   /* ----- แมตช์ออนไลน์ (ท้ากัน): ตั้งค่าชั่วคราว ไม่เขียนทับค่าที่เลือกไว้ในเครื่อง ----- */
   var ON = null;
-  function online(cfg, role, opp){ ON = {cfg: cfg, ts: Date.now(), saved: JSON.parse(JSON.stringify(OPT)), role: role === 'g' ? 'g' : 'h', opp: opp || ''}; OPT.two = false; OPT.solo = cfg.mode === 'solo'; OPT.ctl = 'manual'; }
+  function online(cfg, slot, info){ slot = slot | 0; ON = {cfg: cfg, ts: Date.now(), saved: JSON.parse(JSON.stringify(OPT)), role: slot ? 'g' : 'h', slot: slot, info: info || {}, opp: ''}; OPT.two = false; OPT.solo = cfg.mode === 'solo'; OPT.ctl = 'manual'; }
   function offOnline(){ if(ON && ON.saved){ OPT.two = ON.saved.two; OPT.solo = ON.saved.solo; OPT.ctl = ON.saved.ctl; } ON = null; }
   function OL(){ return window.__fbOnline || null; }
   function playT(){ return st.f.lim - remain(); }
-  function onlineEnd(){ if(!st || st.over) return; st.over = true; var o = OL(); if(o) o.finish({my: st.my, op: st.op, t: st.lastGoalT === null || st.lastGoalT === undefined ? null : +st.lastGoalT.toFixed(2)}); }
+  function onlineEnd(){ if(!st || st.over) return; st.over = true; var o = OL(); if(o) o.finish({my: st.my, op: st.op, t: st.lastGoalT === null || st.lastGoalT === undefined ? null : +st.lastGoalT.toFixed(2), to: st.lgOp === null || st.lgOp === undefined ? null : +(+st.lgOp).toFixed(2)}); }
   function NETON(){ return !!(ON && ON.cfg && ON.cfg.net); }
-  function myCol(){ return NETON() ? (ON.role === 'g' ? 'blue' : 'red') : myTeam; }
-  function sideNow(){ return NETON() ? (ON.role === 'g' ? 1 : 0) : myTeam === 'blue' ? 1 : 0; }
+  function myCol(){ return NETON() ? (ON.slot >= 2 ? 'blue' : 'red') : myTeam; }
+  function sideNow(){ return NETON() ? (ON.slot >= 2 ? 1 : 0) : myTeam === 'blue' ? 1 : 0; }
   function startPos(){ return sideNow() ? {x: W - 32, y: 33, th: Math.PI} : {x: 32, y: 33, th: 0}; }
   /* ความกว้างสนามปรับตามหน้าจอ: สูง 80 เท่าเดิม กว้าง 120–170 */
   function prepWorld(on){
@@ -7989,7 +8016,8 @@ document.addEventListener('click', function(ev){
     R.forEach(function(r, i){
       if(r.out){ r.tk = false; r.x = r.y = -60; r.v = r.vx = r.vy = 0; return; }
       var y = R[i ^ 1].out ? 40 : (i % 2 ? 47 : 33);
-      r.tk = false; r.x = i < 2 ? mx : ox; r.y = y; r.th = i < 2 ? mt : ot; r.v = r.vx = r.vy = 0; r.dashT = 0; r.dashCd = 0; r.sth = r.th; r.sv = {x: 0, y: 0}; r.aim = (Math.random() - .5) * 20;
+      r.tk = false; r.x = i < 2 ? mx : ox; r.y = y; r.th = i < 2 ? mt : ot;
+      if(st.net && r.hslot !== undefined){ var k = r.hslot; r.x = k < 2 ? 32 : W - 32; r.th = k < 2 ? 0 : Math.PI; r.y = R[i ^ 1].out ? 40 : (k % 2 ? 47 : 33); } /* v202: ตำแหน่งเริ่มตามที่นั่งจริง ทุกเครื่องตรงกัน */ r.v = r.vx = r.vy = 0; r.dashT = 0; r.dashCd = 0; r.sth = r.th; r.sv = {x: 0, y: 0}; r.aim = (Math.random() - .5) * 20;
     });
     st.ball = {x: W / 2, y: 40, vx: 0, vy: 0, holder: null, cool: 0, ang: 0}; st.fe = (st.fe || 0) + 1;
     var s = S._s; s.x = R[0].x; s.y = R[0].y; s.th = R[0].th;
@@ -7999,7 +8027,18 @@ document.addEventListener('click', function(ev){
     st.R = [mk('p1', 0, 0, 0, 0, 1, -1, 1), mk('t', 0, 0, 0, 0, st.two ? 2 : 0, 1, .85), mk('o1', 1, 0, 0, 0, 0, 1, f.sp), mk('o2', 1, 0, 0, 0, 0, 1, f.sp)];
     st.R[1].lbl = st.two ? 'P2' : '';
     st.solo = !st.two && OPT.solo; if(st.solo){ st.R[1].out = st.R[3].out = 1; st.R[1].ko = st.R[3].ko = Infinity; }
-    if(st.net){ var o2 = st.R[2]; o2.human = 2; o2.remote = true; o2.lbl = String(st.net.opp || 'เพื่อน').slice(0, 10); st.R[0].lbl = 'ฉัน'; if(st.net.role === 'g'){ st.R[1].remote = st.R[3].remote = true; } st.net.fe = -1; st.net.dn = st.net.fn = 0; st.net.sc = -1; st.lgOp = null; }
+    if(st.net){
+      /* v202: ที่นั่ง 0-3 · หุ่นในเครื่องเรา R[i] = ที่นั่ง (i ^ ที่นั่งของเรา) · R[0] คือเราเสมอ */
+      var g = st.net.slot, inf = (st.online && st.online.info) || {}, hs = inf.slots || [2], nms = inf.names || {}, md = st.online.cfg.mode || 'solo';
+      st.R.forEach(function(r, i){
+        var s2 = i ^ g, isH = s2 === 0 || hs.indexOf(s2) >= 0; r.hslot = s2; r.remote = false; r.human = 0; r.lbl = ''; r.ndn = r.nfn = 0; r.nseen = -1;
+        if(md === 'solo' && (s2 === 1 || s2 === 3)){ r.out = 1; r.ko = Infinity; return; }
+        r.out = 0; r.ko = 0;
+        if(isH){ r.human = i === 0 ? 1 : 2; r.lbl = i === 0 ? 'ฉัน' : String(nms[s2] || 'เพื่อน').slice(0, 10); }
+        if(i !== 0 && (g !== 0 || isH)) r.remote = true; /* เจ้าของห้อง: คนอื่นที่เป็นคน = remote · คนที่ไม่ใช่เจ้าของห้อง: ทุกตัวตามข้อมูลเจ้าของห้อง */
+      });
+      st.solo = md === 'solo'; st.net.fe = -1; st.net.dn = st.net.fn = 0; st.net.sc = -1; st.lgOp = null;
+    }
     st.phase = st.online ? (st.auto ? 'idle' : 'owait') : st.auto ? 'idle' : 'ready'; st.lastGoalT = null; st.rt0 = now(); st.cd0 = 0; st.cdTxt = ''; st.cornerT = 0; st.rdySig = ''; st.launch = false;
     var rp0 = $('fbReady'); if(rp0) rp0.hidden = true;
     st.t0 = 0; st.pt0 = 0; st.ot = false; st.started = false; st.otPend = false; st.my = 0; st.op = 0; st.over = false; st.freeze = 0; st.msg = ''; st.msgT = 0; st.msgC = ''; st.fx = []; st.last = now(); st.tip = ''; st.tipT = 0; st.noGunT = 0; BL = [];
@@ -8008,7 +8047,7 @@ document.addEventListener('click', function(ev){
   function setup(f){
     var on0 = ON && Date.now() - ON.ts < 20000 ? ON : null; if(ON && !on0) offOnline();
     if(on0){ var f2 = {}, k2; for(k2 in f) f2[k2] = f[k2]; f2.lim = on0.cfg.lim; if(!on0.cfg.gun) f2.gun = -1; f = f2; }
-    st = {f: f, two: OPT.two, auto: OPT.ctl === 'auto', online: on0, net: on0 && on0.cfg && on0.cfg.net ? {role: on0.role, opp: on0.opp} : null}; var cl = document.documentElement.classList; cl.toggle('fbOnl', !!on0); cl.add('fbFit'); cl.toggle('fbMode', !st.auto); cl.toggle('fbCode', st.auto);
+    st = {f: f, two: OPT.two, auto: OPT.ctl === 'auto', online: on0, net: on0 && on0.cfg && on0.cfg.net ? {role: on0.role, slot: on0.slot | 0, opp: on0.opp} : null}; var cl = document.documentElement.classList; cl.toggle('fbOnl', !!on0); cl.add('fbFit'); cl.toggle('fbMode', !st.auto); cl.toggle('fbCode', st.auto);
     if(st.auto){ var pd = $('fbPad'); if(pd) pd.hidden = true; } else mkPad();
     mkStop(); reset(); watchHud(); layoutPlay(false);
   }
@@ -8085,13 +8124,16 @@ document.addEventListener('click', function(ev){
     var d = readyEl(); if(!d || !st) return;
     if(st.phase !== 'ready' && st.phase !== 'owait'){ if(!d.hidden) d.hidden = true; st.rdySig = ''; return; }
     if(st.online){
-      var ol = OL(), op = ol ? ol.opp() : {name: '?', rdy: false, here: false, ld: false}, me0 = st.R[0], at0 = ol ? ol.startAt() : 0, ps = ol && ol.picState ? ol.picState() : {ok: true, skip: false, wait: 0}, myLd = ps.ok || ps.skip;
-      var sg = 'o' + (me0.rdy ? 1 : 0) + (op.rdy ? 1 : 0) + (op.here ? 1 : 0) + (op.ld ? 1 : 0) + (ps.ok ? 1 : 0) + (ps.skip ? 1 : 0) + (myLd ? '' : ps.wait) + (at0 ? 1 : 0) + st.phase + (st.cdTxt || ''); if(sg === st.rdySig && !d.hidden) return; st.rdySig = sg;
-      var myEm = !myLd ? '⏳ กำลังโหลดหุ่นของ ' + esc2(op.name) + '…' : me0.rdy ? '✅ พร้อมแล้ว' : '👆 กดพร้อม';
-      var opEm = op.rdy ? '✅ พร้อมแล้ว' : !op.here ? '📡 ยังไม่เข้าสนาม' : !op.ld ? '⏳ กำลังโหลดหุ่นของคุณ…' : '⏳ รอกดพร้อม…';
-      var hh = '<b>🌐 แมตช์ออนไลน์ · พร้อมแข่งหรือยัง?</b><div class="fbRg"><button type="button" class="fbRc' + (me0.rdy ? ' ok' : '') + '" data-r="0" aria-pressed="' + (me0.rdy ? 'true' : 'false') + '"' + (myLd ? '' : ' disabled') + '><i style="background:' + TEAM[0] + '"></i><span>คุณ</span><em>' + myEm + '</em></button>' +
-        '<div class="fbRc bot' + (op.rdy ? ' ok' : '') + '"><i style="background:' + TEAM[1] + '"></i><span>' + esc2(op.name) + '</span><em>' + opEm + '</em></div></div>' +
-        '<p>' + (st.phase === 'count' ? 'เริ่มแล้ว!' : me0.rdy && op.rdy ? 'ทั้งสองคนพร้อมแล้ว! กำลังนับถอยหลัง…' : !myLd ? 'กำลังโหลดหุ่นของคู่แข่ง (รอไม่เกิน ' + ps.wait + ' วินาที) แล้วจึงกดพร้อมได้' : ps.skip ? 'โหลดหุ่นของคู่แข่งไม่ทัน ใช้หุ่นตัวแทนไปก่อน · ทั้งสองคนต้องกดพร้อม' : 'ทั้งสองคนต้องกดพร้อม ถึงจะนับถอยหลัง 3-2-1 พร้อมกัน') + '</p><small>' + (st.auto ? 'โหมดโค้ด: เริ่มแล้วโปรแกรมจะรันเองตอนสัญญาณ START · ' : '') + 'กด Space หรือ Enter หรือแตะปุ่มเพื่อพร้อม · กดซ้ำเพื่อยกเลิก</small>';
+      /* v202: แสดงทุกคนในแมตช์ (1:1 / คน 2 : บอท 2 / คน 2 : คน 2) */
+      var ol = OL(), me0 = st.R[0], at0 = ol ? ol.startAt() : 0, ps = ol && ol.picState ? ol.picState() : {ok: true, skip: false, wait: 0}, myLd = ps.ok || ps.skip;
+      var ros = ol && ol.roster ? ol.roster() : [], others = ros.filter(function(x){ return !x.me; }), bots = st.online.cfg.mode === 'coop';
+      var sg = 'o' + (me0.rdy ? 1 : 0) + others.map(function(x){ return (x.rdy ? 1 : 0) + '' + (x.here ? 1 : 0) + (x.ld ? 1 : 0); }).join('') + (ps.ok ? 1 : 0) + (ps.skip ? 1 : 0) + (myLd ? '' : ps.wait) + (at0 ? 1 : 0) + st.phase + (st.cdTxt || ''); if(sg === st.rdySig && !d.hidden) return; st.rdySig = sg;
+      var myEm = !myLd ? '⏳ กำลังโหลดหุ่นของเพื่อน…' : me0.rdy ? '✅ พร้อมแล้ว' : '👆 กดพร้อม';
+      var hh = '<b>🌐 แมตช์ออนไลน์ · พร้อมแข่งหรือยัง?</b><div class="fbRg"><button type="button" class="fbRc' + (me0.rdy ? ' ok' : '') + '" data-r="0" aria-pressed="' + (me0.rdy ? 'true' : 'false') + '"' + (myLd ? '' : ' disabled') + '><i style="background:' + TEAM[0] + '"></i><span>คุณ</span><em>' + myEm + '</em></button>';
+      others.forEach(function(op){ var em = op.rdy ? '✅ พร้อมแล้ว' : !op.here ? '📡 ยังไม่เข้าสนาม' : !op.ld ? '⏳ กำลังโหลดหุ่น…' : '⏳ รอกดพร้อม…'; hh += '<div class="fbRc bot' + (op.rdy ? ' ok' : '') + '"><i style="background:' + TEAM[op.team] + '"></i><span>' + esc2(op.name) + (op.team ? '' : ' · ทีมเดียวกัน') + '</span><em>' + em + '</em></div>'; });
+      if(bots) [2, 3].forEach(function(){ hh += '<div class="fbRc bot ok"><i style="background:' + TEAM[1] + '"></i><span>🤖 บอทคู่แข่ง</span><em>✅ พร้อมแล้ว</em></div>'; });
+      var allR = me0.rdy && others.every(function(x){ return x.rdy; });
+      hh += '</div><p>' + (st.phase === 'count' ? 'เริ่มแล้ว!' : allR ? 'ทุกคนพร้อมแล้ว! กำลังนับถอยหลัง…' : !myLd ? 'กำลังโหลดหุ่นของเพื่อน (รอไม่เกิน ' + ps.wait + ' วินาที) แล้วจึงกดพร้อมได้' : 'ทุกคนต้องกดพร้อม ถึงจะนับถอยหลัง 3-2-1 พร้อมกัน') + '</p><small>กด Space หรือ Enter หรือแตะปุ่มเพื่อพร้อม · กดซ้ำเพื่อยกเลิก</small>';
       d.innerHTML = hh; d.hidden = false; return;
     }
     var sig = st.R.map(function(r){ return r.out ? '-' : r.rdy ? '1' : '0'; }).join(''); if(sig === st.rdySig && !d.hidden) return; st.rdySig = sig;
@@ -8415,19 +8457,20 @@ document.addEventListener('click', function(ev){
   function setTg(r, x, y, th, v, ds){ r.tg = {x: x, y: y, th: th, v: v, vx: Math.cos(th) * v, vy: Math.sin(th) * v, ds: ds, at: now()}; }
   function netFrame(){
     var n = st.net, ol = OL(), t = now(); if(!ol || !ol.netPeek) return;
-    var pk = ol.netPeek();
-    if(pk && pk.d && pk.d.q !== n.seen){ n.seen = pk.d.q; if(n.role === 'h') hostRecv(pk.d, t); else guestRecv(pk.d, t); }
+    if(n.role === 'h'){
+      for(var si = 1; si < 4; si++){ var rr = st.R[si]; if(!rr.remote || rr.out || !ol.netPeekSlot) continue; var pq = ol.netPeekSlot(rr.hslot); if(pq && pq.d && pq.d.q !== rr.nseen){ rr.nseen = pq.d.q; hostRecv(rr, pq.d, t); } }
+    } else { var pk = ol.netPeek(); if(pk && pk.d && pk.d.q !== n.seen){ n.seen = pk.d.q; guestRecv(pk.d, t); } }
     if(t - (n.sentAt || 0) < 60) return; n.sentAt = t;
     if(n.role === 'h') ol.netPush(hostSnap(t));
     else { var P = st.R[0]; ol.netPush({x: r2(P.x), y: r2(P.y), th: r2(P.th), v: r2(P.v), ds: P.dashT > 0 ? 1 : 0, cl: P.cl, gl: window.__botGun ? window.__botGun() : -1, dn: n.dn, fn: n.fn, fe: n.fe}); }
   }
-  function hostRecv(d, t){
-    var r = st.R[2]; if(typeof d.x !== 'number') return;
+  function hostRecv(r, d, t){
+    if(typeof d.x !== 'number') return;
     /* หลังประตู/เริ่มใหม่: รอให้อีกฝ่ายรู้ตำแหน่งเริ่มก่อน แล้วค่อยตามตำแหน่งที่ส่งมา */
     if(d.fe !== st.fe){ r.tg = null; r.v = r.vx = r.vy = 0; r.sv = {x: 0, y: 0}; } else setTg(r, d.x, d.y, d.th, d.v || 0, d.ds); r.cl = typeof d.cl === 'number' ? d.cl : -1; r.gl = d.gl;
-    if(st.phase !== 'play' || st.over) { st.net.dn = d.dn || 0; st.net.fn = d.fn || 0; return; }
-    if((d.dn || 0) > st.net.dn){ st.net.dn = d.dn; if(!r.ko){ r.dashT = DASHT; snd('dash', pn(r.x), dg(r.x, r.y)); dashKick(r, t); } }
-    if((d.fn || 0) > st.net.fn){ st.net.fn = d.fn; fireBot(r, t); }
+    if(st.phase !== 'play' || st.over) { r.ndn = d.dn || 0; r.nfn = d.fn || 0; return; }
+    if((d.dn || 0) > r.ndn){ r.ndn = d.dn; if(!r.ko){ r.dashT = DASHT; snd('dash', pn(r.x), dg(r.x, r.y)); dashKick(r, t); } }
+    if((d.fn || 0) > r.nfn){ r.nfn = d.fn; fireBot(r, t); }
   }
   function hostSnap(t){
     var b = st.ball, R = st.R, hi = b.holder ? R.indexOf(b.holder) : -1;
@@ -8442,7 +8485,7 @@ document.addEventListener('click', function(ev){
     if(d.fe !== n.fe){ formation(); P.dashT = 0; }
     n.snap = d; n.snapAt = t; n.rm = d.rm; n.rmAt = t; n.ph = d.ph;
     for(i = 0; i < 4; i++){
-      var e = d.r[i], r = R[i ^ 2]; if(!e || r.out) continue;
+      var e = d.r[i], r = R[i ^ n.slot]; if(!e || r.out) continue;
       r.hp = e[5]; r.ko = e[6] ? t + e[6] : 0; r.inv = e[8] ? t + 300 : 0; r.tk = e[9] === undefined ? true : !!e[9];
       if(r === P){
         continue;
@@ -8451,11 +8494,11 @@ document.addEventListener('click', function(ev){
       if(n.fe !== d.fe){ r.x = e[0]; r.y = e[1]; r.th = e[2]; }
     }
     n.fe = d.fe;
-    var b = st.ball, bb = d.b; b.tg = {x: bb[0], y: bb[1], vx: bb[2], vy: bb[3], at: t}; b.hold = bb[4] >= 0 ? R[bb[4] ^ 2] : null; b.ang = bb[5];
-    BL = (d.bl || []).map(function(q){ return {x: q[0], y: q[1], dx: q[2], dy: q[3], t: 0, pw: q[5], team: q[4] ^ 1}; });
-    var my = d.Rr, op = d.L;
+    var b = st.ball, bb = d.b; b.tg = {x: bb[0], y: bb[1], vx: bb[2], vy: bb[3], at: t}; b.hold = bb[4] >= 0 ? R[bb[4] ^ n.slot] : null; b.ang = bb[5];
+    BL = (d.bl || []).map(function(q){ return {x: q[0], y: q[1], dx: q[2], dy: q[3], t: 0, pw: q[5], team: q[4] ^ (n.slot >= 2 ? 1 : 0)}; });
+    var bs2 = n.slot >= 2, my = bs2 ? d.Rr : d.L, op = bs2 ? d.L : d.Rr;
     if(n.sc !== -1 && (my !== st.my || op !== st.op)) snd('goal', my > st.my, pn(my > st.my ? 0 : W));
-    n.sc = 1; st.my = my; st.op = op; st.lastGoalT = d.lg && d.lg[1] >= 0 ? d.lg[1] : null;
+    n.sc = 1; st.my = my; st.op = op; st.lastGoalT = d.lg && d.lg[bs2 ? 1 : 0] >= 0 ? d.lg[bs2 ? 1 : 0] : null; st.lgOp = d.lg && d.lg[bs2 ? 0 : 1] >= 0 ? d.lg[bs2 ? 0 : 1] : null;
     if(d.m){ st.msg = d.m; st.msgC = d.mc; st.msgT = t + d.mt; }
     st.freeze = d.fz ? t + d.fz : 0;
     if(d.ov && !st.over){ snd('whistle', 2); snd('motorOff'); onlineEnd(); }
@@ -8553,8 +8596,8 @@ document.addEventListener('click', function(ev){
     var P = R[0];
     c.save(); c.strokeStyle = TEAM[0]; c.lineWidth = .7; c.setLineDash([1.6, 1.2]); c.beginPath(); c.arc(P.x, P.y, 9.5, 0, 6.3); c.stroke(); c.restore();
     if(P.dashT > 0){ c.save(); c.globalAlpha = .45; c.strokeStyle = '#fff'; c.lineWidth = 1.2; [-4, 0, 4].forEach(function(o){ c.beginPath(); c.moveTo(P.x - Math.cos(P.th) * 9 - Math.sin(P.th) * o, P.y - Math.sin(P.th) * 9 + Math.cos(P.th) * o); c.lineTo(P.x - Math.cos(P.th) * 20 - Math.sin(P.th) * o, P.y - Math.sin(P.th) * 20 + Math.cos(P.th) * o); c.stroke(); }); c.restore(); }
-    var opic = st.net && OL() && OL().oppPic ? OL().oppPic() : null;
-    for(var i = 1; i < 4; i++) if(!R[i].out && !(R[i].inv > t && ((t / 90) | 0) % 2)){ if(i === 2 && opic) drawPic(c, R[i], opic); else drawBot(c, R[i], t); }
+    var olp = st.net && OL() && OL().picForSlot ? OL() : null;
+    for(var i = 1; i < 4; i++) if(!R[i].out && !(R[i].inv > t && ((t / 90) | 0) % 2)){ var pic = olp && R[i].human ? olp.picForSlot(R[i].hslot) : null; if(pic) drawPic(c, R[i], pic); else drawBot(c, R[i], t); }
     BL.forEach(function(q){ c.save(); c.strokeStyle = 'rgba(255,138,43,.85)'; c.lineWidth = .9; c.beginPath(); c.moveTo(q.x - q.dx * 4, q.y - q.dy * 4); c.lineTo(q.x, q.y); c.stroke(); c.fillStyle = TEAM[q.team]; c.strokeStyle = '#2B1237'; c.lineWidth = .5; c.beginPath(); c.arc(q.x, q.y, q.pw < 1 ? .8 : 1.3, 0, 6.3); c.fill(); c.stroke(); c.restore(); });
     R.forEach(function(r){ if(!r.out) drawStatus(c, r, t); });
     c.save(); c.font = 'bold 4px Kanit, sans-serif'; c.textAlign = 'center'; c.lineWidth = 1.2; c.strokeStyle = '#2B1237'; c.fillStyle = '#fff'; var pl = st.net ? 'ฉัน' : 'P1'; c.strokeText(pl, P.x, P.y - 10.5); c.fillText(pl, P.x, P.y - 10.5); c.restore();
@@ -9071,146 +9114,222 @@ document.addEventListener('click', function(ev){
   window.__tourn = {open: open, close: close, state: function(){ return T; }, rounds: koRounds};
 })();
 
-/* ---------- ฟุตบอลออนไลน์: คนต่อคนในสนามเดียวกัน ลูกบอลลูกเดียวกัน ----------
-   ผู้ท้า = เจ้าของสนาม (คำนวณลูกบอล ประตู เวลา) · แต่ละคนคุมหุ่นของตัวเอง ส่งตำแหน่งให้กันผ่านเซิร์ฟเวอร์ ~10 ครั้ง/วินาที */
+/* ---------- ฟุตบอลออนไลน์ (v202): 1 ต่อ 1 กับเพื่อน · แบบทีม คน 2 : บอท 2 · แบบทีม คน 2 : คน 2 ----------
+   เจ้าของห้อง (ที่นั่ง 0) = คำนวณลูกบอล ประตู เวลา และบอท · ทุกคนคุมหุ่นของตัวเอง ส่งตำแหน่งผ่านเซิร์ฟเวอร์ ~10 ครั้ง/วินาที
+   ที่นั่ง: 0 = เจ้าของห้อง (ทีม A) · 1 = ทีม A คนที่ 2 · 2 = ทีม B คนที่ 1 · 3 = ทีม B คนที่ 2
+   โหมด: solo = 1:1 (ที่นั่ง 0, 2) · coop = คน 2 : บอท 2 (ที่นั่ง 0, 1) · team4 = คน 2 : คน 2 (ทุกที่นั่ง) */
 (function(){
   var P = window.__plaza, B = window.__spBall, SPA = window.__specialAPI, Core = window.__spCore, I = window.__avatarInternals;
   if(!P || !B || !SPA || !Core || !I) return;
   var $ = function(id){ return document.getElementById(id); };
   var U = P.U, myKey = P.K(U), api = P.api, sNow = P.sNow, TS = P.TS, esc = P.esc, K = P.K;
   var RULES = {
-    diff: {n: '⚽ ยิงได้มากกว่าชนะ', d: 'หมดเวลา ใครยิงประตูได้มากกว่าชนะ · เท่ากัน = เสมอ'},
-    goals: {n: '⚽ ยิงได้มากกว่าชนะ (เสมอ → ใครยิงลูกล่าสุดก่อน)', d: 'หมดเวลา ใครยิงได้มากกว่าชนะ · เท่ากัน → ใครยิงลูกสุดท้ายของตัวเองได้เร็วกว่าชนะ'},
-    golden: {n: '🥇 ประตูทอง', d: 'ใครยิงประตูแรกได้ชนะทันที · หมดเวลายังไม่มีใครยิง = เสมอ'}
+    diff: {n: '⚽ ยิงได้มากกว่าชนะ', d: 'หมดเวลา ทีมที่ยิงประตูได้มากกว่าชนะ · เท่ากัน = เสมอ'},
+    goals: {n: '⚽ ยิงได้มากกว่าชนะ (เสมอ → ใครยิงลูกล่าสุดก่อน)', d: 'หมดเวลา ทีมที่ยิงได้มากกว่าชนะ · เท่ากัน → ทีมที่ยิงลูกสุดท้ายของตัวเองได้เร็วกว่าชนะ'},
+    golden: {n: '🥇 ประตูทอง', d: 'ทีมที่ยิงประตูแรกได้ชนะทันที · หมดเวลายังไม่มีใครยิง = เสมอ'}
   };
-  var LIMS = [60, 90, 120, 180], LV = ['', '🟢 ผู้ช่วย AI มือใหม่', '🟡 ผู้ช่วย AI ระดับกลาง', '🔴 ผู้ช่วย AI ระดับแชมป์'], NETV = 2;
-  var CTL = {any: '🎮🐍 ใครจะเล่นแบบไหนก็ได้', manual: '🎮 บังคับแมนนวลทั้งคู่', auto: '🐍 เขียนโค้ด Python ทั้งคู่'};
-  var DEF = {lim: 90, rule: 'diff', lvl: 1, mode: 'solo', ctl: 'any', gun: false};
-  try{ var d0 = JSON.parse(localStorage.getItem('wedo.fmcfg') || '{}'); if(LIMS.indexOf(d0.lim) >= 0) DEF.lim = d0.lim; if(RULES[d0.rule]) DEF.rule = d0.rule; if(d0.lvl >= 1 && d0.lvl <= 3) DEF.lvl = d0.lvl | 0; if(d0.mode === 'helper') DEF.mode = 'helper'; if(CTL[d0.ctl]) DEF.ctl = d0.ctl; if(d0.gun) DEF.gun = true; }catch(e){}
+  var LIMS = [60, 90, 120, 180], NETV = 3;
+  var MODES = {solo: {n: '⚔️ 1 : 1 กับเพื่อน', slots: [2]}, coop: {n: '👥 แบบทีม · คน 2 : บอท 2', slots: [1]}, team4: {n: '👥 แบบทีม · คน 2 : คน 2', slots: [1, 2, 3]}};
+  var SLOTN = ['ทีม A · คนที่ 1', 'ทีม A · คนที่ 2', 'ทีม B · คนที่ 1', 'ทีม B · คนที่ 2'];
+  var DEF = {lim: 90, rule: 'diff', gun: false, lvl: 1};
+  try{ var d0 = JSON.parse(localStorage.getItem('wedo.fmcfg') || '{}'); if(LIMS.indexOf(d0.lim) >= 0) DEF.lim = d0.lim; if(RULES[d0.rule]) DEF.rule = d0.rule; if(d0.gun) DEF.gun = true; if(d0.lvl >= 1 && d0.lvl <= 3) DEF.lvl = d0.lvl | 0; }catch(e){}
   var M = null, tmr = 0, busy = false;
-  function hasRobot(){ try{ var c = window.__avatar.bankOf('c'); return !!(c && c.ch); }catch(e){ return false; } }
+  function nm(u){ try{ return P.nameOf ? P.nameOf(u) : u; }catch(e){ return u; } }
+  function built(){ return window.__robotBuilt ? window.__robotBuilt() : true; }
   function fmtT(s){ return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function ov(h){ var e = $('fbmOv'); if(!e){ e = document.createElement('div'); e.id = 'fbmOv'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); document.body.appendChild(e); } e.innerHTML = h || ''; e.hidden = !h; }
+  function friends(){ return P.list().filter(function(p){ return !p.me && !p.demo && p.u && p.u !== U; }); }
   function cfgTxt(c){
-    return '<ul class="fmL"><li>🌐 สนามเดียวกัน ลูกบอลลูกเดียวกัน</li><li>⏱ เวลา <b>' + fmtT(c.lim) + '</b> นาที</li><li>' + RULES[c.rule].n + ' · ' + esc(RULES[c.rule].d) + '</li><li>' + (c.mode === 'solo' ? '⚔️ คนต่อคน 1 ต่อ 1' : '🤖 คน + ผู้ช่วย AI 2 ต่อ 2 · ' + LV[c.lvl]) + '</li><li>' + CTL[c.ctl] + '</li><li>' + (c.gun ? '🔫 เปิดใช้ปืนกลได้' : '🚫 ปิดปืนกล') + '</li></ul>';
+    return '<ul class="fmL"><li>' + MODES[c.mode].n + '</li><li>⏱ เวลา <b>' + fmtT(c.lim) + '</b> นาที</li><li>' + RULES[c.rule].n + ' · ' + esc(RULES[c.rule].d) + '</li>' + (c.mode === 'coop' ? '<li>🤖 ทีมบอท ' + ['', '🟢 มือใหม่', '🟡 กลาง', '🔴 เก่ง'][c.lvl || 1] + '</li>' : '') + '<li>' + (c.gun ? '🔫 เปิดใช้ปืนกลได้' : '🚫 ปิดปืนกล') + '</li><li>🎮 บังคับเองทุกคน</li></ul>';
   }
-  /* ---------- ฝั่งผู้ท้า: ตั้งกติกาแมตช์พิเศษ ---------- */
-  function open(u){
-    if(M){ if(window.__pop) window.__pop('กำลังมีแมตช์ออนไลน์อยู่'); return; }
-    var opp = P.list().filter(function(p){ return !p.me && !p.demo; });
-    if(!opp.length){ ov('<div class="rcard"><h3>ยังไม่มีใครออนไลน์ให้ท้า</h3><p>เมื่อมีเพื่อนเปิดแอปและอยู่ในห้องรวม จะเห็นชื่อในรายชื่อ แล้วกด ⚽ เพื่อท้าแข่งฟุตบอลได้เลย</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); return; }
-    if(!hasRobot()){ ov('<div class="rcard"><h3>🔧 ต้องมีหุ่นก่อน</h3><p>ประกอบหุ่นยนต์ของตัวเองที่โรงประกอบก่อน จึงลงแข่งฟุตบอลได้</p><div class="rbtn"><button type="button" data-fm="build">🔧 ไปประกอบหุ่น</button><button type="button" data-fm="close">ไว้ทีหลัง</button></div></div>'); return; }
-    if(u && !opp.some(function(p){ return p.u === u; })) u = null;
+  function sel(name, items, cur){ return '<select id="fm_' + name + '" aria-label="' + name + '">' + items.map(function(it){ return '<option value="' + it[0] + '"' + (String(it[0]) === String(cur) ? ' selected' : '') + '>' + esc(it[1]) + '</option>'; }).join('') + '</select>'; }
+  function setForm(mode){
     var c = DEF;
-    function sel(name, items, cur){ return '<select id="fm_' + name + '" aria-label="' + name + '">' + items.map(function(it){ return '<option value="' + it[0] + '"' + (String(it[0]) === String(cur) ? ' selected' : '') + '>' + esc(it[1]) + '</option>'; }).join('') + '</select>'; }
-    ov('<div class="rcard fmCard"><h3>⚽ ท้าแข่งฟุตบอลออนไลน์</h3>' +
-      (u ? '<p>คู่แข่ง: <b>' + esc(u) + '</b></p>' : '<label>คู่แข่ง ' + sel('opp', opp.map(function(p){ return [p.u, p.u + ' · ' + (p.st || '')]; }), '') + '</label>') +
-      '<div class="fmG"><label>⏱ เวลา ' + sel('lim', LIMS.map(function(x){ return [x, fmtT(x) + ' นาที']; }), c.lim) + '</label>' +
+    return '<div class="fmG"><label>⏱ เวลา ' + sel('lim', LIMS.map(function(x){ return [x, fmtT(x) + ' นาที']; }), c.lim) + '</label>' +
       '<label>📏 กติกา ' + sel('rule', Object.keys(RULES).map(function(k){ return [k, RULES[k].n]; }), c.rule) + '</label>' +
-      '<label>👥 รูปแบบ ' + sel('mode', [['solo', '⚔️ 1 ต่อ 1 (คนต่อคน)'], ['helper', '🤖 2 ต่อ 2 (คน + ผู้ช่วย AI)']], c.mode) + '</label>' +
-      '<label id="fmLvlRow"' + (c.mode === 'helper' ? '' : ' hidden') + '>🤖 ผู้ช่วย AI ' + sel('lvl', [[1, LV[1]], [2, LV[2]], [3, LV[3]]], c.lvl) + '</label>' +
+      (mode === 'coop' ? '<label>🤖 ทีมบอท ' + sel('lvl', [[1, '🟢 มือใหม่'], [2, '🟡 กลาง'], [3, '🔴 เก่ง']], c.lvl) + '</label>' : '') +
       '<label>🔫 ปืนกล ' + sel('gun', [['0', '🚫 ปิด'], ['1', '🔫 เปิด']], c.gun ? '1' : '0') + '</label></div>' +
-      '<p class="fmN" id="fmRuleNote">' + esc(RULES[c.rule].d) + '</p>' +
-      '<small>ทั้งสองคนลงสนามเดียวกัน แย่งลูกบอลลูกเดียวกัน คุมหุ่นของตัวเอง · คุณเป็นทีมแดง (ซ้าย) เพื่อนเป็นทีมน้ำเงิน (ขวา) · ผู้ชนะได้ 2 โทเค็น 🪙</small>' +
-      '<div class="rbtn"><button type="button" data-fm="send" data-u="' + esc(u || '') + '">ส่งคำท้า</button><button type="button" data-fm="close">ยกเลิก</button></div></div>');
+      '<p class="fmN" id="fmRuleNote">' + esc(RULES[c.rule].d) + '</p>';
   }
-  function readCfg(){
+  function readCfg(mode){
     var v = function(n){ var e = $('fm_' + n); return e ? e.value : ''; };
-    var c = {net: NETV, lim: +v('lim') || 90, rule: RULES[v('rule')] ? v('rule') : 'diff', lvl: Math.max(1, Math.min(3, +v('lvl') || 1)), mode: v('mode') === 'helper' ? 'helper' : 'solo', ctl: 'manual', gun: v('gun') === '1'};
+    var c = {net: NETV, mode: mode, lim: +v('lim') || 90, rule: RULES[v('rule')] ? v('rule') : 'diff', lvl: Math.max(1, Math.min(3, +v('lvl') || DEF.lvl || 1)), ctl: 'manual', gun: v('gun') === '1'};
     if(LIMS.indexOf(c.lim) < 0) c.lim = 90;
-    DEF = c; try{ localStorage.setItem('wedo.fmcfg', JSON.stringify(c)); }catch(e){} return c;
+    DEF = {lim: c.lim, rule: c.rule, gun: c.gun, lvl: c.lvl}; try{ localStorage.setItem('wedo.fmcfg', JSON.stringify(DEF)); }catch(e){} return c;
   }
-  function send(u){
+  function needRobot(){ if(built()) return false; if(window.__needRobot) window.__needRobot({what: 'ฟุตบอล'}); return true; }
+
+  /* ---------- เชิญเพื่อน (1:1 หรือ เข้าทีมสู้บอท) ---------- */
+  function open(u, mode){
+    mode = mode === 'coop' ? 'coop' : 'solo';
+    if(M){ if(window.__pop) window.__pop('กำลังมีแมตช์ออนไลน์อยู่'); return; }
+    if(needRobot()) return;
+    var fr = friends();
+    if(!fr.length){ ov('<div class="rcard"><h3>ยังไม่มีเพื่อนออนไลน์</h3><p>เมื่อเพื่อนเปิดแอปและล็อกอิน จะเห็นชื่อในรายชื่อ แล้วกดเชิญได้เลย</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); return; }
+    if(u && !fr.some(function(p){ return p.u === u; })) u = null;
+    ov('<div class="rcard fmCard"><h3>' + (mode === 'coop' ? '👥 ชวนเพื่อนเข้าทีม สู้ทีมบอท' : '⚔️ เชิญเพื่อนแข่ง 1 : 1') + '</h3>' +
+      (u ? '<p>' + (mode === 'coop' ? 'เพื่อนร่วมทีม' : 'คู่แข่ง') + ': <b>' + esc(nm(u)) + '</b></p>' : '<label>' + (mode === 'coop' ? 'เพื่อนร่วมทีม ' : 'คู่แข่ง ') + sel('opp', fr.map(function(p){ return [p.u, nm(p.u)]; }), '') + '</label>') +
+      setForm(mode) +
+      '<small>' + (mode === 'coop' ? 'คุณกับเพื่อนอยู่ทีมแดงด้วยกัน สู้กับบอท 2 ตัว · ชนะได้คนละ 2 โทเค็น 🪙' : 'คุณเป็นทีมแดง (ซ้าย) เพื่อนเป็นทีมน้ำเงิน (ขวา) · ผู้ชนะได้ 2 โทเค็น 🪙') + '</small>' +
+      '<div class="rbtn"><button type="button" data-fm="send" data-mode="' + mode + '" data-u="' + esc(u || '') + '">📨 ส่งคำเชิญ</button><button type="button" data-fm="close">ยกเลิก</button></div></div>');
+  }
+  function send(u, mode){
     var e = $('fm_opp'); if(e) u = e.value; if(!u) return;
-    var c = readCfg(), rid = Date.now() + '_' + myKey;
-    M = {rid: rid, host: true, opp: u, cfg: c, state: 'wait', myRdy: false, ts: Date.now()};
-    ov('<div class="rcard"><h3>⏳ รอ ' + esc(u) + ' ตอบรับ…</h3>' + cfgTxt(c) + '<div class="rbtn"><button type="button" data-fm="cancel">ยกเลิกคำท้า</button></div></div>');
-    /* เริ่มติดตามสถานะหลังบันทึกคำท้าเสร็จ (ถ้าอ่านก่อนบันทึกเสร็จจะเห็นว่าว่าง แล้วเข้าใจผิดว่าถูกยกเลิก) */
-    api('PUT', 'fbm/' + rid, {h: U, g: u, cfg: c, s: 'invite', ts: TS()}).then(function(){ if(M && M.rid === rid) startPoll(); }, function(){ if(M && M.rid === rid){ ov('<div class="rcard"><h3>ส่งคำท้าไม่สำเร็จ</h3><p>ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); done(); } });
+    var c = readCfg(mode), rid = Date.now() + '_' + myKey, slot = MODES[mode].slots[0], pl = {};
+    pl[slot] = {u: u, s: 'inv', ts: TS()};
+    M = {rid: rid, host: true, slot: 0, cfg: c, state: 'wait', myRdy: false, ts: Date.now(), pics: {}, picAt: 0};
+    ov('<div class="rcard"><h3>⏳ รอ ' + esc(nm(u)) + ' ตอบรับ…</h3>' + cfgTxt(c) + '<div class="rbtn"><button type="button" data-fm="cancel">ยกเลิกคำเชิญ</button></div></div>');
+    var doc = {h: U, g: mode === 'solo' ? u : '', cfg: c, s: 'invite', ts: TS(), pl: pl};
+    api('PUT', 'fbm/' + rid, doc).then(function(){ if(M && M.rid === rid) startPoll(); }, function(){ if(M && M.rid === rid){ ov('<div class="rcard"><h3>ส่งคำเชิญไม่สำเร็จ</h3><p>ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); done(); } });
   }
-  /* ---------- ฝั่งผู้ถูกท้า + ติดตามสถานะจากเซิร์ฟเวอร์ ---------- */
+
+  /* ---------- ห้องแข่งแบบทีม คน 2 : คน 2 (เจ้าของห้องจัดคนเข้าทีม A / ทีม B) ---------- */
+  function openRoom(){
+    if(M){ if(M.state === 'room' && M.host){ roomUi(); return; } if(window.__pop) window.__pop('กำลังมีแมตช์ออนไลน์อยู่'); return; }
+    if(needRobot()) return;
+    ov('<div class="rcard fmCard"><h3>🏟️ สร้างห้องแข่ง · คน 2 : คน 2</h3><p>คุณเป็นเจ้าของห้อง อยู่ <b>ทีม A คนแรก</b> · ตั้งกติกาแล้วกดสร้างห้อง จากนั้นเลือกเพื่อนเข้าทีม A อีก 1 คน และทีม B อีก 2 คน</p>' + setForm('team4') +
+      '<div class="rbtn"><button type="button" data-fm="mkroom">🏟️ สร้างห้อง</button><button type="button" data-fm="close">ยกเลิก</button></div></div>');
+  }
+  function mkRoom(){
+    var c = readCfg('team4'), rid = Date.now() + '_' + myKey;
+    M = {rid: rid, host: true, slot: 0, cfg: c, state: 'room', myRdy: false, ts: Date.now(), pics: {}, picAt: 0, doc: {pl: {}}, pick: -1};
+    api('PUT', 'fbm/' + rid, {h: U, g: '', cfg: c, s: 'room', ts: TS(), pl: {}}).then(function(){ if(M && M.rid === rid) startPoll(); }, function(){});
+    roomUi();
+  }
+  function roomPl(){ return (M && M.doc && M.doc.pl) || {}; }
+  function slotRow(s){
+    if(s === 0) return '<div class="fmSlot me"><span class="sl">' + SLOTN[0] + '</span><b>👑 ' + esc(nm(U)) + ' (คุณ)</b></div>';
+    var p = roomPl()[s], st = p && p.s, who = p ? esc(nm(p.u)) : '';
+    if(!p) return '<div class="fmSlot"><span class="sl">' + SLOTN[s] + '</span><button type="button" class="fmAdd" data-fm="pick" data-s="' + s + '">＋ เลือกเพื่อนเข้าช่องนี้</button></div>';
+    return '<div class="fmSlot ' + (st === 'ok' ? 'ok' : st === 'no' ? 'no' : 'inv') + '"><span class="sl">' + SLOTN[s] + '</span><b>' + who + '</b><em>' + (st === 'ok' ? '✅ เข้าทีมแล้ว' : st === 'no' ? '❌ ไม่รับ' : '⏳ รอตอบรับ…') + '</em><button type="button" class="fmOut" data-fm="kick" data-s="' + s + '" aria-label="นำ ' + who + ' ออก">ออก</button></div>';
+  }
+  function roomUi(){
+    if(!M || !M.host || M.state !== 'room') return;
+    var pl = roomPl(), used = {}, s; for(s in pl) if(pl[s]) used[pl[s].u] = 1;
+    var all = [1, 2, 3].every(function(k){ return pl[k] && pl[k].s === 'ok'; });
+    var pickHtml = '';
+    if(M.pick > 0){
+      var fr = friends().filter(function(p){ return !used[p.u]; });
+      pickHtml = '<div class="fmPick"><b>เลือกเพื่อนเข้า ' + SLOTN[M.pick] + '</b><div class="fbFr">' + (fr.length ? fr.map(function(p){ return '<button type="button" class="fbFrB" data-fm="inv" data-s="' + M.pick + '" data-u="' + esc(p.u) + '">📨 เชิญ ' + esc(nm(p.u)) + '</button>'; }).join('') : '<p class="spNote">ไม่มีเพื่อนออนไลน์ที่ยังว่าง</p>') + '</div><button type="button" class="fmAdd" data-fm="pickx">ปิดรายชื่อ</button></div>';
+    }
+    ov('<div class="rcard fmCard fmRoom"><h3>🏟️ ห้องแข่ง · คน 2 : คน 2</h3>' + cfgTxt(M.cfg) +
+      '<div class="fmTeams"><div class="fmTeam a"><h4>🔴 ทีม A</h4>' + slotRow(0) + slotRow(1) + '</div><div class="fmTeam b"><h4>🔵 ทีม B</h4>' + slotRow(2) + slotRow(3) + '</div></div>' + pickHtml +
+      '<p class="fmN">' + (all ? 'ครบ 4 คนแล้ว! กดเริ่มแข่งได้เลย' : 'ต้องมีคนเข้าทีมครบ 4 คน (✅) ก่อนจึงเริ่มแข่งได้ · กด “ออก” เพื่อนำคนที่เข้าผิดทีมออก แล้วเลือกใหม่') + '</p>' +
+      '<div class="rbtn"><button type="button" data-fm="start"' + (all ? '' : ' disabled') + '>▶ เริ่มแข่ง</button><button type="button" data-fm="cancel">ปิดห้อง</button></div></div>');
+  }
+  function memberUi(){
+    if(!M || M.host || M.state !== 'joined') return;
+    var d = M.doc || {}, pl = d.pl || {}, line = function(s){ var p = s === 0 ? {u: d.h, s: 'ok'} : pl[s]; return '<li>' + SLOTN[s] + ': ' + (p ? esc(nm(p.u)) + (p.u === U ? ' (คุณ)' : '') + (p.s === 'ok' ? ' ✅' : ' ⏳') : '<i>ว่าง</i>') + '</li>'; };
+    var slots = [0].concat(MODES[M.cfg.mode].slots);
+    ov('<div class="rcard"><h3>✅ คุณเข้า' + SLOTN[M.slot] + 'แล้ว</h3>' + cfgTxt(M.cfg) + '<ul class="fmL">' + slots.map(line).join('') + '</ul><p>⏳ รอ ' + esc(nm(d.h)) + ' (เจ้าของห้อง) กดเริ่มแข่ง…</p><div class="rbtn"><button type="button" data-fm="leave">ออกจากทีม</button></div></div>');
+  }
+
+  /* ---------- รับข้อมูลห้องรวม: เห็นคำเชิญที่ส่งมาหาเรา ---------- */
   window.__fbmData = function(R){
     var now = sNow(), k;
     if(!M){
-      for(k in R){ var r = R[k]; if(r && r.s === 'invite' && r.g === U && typeof r.ts === 'number' && now - r.ts < 60000 && r.cfg){
-        M = {rid: k, host: false, opp: r.h, cfg: r.cfg, state: 'invited', myRdy: false, ts: Date.now()};
-        var okr = hasRobot();
-        if(r.cfg.net !== NETV){ M = null; api('PATCH', 'fbm/' + k, {s: 'no'}).catch(function(){}); ov('<div class="rcard"><h3>⚽ ' + esc(r.h) + ' ท้าแข่งฟุตบอล</h3><p>แต่เครื่องของ ' + esc(r.h) + ' ยังเป็นเกมเวอร์ชันเก่า (ยังเล่นกับ AI แยกกัน) ให้เพื่อนปิดแล้วเปิดเกมใหม่ แล้วท้ากันอีกครั้ง</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); break; }
-        ov('<div class="rcard"><h3>⚽ ' + esc(r.h) + ' ท้าคุณแข่งฟุตบอล!</h3>' + cfgTxt(r.cfg) + (okr ? '' : '<p class="fmW">⚠ ต้องประกอบหุ่นก่อนจึงรับคำท้าได้</p>') + '<div class="rbtn">' + (okr ? '<button type="button" data-fm="accept">รับคำท้า</button>' : '<button type="button" data-fm="build">🔧 ไปประกอบหุ่น</button>') + '<button type="button" data-fm="decline">ไม่รับ</button></div></div>');
-        startPoll(); break; } }
+      for(k in R){ var r = R[k]; if(!r || !r.pl || !r.cfg || (r.s !== 'invite' && r.s !== 'room')) continue;
+        var mySlot = -1; [1, 2, 3].forEach(function(s){ var p = r.pl[s]; if(p && p.u === U && p.s === 'inv' && typeof p.ts === 'number' && now - p.ts < 60000) mySlot = s; });
+        if(mySlot < 0) continue;
+        if(r.cfg.net !== NETV){ api('PATCH', 'fbm/' + k + '/pl/' + mySlot, {s: 'no'}).catch(function(){}); continue; }
+        M = {rid: k, host: false, slot: mySlot, hostU: r.h, cfg: r.cfg, state: 'invited', myRdy: false, ts: Date.now(), pics: {}, picAt: 0, doc: r};
+        var team = r.cfg.mode !== 'solo';
+        var msg = esc(nm(r.h)) + (team ? ' เชิญคุณเข้าร่วมทีมแข่ง' : ' เชิญคุณเข้าร่วมแข่ง') + 'ฟุตบอล' + (r.cfg.mode === 'coop' ? ' สู้กับทีมบอท' : r.cfg.mode === 'team4' ? ' (คน 2 : คน 2) · คุณอยู่' + SLOTN[mySlot] : ' 1 : 1');
+        var okr = built();
+        ov('<div class="rcard"><h3>⚽ ' + msg + '</h3>' + cfgTxt(r.cfg) + (okr ? '' : '<p class="fmW">⚠ ต้องประกอบหุ่นให้ครบก่อนจึงรับคำเชิญได้</p>') + '<div class="rbtn">' + (okr ? '<button type="button" data-fm="accept">รับคำเชิญ</button>' : '<button type="button" data-fm="build">🔧 ไปประกอบหุ่น</button>') + '<button type="button" data-fm="decline">ไม่รับ</button></div></div>');
+        startPoll(); break; }
     }
-    for(k in R){ if(R[k] && R[k].h === U && typeof R[k].ts === 'number' && now - R[k].ts > 1200000){ api('DELETE', 'fbm/' + k).catch(function(){}); delete R[k]; } }
+    for(k in R){ if(R[k] && R[k].h === U && typeof R[k].ts === 'number' && now - R[k].ts > 1200000 && !(M && M.rid === k)){ api('DELETE', 'fbm/' + k).catch(function(){}); delete R[k]; } }
   };
   function startPoll(){ clearInterval(tmr); tmr = setInterval(poll, 1000); poll(); }
   function stopPoll(){ clearInterval(tmr); tmr = 0; }
-  function oKey(){ return K(M.opp); }
-  function oppP(){ var p = M && M.doc && M.doc.p && M.doc.p[oKey()]; return p || null; }
   function sti(){ var s = B._st && B._st(); return s && s.online ? s : null; }
+  /* ผู้เล่นในแมตช์: [{slot, u}] (เจ้าของห้อง + ที่นั่งที่รับแล้ว) */
+  function players(){ if(!M) return []; var d = M.doc || {}, pl = d.pl || {}, out = [{slot: 0, u: M.host ? U : (d.h || M.hostU)}]; MODES[M.cfg.mode].slots.forEach(function(s){ var p = pl[s]; if(p && p.s === 'ok') out.push({slot: s, u: p.u}); }); return out; }
+  function pOf(u){ return (M && M.doc && M.doc.p && M.doc.p[K(u)]) || null; }
+  function teamOf(s){ return s >= 2 ? 1 : 0; }
   function poll(){
     if(!M || busy) return; busy = true;
     var s = sti(), me = {};
-    if(s && M.state === 'prep'){
-      me = {here: 1, rdy: !!M.myRdy, ld: (M.picOk || M.picSkip) ? 1 : 0, my: s.my, op: s.op, ts: TS()};
-    }
+    if(s && M.state === 'prep') me = {here: 1, rdy: !!M.myRdy, ld: picReady() ? 1 : 0, ts: TS()};
     var w = (me.here && !M.fin) ? api('PATCH', 'fbm/' + M.rid + '/p/' + myKey, me) : Promise.resolve();
     w.then(function(){ return api('GET', 'fbm/' + M.rid); }).then(function(d){ busy = false; if(M) onDoc(d); }, function(){ busy = false; });
   }
   function onDoc(d){
-    var o;
     if(!d){
-      if((M.state === 'wait' || M.state === 'invited') && Date.now() - M.ts > 8000){ ov(''); done(); }
-      else if(M.state !== 'fin' && M.state !== 'over'){ end('🤝 คู่แข่งออกจากแมตช์', 'ไม่มีการแข่งต่อ', 1); }
+      if(M.state === 'wait' || M.state === 'invited' || M.state === 'joined' || M.state === 'room'){ if(Date.now() - M.ts > 8000){ if(M.state === 'joined') ov('<div class="rcard"><h3>ห้องแข่งถูกปิดแล้ว</h3><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); else ov(''); done(); } }
+      else if(M.state !== 'over'){ end('🤝 แมตช์ถูกยกเลิก', 'เจ้าของห้องออกจากแมตช์', false); }
       return;
     }
-    M.doc = d; o = oppP();
-    if(!M.picOk && d.av && d.av[oKey()]) loadPic(d.av[oKey()]);
-    if(M.state === 'wait'){
-      if(d.s === 'no'){ ov('<div class="rcard"><h3>' + esc(M.opp) + ' ยังไม่พร้อมแข่ง</h3><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); done(); }
-      else if(d.s === 'prep'){ begin(); }
-      return;
+    M.doc = d; var pl = d.pl || {};
+    players().forEach(function(p){ if(p.u !== U && !M.pics[p.u] && d.av && d.av[K(p.u)]) loadPic(p.u, d.av[K(p.u)]); });
+    /* เจ้าของห้อง: รอคำตอบ */
+    if(M.host && (M.state === 'wait' || M.state === 'room')){
+      if(d.s === 'cancel' || d.s === 'no'){ done(); return; }
+      if(M.state === 'wait'){
+        var sl = MODES[M.cfg.mode].slots[0], p0 = pl[sl];
+        if(p0 && p0.s === 'no'){ ov('<div class="rcard"><h3>' + esc(nm(p0.u)) + ' ยังไม่พร้อมแข่ง</h3><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); api('PATCH', 'fbm/' + M.rid, {s: 'no'}).catch(function(){}); done(); return; }
+        if(p0 && p0.s === 'ok'){ api('PATCH', 'fbm/' + M.rid, {s: 'prep'}).catch(function(){}); begin(); }
+        return;
+      }
+      roomUi(); return;
     }
-    if(M.state === 'invited'){ if(d.s === 'no' || d.s === 'done'){ ov(''); done(); } return; }
+    /* ผู้ถูกเชิญ */
+    if(M.state === 'invited'){ var mine = pl[M.slot]; if(d.s === 'no' || d.s === 'cancel' || d.s === 'done' || !mine || mine.u !== U){ ov(''); done(); } return; }
+    if(M.state === 'joined'){
+      var mm = pl[M.slot];
+      if(d.s === 'cancel' || d.s === 'no' || d.s === 'done'){ ov('<div class="rcard"><h3>ห้องแข่งถูกปิดแล้ว</h3><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); done(); return; }
+      if(!mm || mm.u !== U){ ov('<div class="rcard"><h3>คุณถูกนำออกจากทีม</h3><p>เจ้าของห้องอาจจัดทีมใหม่ รอคำเชิญอีกครั้งได้</p><div class="rbtn"><button type="button" data-fm="close">ตกลง</button></div></div>'); done(); return; }
+      if(d.s === 'prep' || d.s === 'go'){ begin(); return; }
+      memberUi(); return;
+    }
     if(M.state === 'over') return;
-    /* ผู้ท้ากำหนดเวลาเริ่มเมื่อทั้งสองกดพร้อม */
-    if(M.host && d.s === 'prep' && M.myRdy && o && o.rdy && !d.at && !M.fin && !M.goSent){ M.goSent = 1; api('PATCH', 'fbm/' + M.rid, {s: 'go', at: sNow() + 7000}).catch(function(){}); }
-    if(o && o.ff && !M.fin){ var go0 = d.s === 'go'; end(go0 ? '🏆 ' + esc(M.opp) + ' ยอมแพ้' : '🤝 ' + esc(M.opp) + ' ออกจากแมตช์', go0 ? 'คุณชนะ!' : 'ยกเลิกแมตช์นี้', 1, go0); return; }
-    if(o && o.ff && M.fin){ settle(); return; }
-    if(M.fin){
-      if(o && o.fin) settle();
-      else if(d.at && sNow() > d.at + (M.cfg.lim + 60) * 1000){ settle(true); }
+    /* กำลังแข่ง: เจ้าของห้องให้สัญญาณเริ่มเมื่อทุกคนกดพร้อม */
+    var ps = players(), allRdy = M.myRdy && ps.every(function(p){ if(p.u === U) return true; var q = pOf(p.u); return q && q.rdy; });
+    if(M.host && d.s === 'prep' && allRdy && !d.at && !M.fin && !M.goSent){ M.goSent = 1; api('PATCH', 'fbm/' + M.rid, {s: 'go', at: sNow() + 7000}).catch(function(){}); }
+    /* มีคนออกจากแมตช์ */
+    if(!M.fin){
+      var gone = ps.filter(function(p){ if(p.u === U) return false; var q = pOf(p.u); return q && q.ff; })[0];
+      if(gone){
+        var go0 = d.s === 'go', oppT = teamOf(gone.slot) !== teamOf(M.slot), name = esc(nm(gone.u));
+        if(!go0) end('🤝 ' + name + ' ออกจากแมตช์', 'ยกเลิกแมตช์นี้', false);
+        else if(M.cfg.mode === 'coop' || !oppT) end('😢 ' + name + ' ออกจากแมตช์', M.cfg.mode === 'coop' ? 'เพื่อนร่วมทีมออก แมตช์จบลง' : 'เพื่อนร่วมทีมออก ทีมคุณแพ้แมตช์นี้', false);
+        else end('🏆 ' + name + ' ออกจากแมตช์', 'ทีมคุณชนะ!', true);
+        return;
+      }
+      /* เจ้าของห้องเงียบไปนาน (เน็ตหลุด) */
+      if(!M.host && d.s === 'go' && d.at && sNow() > d.at + 3000 && NET && NET.lastAt && performance.now() - NET.lastAt > 15000) end('📡 การเชื่อมต่อกับเจ้าของห้องหลุด', 'ไม่มีการแข่งต่อ', false);
     }
   }
   function begin(){
+    if(!M || M.state === 'prep') return;
     M.state = 'prep'; ov('');
-    B.online(M.cfg, M.host ? 'h' : 'g', P.nameOf ? P.nameOf(M.opp) : M.opp); SPA.enter('fm' + M.cfg.lvl);
+    var names = {}; players().forEach(function(p){ names[p.slot] = nm(p.u); });
+    B.online(M.cfg, M.slot, {slots: MODES[M.cfg.mode].slots, names: names});
+    SPA.enter('fm' + (M.cfg.mode === 'coop' ? (M.cfg.lvl || 1) : 1));
     netStart();
-    /* ส่งหน้าตาหุ่นของตัวเองไปกับแมตช์นี้ ให้คู่แข่งโหลดได้ก่อนเริ่ม */
-    M.picAt = Date.now(); M.picOk = false; M.pic = null; M.picSkip = false;
+    M.picAt = Date.now();
     var myAv = null; try{ myAv = JSON.parse(JSON.stringify(window.__avatar.bankOf('c'))); }catch(e){}
     if(myAv) api('PUT', 'fbm/' + M.rid + '/av/' + myKey, myAv).catch(function(){});
   }
-  /* โหลดรูปหุ่นของคู่แข่ง (มองจากด้านบน) จากข้อมูลที่แนบมากับแมตช์ */
-  function loadPic(av){
-    if(!M || M.picLoading || M.picOk) return; M.picLoading = true;
-    var m0 = M;
+  /* รูปหุ่นของคนอื่น (มองจากด้านบน) จากข้อมูลที่แนบมากับแมตช์ */
+  function loadPic(u, av){
+    if(!M || M.pics[u]) return; var m0 = M; M.pics[u] = {st: 'ld'};
     try{
       var A = window.__avatar, cf = I.clean ? I.clean(av) : av, sv = A.svgOf(cf, {top: 1}), im = new Image();
-      im.onload = function(){ if(M !== m0) return; M.pic = im; M.picOk = true; M.picLoading = false; };
-      im.onerror = function(){ if(M !== m0) return; M.picLoading = false; M.picBad = (M.picBad || 0) + 1; };
+      im.onload = function(){ if(M === m0) M.pics[u] = {st: 'ok', im: im}; };
+      im.onerror = function(){ if(M === m0) delete M.pics[u]; };
       im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv.replace('class="avs"', ''));
-    }catch(e){ M.picLoading = false; M.picBad = (M.picBad || 0) + 1; }
+    }catch(e){ delete M.pics[u]; }
   }
-  /* พร้อมโหลด = ได้รูปหุ่นคู่แข่งแล้ว หรือรอเกิน 15 วินาที (ใช้หุ่นตัวแทน) */
-  function picState(){
-    if(!M) return {ok: false, skip: false, wait: 0};
-    if(!M.picOk && !M.picSkip && Date.now() - (M.picAt || Date.now()) > 15000) M.picSkip = true;
-    return {ok: M.picOk, skip: M.picSkip, wait: Math.max(0, 15 - Math.floor((Date.now() - (M.picAt || 0)) / 1000))};
-  }
-  /* ---------- ช่องส่งข้อมูลสด (สนามเดียวกัน): เขียนของตัวเอง อ่านของอีกฝ่าย ~10 ครั้ง/วินาที ---------- */
+  function picReady(){ if(!M) return false; if(Date.now() - (M.picAt || Date.now()) > 15000) return true; return players().every(function(p){ return p.u === U || (M.pics[p.u] && M.pics[p.u].st === 'ok'); }); }
+  function picState(){ var ok = picReady(), all = M && players().every(function(p){ return p.u === U || (M.pics[p.u] && M.pics[p.u].st === 'ok'); }); return {ok: !!all, skip: ok && !all, wait: M ? Math.max(0, 15 - Math.floor((Date.now() - (M.picAt || 0)) / 1000)) : 0}; }
+  function picForSlot(s){ if(!M) return null; var p = players().filter(function(q){ return q.slot === s; })[0]; var pc = p && M.pics[p.u]; return pc && pc.st === 'ok' ? pc.im : null; }
+  /* ---------- ข้อมูลสด: แต่ละคนเขียน live/<ที่นั่ง> · เจ้าของห้องอ่านทุกที่นั่ง · คนอื่นอ่าน live/0 ---------- */
   var NET = null;
   function netStart(){
     netStop();
-    NET = {mine: M.host ? 'h' : 'g', other: M.host ? 'g' : 'h', rid: M.rid, out: null, outSeq: 0, sentSeq: 0, pBusy: false, gBusy: false, last: null, lastAt: 0, lastSeq: -1, tm: 0, sent: 0, got: 0};
+    NET = {rid: M.rid, slot: M.slot, out: null, outSeq: 0, sentSeq: 0, pBusy: false, gBusy: false, last: null, lastAt: 0, lastSeq: -1, all: {}, tm: 0, sent: 0, got: 0};
     NET.tm = setInterval(netTick, 90);
   }
   function netStop(){ if(NET){ clearInterval(NET.tm); NET = null; } }
@@ -9218,66 +9337,67 @@ document.addEventListener('click', function(ev){
     var n = NET; if(!n || !M) return;
     if(n.out && n.outSeq !== n.sentSeq && !n.pBusy){
       var seq = n.outSeq; n.pBusy = true;
-      api('PUT', 'fbm/' + n.rid + '/live/' + n.mine, n.out).then(function(){ n.pBusy = false; n.sentSeq = seq; n.sent++; }, function(){ n.pBusy = false; });
+      api('PUT', 'fbm/' + n.rid + '/live/' + n.slot, n.out).then(function(){ n.pBusy = false; n.sentSeq = seq; n.sent++; }, function(){ n.pBusy = false; });
     }
     if(!n.gBusy){
       n.gBusy = true;
-      api('GET', 'fbm/' + n.rid + '/live/' + n.other).then(function(d){ n.gBusy = false; if(d && typeof d.q === 'number' && d.q !== n.lastSeq){ n.lastSeq = d.q; n.last = d; n.lastAt = performance.now(); n.got++; } }, function(){ n.gBusy = false; });
+      if(n.slot === 0){
+        /* เจ้าของห้อง: อ่านของทุกคนในครั้งเดียว */
+        api('GET', 'fbm/' + n.rid + '/live').then(function(L){ n.gBusy = false; if(!L) return; [1, 2, 3].forEach(function(s){ var d = L[s]; if(d && typeof d.q === 'number' && (!n.all[s] || n.all[s].d.q !== d.q)){ n.all[s] = {d: d, at: performance.now()}; n.got++; } }); }, function(){ n.gBusy = false; });
+      } else {
+        api('GET', 'fbm/' + n.rid + '/live/0').then(function(d){ n.gBusy = false; if(d && typeof d.q === 'number' && d.q !== n.lastSeq){ n.lastSeq = d.q; n.last = d; n.lastAt = performance.now(); n.got++; } }, function(){ n.gBusy = false; });
+      }
     }
   }
   function netPush(o){ var n = NET; if(!n) return; n.outSeq++; o.q = n.outSeq; n.out = o; }
   function netPeek(){ var n = NET; return n && n.last ? {d: n.last, at: n.lastAt} : null; }
+  function netPeekSlot(s){ var n = NET; return n && n.all[s] ? n.all[s] : null; }
   /* ---------- เรียกจากสนามฟุตบอล ---------- */
-  function ready(v){ if(!M || M.myRdy === v) return; if(v && !(M.picOk || M.picSkip)) return; M.myRdy = v; if(M.state === 'prep') api('PATCH', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, rdy: v, ld: (M.picOk || M.picSkip) ? 1 : 0, ts: TS()}).catch(function(){}); }
+  function ready(v){ if(!M || M.myRdy === v) return; if(v && !picReady()) return; M.myRdy = v; if(M.state === 'prep') api('PATCH', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, rdy: v, ld: picReady() ? 1 : 0, ts: TS()}).catch(function(){}); }
   function startAt(){ return M && M.doc && M.doc.s === 'go' && M.doc.at ? M.doc.at : 0; }
-  function opp(){ var o = oppP(); return {name: M ? (P.nameOf ? P.nameOf(M.opp) : M.opp) : '?', rdy: !!(o && o.rdy), here: !!(o && o.here), ld: !!(o && o.ld)}; }
-  function shortTxt(my, op, tm){ return '🌐 ฉัน ' + my + ' - ' + op + ' ' + (M ? M.opp : '') + ' · ⏱ ' + tm; }
-  function hudTxt(auto){
-    if(!M) return ''; var c = M.cfg;
-    return '🌐 สนามเดียวกับ ' + M.opp + ' · ' + (M.host ? '🔴 คุณทีมแดง (ซ้าย)' : '🔵 คุณทีมน้ำเงิน (ขวา)') + ' · ' + RULES[c.rule].n + ' · ' + fmtT(c.lim) + ' นาที · ' + (c.mode === 'solo' ? '1 ต่อ 1' : '2 ต่อ 2 + ผู้ช่วย AI') + ' · ' + (c.gun ? 'เปิดปืน' : 'ปิดปืน') + ' · ' + (auto ? '🐍 โค้ดรันเองตอน START' : '🎮 W A S D / ลูกศร + Space พุ่ง') + ' · ออกจากแมตช์ = ยอมแพ้ →';
+  /* สำหรับหน้า "พร้อมแข่งหรือยัง": ทุกคนในแมตช์ (team: 0 = ทีมเรา, 1 = ทีมตรงข้าม) */
+  function roster(){
+    if(!M) return [];
+    return players().map(function(p){ var q = p.u === U ? null : pOf(p.u); return {name: p.u === U ? 'คุณ' : nm(p.u), me: p.u === U, team: teamOf(p.slot) === teamOf(M.slot) ? 0 : 1, rdy: p.u === U ? !!M.myRdy : !!(q && q.rdy), here: p.u === U ? true : !!(q && q.here), ld: p.u === U ? picReady() : !!(q && q.ld)}; });
   }
-  function finish(r){
-    if(!M || M.fin) return; M.fin = r; M.state = 'fin';
-    api('PUT', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, fin: 1, my: r.my, op: r.op, t: r.t === null ? -1 : r.t, ts: TS()}).catch(function(){});
-    var gold = M.cfg.rule === 'golden';
-    Core.card('<div class="spBox spSmall"><h3>🏁 จบการแข่งของคุณแล้ว</h3><p>' + (gold ? (r.t === null ? 'ยังไม่ได้ยิงประตู' : 'ยิงประตูแรกที่ <b>' + r.t + '</b> วินาที') : 'ยิงได้ <b>' + r.my + '</b> เสีย <b>' + r.op + '</b>') + '</p><p>⏳ รอผลของ ' + esc(M.opp) + '…</p></div>');
+  function opp(){ var r = roster().filter(function(x){ return !x.me; })[0] || {name: '?', rdy: false, here: false, ld: false}; return r; }
+  function others(){ return players().filter(function(p){ return p.u !== U; }).map(function(p){ return nm(p.u); }).join(', '); }
+  function shortTxt(my, op, tm){ return '🌐 ' + (M && M.cfg.mode === 'solo' ? 'ฉัน ' : 'ทีมเรา ') + my + ' - ' + op + ' · ⏱ ' + tm; }
+  function hudTxt(){
+    if(!M) return ''; var c = M.cfg, side = M.slot >= 2 ? '🔵 คุณทีมน้ำเงิน (ขวา)' : '🔴 คุณทีมแดง (ซ้าย)';
+    return '🌐 ' + MODES[c.mode].n + ' กับ ' + others() + ' · ' + side + ' · ' + RULES[c.rule].n + ' · ' + fmtT(c.lim) + ' นาที · ' + (c.gun ? 'เปิดปืน' : 'ปิดปืน') + ' · 🎮 W A S D / ลูกศร + Space พุ่ง · ออกจากแมตช์ = ยอมแพ้ →';
   }
-  function left(){ /* ออกจากสนามกลางแมตช์ = ยอมแพ้ */
-    if(!M || M.fin || M.state === 'over') return;
-    api('PUT', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, fin: 1, ff: 1, ts: TS()}).catch(function(){});
-    M.fin = {ff: 1}; M.state = 'over';
-  }
-  function stopped(forfeit){
-    if(!M) return;
-    if(forfeit && !M.fin) left();
-    if(M.state === 'over') done();
-  }
-  function done(){ stopPoll(); netStop(); M = null; }
-  /* ---------- ตัดสินผล ---------- */
+  /* ---------- จบแมตช์: คะแนนมาจากเจ้าของห้อง ทุกเครื่องเห็นเท่ากัน จึงตัดสินได้ทันที ---------- */
   function cmp(rule, a, b){
     var ta = a.t == null || a.t < 0 ? 1e9 : a.t, tb = b.t == null || b.t < 0 ? 1e9 : b.t;
     if(rule === 'golden') return ta < tb ? 1 : ta > tb ? -1 : 0;
     if(rule === 'goals'){ if(a.my !== b.my) return a.my > b.my ? 1 : -1; return ta < tb ? 1 : ta > tb ? -1 : 0; }
-    var da = a.my - a.op, db = b.my - b.op; if(da !== db) return da > db ? 1 : -1; return a.my !== b.my ? (a.my > b.my ? 1 : -1) : 0;
+    return a.my > b.my ? 1 : a.my < b.my ? -1 : 0;
   }
-  function settle(timeout){
-    if(!M || M.state === 'over') return; var o = oppP() || {}, me = M.fin, rule = M.cfg.rule, res;
-    if(o.ff) res = 1; else if(timeout && !o.fin) res = 1; else if(me.ff) res = -1; else res = cmp(rule, me, o);
-    var title = res > 0 ? '🏆 คุณชนะ!' : res < 0 ? '😢 ' + esc(M.opp) + ' ชนะ' : '🤝 เสมอกัน';
-    var line = function(who, r){ var t = r.t == null || r.t < 0 ? '–' : r.t + ' วิ'; return '<tr><td>' + who + '</td><td>' + (r.my == null ? '–' : r.my) + '</td><td>' + (r.op == null ? '–' : r.op) + '</td><td>' + t + '</td></tr>'; };
+  function finish(r){
+    if(!M || M.fin) return; M.fin = r; M.state = 'over';
+    api('PUT', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, fin: 1, my: r.my, op: r.op, t: r.t == null ? -1 : r.t, ts: TS()}).catch(function(){});
+    var rule = M.cfg.rule, me = {my: r.my, op: r.op, t: r.t}, ot = {my: r.op, op: r.my, t: r.to}, res = cmp(rule, me, ot);
+    var title = res > 0 ? '🏆 ' + (M.cfg.mode === 'solo' ? 'คุณชนะ!' : 'ทีมคุณชนะ!') : res < 0 ? (M.cfg.mode === 'coop' ? '😢 ทีมบอทชนะ' : '😢 ' + (M.cfg.mode === 'solo' ? others() + ' ชนะ' : 'ทีมคู่แข่งชนะ')) : '🤝 เสมอกัน';
     var pay = '';
     if(res > 0 && !M.paid){ M.paid = 1; try{ I.addTokens(2); if(window.__starsUi) window.__starsUi(); pay = '<p>ชนะ! ได้ <b>2</b> โทเค็น 🪙</p>'; }catch(e){} }
-    var why = o.ff ? '<p>' + esc(M.opp) + ' ยอมแพ้/ออกจากแมตช์</p>' : (timeout && !o.fin ? '<p>' + esc(M.opp) + ' ไม่ส่งผลภายในเวลา</p>' : '');
-    var opp0 = M.opp, cfg0 = M.cfg;
-    M.state = 'over'; M.res = res; stopPoll(); netStop();
-    if(M.host) api('PATCH', 'fbm/' + M.rid, {s: 'done'}).catch(function(){});
-    M.again = {u: opp0};
-    Core.card('<div class="spBox spSmall' + (res > 0 ? ' win' : '') + '"><h3>' + title + '</h3><p>' + RULES[rule].n + ' · ' + fmtT(cfg0.lim) + ' นาที</p>' + why +
-      '<table class="fmT"><tr><th></th><th>ยิง</th><th>เสีย</th><th>ประตูล่าสุด</th></tr>' + line('คุณ', me) + line(esc(opp0), o) + '</table>' + pay +
-      '<div class="spBtns"><button type="button" data-fm="again" data-u="' + esc(opp0) + '">⚽ ท้าอีกครั้ง</button><button type="button" data-sp="exit">← ล็อบบี้</button></div></div>');
+    var mode0 = M.cfg.mode, again = M.host && mode0 !== 'team4' ? players().filter(function(p){ return p.u !== U; })[0] : null;
+    if(M.host) setTimeout(function(){ api('PATCH', 'fbm/' + r0 + '', {s: 'done'}).catch(function(){}); }, 4000);
+    var r0 = M.rid;
+    stopPoll(); setTimeout(function(){ netStop(); }, 3000);
+    Core.card('<div class="spBox spSmall' + (res > 0 ? ' win' : '') + '"><h3>' + title + '</h3><p>' + MODES[mode0].n + ' · ' + RULES[rule].n + '</p><p>' + (mode0 === 'solo' ? 'คุณ' : 'ทีมเรา') + ' <b>' + r.my + '</b> - <b>' + r.op + '</b> ' + (mode0 === 'coop' ? 'ทีมบอท' : mode0 === 'solo' ? 'คู่แข่ง' : 'ทีมคู่แข่ง') + '</p>' + pay +
+      '<div class="spBtns">' + (again ? '<button type="button" data-fm="again" data-u="' + esc(again.u) + '" data-mode="' + mode0 + '">⚽ เชิญอีกครั้ง</button>' : '') + '<button type="button" data-sp="exit">← ล็อบบี้</button></div></div>');
   }
-  function end(h, p, quiet, win){
-    if(!M) return; var o = {}; M.state = 'over'; stopPoll(); netStop(); try{ B.abort(); }catch(e){}
+  function left(){ /* ออกจากสนามกลางแมตช์ = ยอมแพ้ */
+    if(!M || M.fin || M.state === 'over') return;
+    api('PUT', 'fbm/' + M.rid + '/p/' + myKey, {here: 1, fin: 1, ff: 1, ts: TS()}).catch(function(){});
+    if(M.host) api('PATCH', 'fbm/' + M.rid, {s: 'done'}).catch(function(){});
+    M.fin = {ff: 1}; M.state = 'over';
+  }
+  function stopped(forfeit){ if(!M) return; if(forfeit && !M.fin) left(); if(M.state === 'over') done(); }
+  function done(){ stopPoll(); netStop(); M = null; }
+  function end(h, p, win){
+    if(!M) return; M.state = 'over'; M.fin = M.fin || {end: 1}; stopPoll(); netStop(); try{ B.abort(); }catch(e){}
     var pay = '';
     if(win && !M.paid){ M.paid = 1; try{ I.addTokens(2); if(window.__starsUi) window.__starsUi(); pay = '<p>ได้ <b>2</b> โทเค็น 🪙</p>'; }catch(e){} }
     Core.card('<div class="spBox spSmall' + (win ? ' win' : '') + '"><h3>' + h + '</h3><p>' + p + '</p>' + pay + '<div class="spBtns"><button type="button" data-sp="exit">← ล็อบบี้</button></div></div>');
@@ -9287,15 +9407,24 @@ document.addEventListener('click', function(ev){
     var b = ev.target.closest && ev.target.closest('[data-fm]'); if(!b) return;
     var a = b.dataset.fm;
     if(a === 'close') ov('');
-    else if(a === 'open'){ Core.card(''); open(''); }
-    else if(a === 'send') send(b.dataset.u);
-    else if(a === 'again'){ Core.card(''); var u = b.dataset.u; location.hash = 'lobby'; setTimeout(function(){ if(M && M.state === 'over') done(); open(u); }, 500); }
-    else if(a === 'build'){ if(M && M.state === 'invited'){ api('PATCH', 'fbm/' + M.rid, {s: 'no'}).catch(function(){}); done(); } ov(''); location.hash = 'wardrobe'; }
-    else if(a === 'cancel' || a === 'decline'){ if(M){ api('PATCH', 'fbm/' + M.rid, {s: 'no'}).catch(function(){}); done(); } ov(''); }
-    else if(a === 'accept'){ if(M && M.state === 'invited'){ api('PATCH', 'fbm/' + M.rid, {s: 'prep'}).catch(function(){}); begin(); startPoll(); } }
+    else if(a === 'open'){ Core.card(''); open('', 'solo'); }
+    else if(a === 'send') send(b.dataset.u, b.dataset.mode || 'solo');
+    else if(a === 'mkroom') mkRoom();
+    else if(a === 'pick'){ if(M){ M.pick = +b.dataset.s; roomUi(); } }
+    else if(a === 'pickx'){ if(M){ M.pick = -1; roomUi(); } }
+    else if(a === 'inv'){ if(!M) return; var s = +b.dataset.s, u = b.dataset.u; M.pick = -1; M.doc = M.doc || {}; M.doc.pl = M.doc.pl || {}; M.doc.pl[s] = {u: u, s: 'inv', ts: sNow()}; roomUi(); api('PUT', 'fbm/' + M.rid + '/pl/' + s, {u: u, s: 'inv', ts: TS()}).catch(function(){}); }
+    else if(a === 'kick'){ if(!M) return; var s2 = +b.dataset.s; if(M.doc && M.doc.pl) delete M.doc.pl[s2]; roomUi(); api('DELETE', 'fbm/' + M.rid + '/pl/' + s2).catch(function(){}); }
+    else if(a === 'start'){ if(M && M.host && M.state === 'room'){ api('PATCH', 'fbm/' + M.rid, {s: 'prep'}).catch(function(){}); begin(); } }
+    else if(a === 'leave'){ if(M){ api('DELETE', 'fbm/' + M.rid + '/pl/' + M.slot).catch(function(){}); done(); } ov(''); }
+    else if(a === 'again'){ Core.card(''); var u2 = b.dataset.u, md = b.dataset.mode; location.hash = 'lobby'; setTimeout(function(){ if(M && M.state === 'over') done(); open(u2, md); }, 500); }
+    else if(a === 'build'){ if(M && M.state === 'invited'){ api('PATCH', 'fbm/' + M.rid + '/pl/' + M.slot, {s: 'no'}).catch(function(){}); done(); } ov(''); location.hash = 'wardrobe'; }
+    else if(a === 'cancel'){ if(M){ api('PATCH', 'fbm/' + M.rid, {s: 'cancel'}).catch(function(){}); var r1 = M.rid; setTimeout(function(){ api('DELETE', 'fbm/' + r1).catch(function(){}); }, 5000); done(); } ov(''); }
+    else if(a === 'decline'){ if(M){ api('PATCH', 'fbm/' + M.rid + '/pl/' + M.slot, {s: 'no'}).catch(function(){}); done(); } ov(''); }
+    else if(a === 'accept'){ if(M && M.state === 'invited'){ if(!built()){ if(window.__needRobot) window.__needRobot({what: 'ฟุตบอล'}); return; } M.state = 'joined'; M.ts = Date.now(); api('PATCH', 'fbm/' + M.rid + '/pl/' + M.slot, {u: U, s: 'ok', ts: TS()}).catch(function(){}); if(M.cfg.mode === 'team4') memberUi(); else ov('<div class="rcard"><h3>✅ รับคำเชิญแล้ว</h3><p>กำลังเข้าสนาม…</p></div>'); } }
   });
-  document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'fm_rule'){ var n = $('fmRuleNote'); if(n) n.textContent = RULES[ev.target.value].d; } if(ev.target && ev.target.id === 'fm_mode'){ var lr = $('fmLvlRow'); if(lr) lr.hidden = ev.target.value !== 'helper'; } });
-  window.__fbOnline = {picState: picState, oppPic: function(){ return M && M.picOk ? M.pic : null; }, netPush: netPush, netPeek: netPeek, netStats: function(){ return NET ? {sent: NET.sent, got: NET.got} : null; }, open: open, ready: ready, startAt: startAt, sNow: sNow, opp: opp, shortTxt: shortTxt, hudTxt: hudTxt, finish: finish, stopped: stopped, active: function(){ return !!sti(); }, state: function(){ return M; }, _rules: RULES};
+  document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'fm_rule'){ var n = $('fmRuleNote'); if(n) n.textContent = RULES[ev.target.value].d; } });
+  window.__fbOnline = {picState: picState, picForSlot: picForSlot, oppPic: function(){ return picForSlot(M ? (M.slot >= 2 ? 0 : 2) : 2); }, netPush: netPush, netPeek: netPeek, netPeekSlot: netPeekSlot, netStats: function(){ return NET ? {sent: NET.sent, got: NET.got} : null; },
+    open: open, openRoom: openRoom, ready: ready, startAt: startAt, sNow: sNow, opp: opp, roster: roster, shortTxt: shortTxt, hudTxt: hudTxt, finish: finish, stopped: stopped, active: function(){ return !!sti(); }, state: function(){ return M; }, _rules: RULES, MODES: MODES};
 })();
 
 /* ---------- เพลงพื้นหลังแต่ละหน้า: สร้างเสียงเองด้วย Web Audio (ไม่ต้องมีไฟล์เพลง ใช้ออฟไลน์ได้) ----------
@@ -9699,7 +9828,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v201';
+  var VER = 'v202';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -10224,10 +10353,12 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     /* แข่ง 2 คน: กดชื่อเพื่อนเพื่อส่งคำท้า */
     var iv = e.target.closest && e.target.closest('[data-fbinv]');
     if(iv){ var P = window.__plaza, me = P && P.nameOf ? P.nameOf(window.WEDO_USER) : window.WEDO_USER;
-      if(P && P.send) P.send('⚽ ' + me + ' ชวนแข่งฟุตบอล 2 คน! ใครว่าง กดปุ่ม ⚽ ข้างชื่อ ' + me + ' ในรายชื่อออนไลน์ได้เลย');
-      var mm = $('fbInvMsg'); if(mm) mm.textContent = '✅ ส่งคำเชิญในแชทแล้ว · เมื่อเพื่อนออนไลน์ ชื่อจะขึ้นด้านล่าง กด 📨 เชิญ เพื่อส่งคำท้า'; return; }
+      if(P && P.send) P.send('⚽ ' + me + ' ชวนแข่งฟุตบอล! ใครว่างบอกได้เลย เดี๋ยวส่งคำเชิญไปให้');
+      var mm = $('fbInvMsg'); if(mm) mm.textContent = '✅ ส่งข้อความชวนในแชทแล้ว · เมื่อเพื่อนออนไลน์ ชื่อจะขึ้นด้านล่าง กด 📨 เพื่อส่งคำเชิญ'; return; }
     var fr = e.target.closest && e.target.closest('[data-fbfr]');
-    if(fr){ var c0 = document.querySelector('#spOv [data-sp="close"]'); if(c0) c0.click(); if(window.__fbOnline) window.__fbOnline.open(fr.dataset.fbfr); }
+    if(fr){ var c0 = document.querySelector('#spOv [data-sp="close"]'); if(c0) c0.click(); if(window.__fbOnline) window.__fbOnline.open(fr.dataset.fbfr, fr.dataset.mode || 'solo'); }
+    var rm = e.target.closest && e.target.closest('[data-fbroom]');
+    if(rm){ var c1 = document.querySelector('#spOv [data-sp="close"]'); if(c1) c1.click(); if(window.__fbOnline && window.__fbOnline.openRoom) window.__fbOnline.openRoom(); }
   }, true);
   /* คู่มือ Python: อยู่ที่หน้าเขียนโปรแกรมหลักเท่านั้น (แถบเครื่องมือ ข้างห้องสมุดโค้ด) */
   function addMan(){
