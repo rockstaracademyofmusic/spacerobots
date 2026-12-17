@@ -2770,6 +2770,10 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
 .wt-stage .chain .win.on::after{content:"✂";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.8em;font-weight:900;line-height:1}
 .wt-stage .chain .win.on::before{content:"";position:absolute;inset:-.7em;border-radius:50%}
 .wt-stage .wires .wh{stroke-width:26}
+
+/* v278 ตัวอย่างในคู่มือบล็อก (มือถือ/แท็บเล็ต): ย่อให้พอดีกล่อง ไม่ล้นขอบ */
+#wtHelp .hmini.hfit{overflow:hidden}
+#wtHelp .hmini.hfit .seq{flex-wrap:nowrap;width:max-content;max-width:none}
 </style>
 </head>
 <body>
@@ -11518,7 +11522,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v277';
+  var VER = 'v278';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14008,6 +14012,30 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     try{ var r = root.requestFullscreen ? root.requestFullscreen({navigationUI: 'hide'}) : (root.webkitRequestFullscreen ? root.webkitRequestFullscreen() : null); Promise.resolve(r).catch(function(){}); }catch(err){}
   }, true);
   window.__orient = {lockLand: lockLand, unlock: unlock};
+})();
+</script>
+<script>
+(function(){
+  function touchUI(){ var r = document.documentElement; try{ return r.classList.contains('phoneUI') || (window.matchMedia && matchMedia('(pointer: coarse)').matches); }catch(e){ return false; } }
+  var busy = 0;
+  function fit(){
+    busy = 0; var H = document.getElementById('wtHelp'); if(!H || H.hidden || !H.offsetParent) return;
+    var on = touchUI();
+    H.querySelectorAll('.hmini').forEach(function(box){
+      var seq = box.querySelector('.seq'); if(!seq) return;
+      seq.style.zoom = ''; if(!on){ box.classList.remove('hfit'); return; }
+      box.classList.add('hfit');
+      var avail = box.clientWidth - 8, need = seq.scrollWidth;
+      if(need > avail && avail > 40) seq.style.zoom = Math.max(0.4, Math.floor(avail / need * 100) / 100);
+    });
+  }
+  function later(){ if(!busy) busy = requestAnimationFrame(fit); }
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+  function hook(){ var H = document.getElementById('wtHelp'); if(!H){ setTimeout(hook, 800); return; }
+    new MutationObserver(later).observe(H, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); later(); }
+  hook();
+  window.__fitHelp = fit;
 })();
 </script>
 </body>
