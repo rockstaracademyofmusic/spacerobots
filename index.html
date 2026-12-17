@@ -2661,6 +2661,44 @@ html.vhbot .vhpane{display:none!important}
 #vhBottom #vHub .vconn .vconnT{font-size:12px}
 #vhBottom #vHub .vnow{display:none}
 @media (max-width:760px){#vhBottom #vHub{grid-template-columns:1fr!important}#vhBottom #vHub > #vDev{grid-row:auto!important}}
+/* v262: ฮับแบบเล็กด้านข้าง (ใน .bside ใต้ปุ่มเครื่องมือ) */
+html.vhbot #paneBlocks .bside{width:118px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;overflow-x:hidden}
+html.vhbot #paneBlocks .bside > .bstrip{flex:none;display:grid!important;grid-template-columns:repeat(3,30px)!important;gap:4px!important;padding:5px!important}
+html.vhbot #paneBlocks .bstrip button{width:30px!important;height:30px!important}
+.bside #vhBottom{width:112px;margin:0;flex:none}
+.bside #vhBottom #vHub{display:flex!important;flex-direction:column!important;gap:4px!important;padding:4px!important;border-width:2.5px!important;border-radius:12px!important;margin:0!important;width:100%;box-sizing:border-box}
+.bside #vhBottom #vHub > *{grid-column:auto!important;grid-row:auto!important}
+.bside #vhBottom #vHub .vhh,.bside #vhBottom #vHub .vnow,.bside #vhBottom #vHub .vconnT,.bside #vhBottom #vHub .vpal > span,.bside #vhBottom #vHub .pt{display:none!important}
+.bside #vhBottom #vHub > #vDev{padding:0!important;border:0!important;background:transparent!important;order:1}
+.bside #vhBottom #vHub .vpal{order:2;display:flex;justify-content:center;gap:3px!important;flex-wrap:nowrap}
+.bside #vhBottom #vHub .vpal button{min-height:28px!important;width:30px;padding:0!important;font-size:15px!important;justify-content:center}
+.bside #vhBottom #vHub .vconn{order:3;justify-content:center;padding:2px!important;border-width:2px!important}
+.bside #vhBottom #vHub #connDock.invh{justify-content:center;gap:3px}
+.bside #vhBottom #vHub #connDock.invh #btnConnect,.bside #vhBottom #vHub #connDock.invh #btnDisconnect{font-size:0!important;width:38px;min-height:36px!important;padding:0!important;justify-content:center;gap:0}
+.bside #vhBottom #vHub #connDock.invh #btnConnect::before,.bside #vhBottom #vHub #connDock.invh #btnDisconnect::before{width:28px;height:28px}
+.bside #vhBottom .vgrid{display:flex!important;flex-direction:column;gap:3px!important}
+.bside #vhBottom .vgrid > .vgh:nth-child(1){order:0}
+.bside #vhBottom .vgrid > :nth-child(3),.bside #vhBottom .vgrid > :nth-child(4){order:1}
+.bside #vhBottom .vgrid > .vgh:nth-child(2){order:2}
+.bside #vhBottom .vgrid > :nth-child(5),.bside #vhBottom .vgrid > :nth-child(6){order:3}
+.bside #vhBottom #vHub .vgh{padding:1px 4px!important;font-size:10.5px!important;gap:3px!important;border-width:2px!important;border-radius:7px!important}
+.bside #vhBottom #vHub .vgh span{display:none}
+.bside #vhBottom #vHub .vgh i{font-size:9px!important}
+.bside #vhBottom #vHub .vcell{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;column-gap:3px!important;row-gap:0!important;padding:2px 3px 3px!important;border-width:2px!important;border-radius:8px!important}
+.bside #vhBottom #vHub .vcell .vch{display:contents}
+.bside #vhBottom #vHub .vcell .vpl{grid-row:1;grid-column:1;width:17px!important;height:17px!important;font-size:10px!important;line-height:13px!important;border-width:2px}
+.bside #vhBottom #vHub .vcell .vcn{grid-row:1;grid-column:2;font-size:8.5px!important;letter-spacing:-.02em;text-overflow:clip!important;overflow:visible!important}
+.bside #vhBottom #vHub .vcell .vux{grid-row:1;grid-column:3;width:13px!important;height:13px!important;font-size:8px!important;border-width:1.5px}
+.bside #vhBottom #vHub .vcell svg.vci{display:none!important}
+.bside #vhBottom #vHub .vcell .vcv{grid-row:2;grid-column:1 / 3;font-size:10.5px!important;min-height:0;text-align:left;align-self:center}
+.bside #vhBottom #vHub .vcell.k-e .vcv{display:none}
+.bside #vhBottom #vHub .vcell .vcc{grid-row:2;grid-column:3;gap:2px;justify-content:flex-end}
+.bside #vhBottom #vHub .vcc button{min-height:18px!important;height:18px;min-width:0!important;padding:0 4px!important;font-size:10px!important;box-shadow:none!important;border-width:1.5px}
+/* แถบเลือกบล็อกด้านล่างเตี้ยลงนิดหน่อย (กว้างเท่าเดิม) */
+html.vhbot .wt-bot{padding:4px 8px 5px}
+html.vhbot .wt-tabs .wtab{min-height:28px;height:28px;font-size:13px}
+html.vhbot .wt-strip{padding:2px 2px 4px}
+html.vhbot .wt-strip .pl{transform:scale(.86);transform-origin:center top;margin:0 -5px -9px}
 </style>
 </head>
 <body>
@@ -8106,11 +8144,11 @@ document.addEventListener('click', function(ev){
     [1, 2, 3, 4].forEach(function(p){
       var k = kind(p), hubOk = !lv || hubOn(p > 2 ? 1 : 0);
       h += '<div class="vcell vport k-' + (k || 'e') + (hubOk ? '' : ' off') + '" data-vport="' + p + '"' + (k === 'm' ? ' id="vM' + p + '"' : '') + '>' +
-        '<div class="vch"><b class="vpl">' + PL(p) + '</b><span class="vcn">' + (k ? DEVN[k].replace(' Sensor', '') : 'ว่าง') + '</span>' +
+        '<div class="vch"><b class="vpl">' + PL(p) + '</b><span class="vcn">' + (k ? ({m: 'MOTOR', d: 'MOTION', t: 'TILT'})[k] : '—') + '</span>' +
         (k && !lv ? '<button type="button" class="vux" data-vun="' + p + '" aria-label="ถอดอุปกรณ์พอร์ต ' + PL(p) + '">✕</button>' : '') + '</div>' +
         miniIcon(p, k) + '<div class="vcv" id="vCv' + p + '">' + (k ? '' : (hubOk ? (lv ? 'ไม่มีอุปกรณ์' : 'ลากมาเสียบ') : 'รอต่อฮับ')) + '</div>' +
         (!lv && k === 'd' ? '<div class="vcc"><button type="button" data-dd="-1" aria-label="ใกล้เข้า">−</button><button type="button" data-dd="1" aria-label="ไกลออก">+</button></div>' : '') +
-        (!lv && k === 't' ? '<div class="vcc"><button type="button" data-tc="1" aria-label="เปลี่ยนทิศเอียง">↻ เอียง</button></div>' : '') + '</div>';
+        (!lv && k === 't' ? '<div class="vcc"><button type="button" data-tc="1" aria-label="เปลี่ยนทิศเอียง" title="เปลี่ยนทิศเอียง">↻</button></div>' : '') + '</div>';
     });
     return h + '</div>';
   }
@@ -8156,7 +8194,7 @@ document.addEventListener('click', function(ev){
   var box = document.createElement('section'); box.id = 'vHub'; box.className = 'card'; box.setAttribute('aria-label', 'ฮับจำลอง');
   box.innerHTML =
     '<div class="vhh"><b>🤖 ฮับจำลอง</b><span class="vst" id="vSt">⏹ ไม่ได้รันโปรแกรม</span></div>' +
-    '<div class="vpal" id="vPal"><span><span id="vPalT">ลากไปเสียบที่พอร์ต A หรือ B:</span></span><button type="button" data-vdev="m">⚙️ มอเตอร์</button><button type="button" data-vdev="d">📏 Motion Sensor</button><button type="button" data-vdev="t">📐 Tilt Sensor</button></div>' +
+    '<div class="vpal" id="vPal"><span><span id="vPalT">ลากไปเสียบที่พอร์ต A หรือ B:</span></span><button type="button" data-vdev="m" title="ลากมอเตอร์ไปเสียบ">⚙️<span class="pt"> มอเตอร์</span></button><button type="button" data-vdev="d" title="ลาก Motion Sensor ไปเสียบ">📏<span class="pt"> Motion Sensor</span></button><button type="button" data-vdev="t" title="ลาก Tilt Sensor ไปเสียบ">📐<span class="pt"> Tilt Sensor</span></button></div>' +
     '<div class="vdev" id="vDev">' + '</div>' +
     '<button type="button" class="vadd2" id="vAdd2"></button>' +
     '<div class="vconn" id="vConnRow"><span class="vconnT">🔗 ฮับจริง (บลูทูธ)</span><button type="button" class="vresync" id="vResync" hidden title="ให้ฮับที่ต่ออยู่ส่งรายการอุปกรณ์ที่เสียบมาใหม่">🔄 อ่านอุปกรณ์ใหม่</button></div>' +
@@ -10917,7 +10955,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v261';
+  var VER = 'v262';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12819,7 +12857,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var vh = $('vHub'); if(!vh) return; if(!mk()) return;
     if(!home){ home = vh.parentNode; homeNext = vh.nextSibling; }
     if(blocks()){ var bot = document.getElementById('vhBottom'), wb = document.querySelector('#wtRoot .wt-bot');
-      var sec0 = $('paneBlocks') && $('paneBlocks').closest('section'); if(!bot && sec0){ bot = document.createElement('div'); bot.id = 'vhBottom'; } if(bot && sec0 && bot.previousElementSibling !== sec0) sec0.after(bot);
+      var sec0 = $('paneBlocks') && $('paneBlocks').closest('section'); if(!bot && sec0){ bot = document.createElement('div'); bot.id = 'vhBottom'; } var bs0 = document.querySelector('#paneBlocks .bside'); if(bot && bs0){ if(bot.parentNode !== bs0) bs0.appendChild(bot); } else if(bot && sec0 && bot.previousElementSibling !== sec0) sec0.after(bot);
       root.classList.add('vhbot');
       if(bot){ if(vh.parentNode !== bot) bot.appendChild(vh); } else if(vh.parentNode !== pane) pane.appendChild(vh); }
     else if((root.classList.remove('vhbot'), vh.parentNode === pane || (vh.parentNode && vh.parentNode.id === 'vhBottom'))){ if(homeNext && homeNext.parentNode === home) home.insertBefore(vh, homeNext); else home.appendChild(vh); }
