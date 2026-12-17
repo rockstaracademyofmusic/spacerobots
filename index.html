@@ -2762,6 +2762,14 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
 .vpm button:active{transform:translateY(2px)}
 .vpm .pmtip{margin:0;font-size:11.5px;color:#6b5a7d;line-height:1.35}
 #vHub [data-vport]{cursor:pointer}
+
+/* v276 ปลายเส้นเชื่อม: จุดใหญ่จับง่าย */
+.wt-stage .chain .wout{width:1.5em;height:1.5em;top:1.37em;right:-1.05em}
+.wt-stage .chain .wout::after{inset:-.7em}
+.wt-stage .chain .win.on{width:1.75em;height:1.75em;top:1.25em;left:-1.2em;background:#E0107E;cursor:grab;touch-action:none;box-shadow:0 0 0 .16em #fff;z-index:4}
+.wt-stage .chain .win.on::after{content:"✂";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.8em;font-weight:900;line-height:1}
+.wt-stage .chain .win.on::before{content:"";position:absolute;inset:-.7em;border-radius:50%}
+.wt-stage .wires .wh{stroke-width:26}
 </style>
 </head>
 <body>
@@ -4177,8 +4185,8 @@ async def wait_distance(vals, port=None):
     await _b.wait_distance(",".join(str(int(v)) for v in vals), str(port or ""))
 
 async def wait_tilt(dirs, port=None):
-    """รอจน Tilt Sensor ไปทางใดทางหนึ่ง เช่น ("x+", "y-") · port = "A" "B" "C" "D" (ไม่ใส่ = หาเอง)"""
-    if isinstance(dirs, str):
+    """รอจน Tilt Sensor มีค่าตามที่ให้ เช่น (9,) หรือ (3, 7) · 0=ไม่เอียง 3 5 7 9 = เอียง · port = "A" "B" "C" "D" (ไม่ใส่ = หาเอง)"""
+    if isinstance(dirs, (str, int)):
         dirs = [dirs]
     await _b.wait_tilt(",".join(str(d) for d in dirs), str(port or ""))
 
@@ -4375,6 +4383,8 @@ function waitSensor(test){
     sensorWaiters.push(w);
   });
 }
+function tcodeXY(x, y){ if(Math.abs(x) < 20 && Math.abs(y) < 20) return 0; if(Math.abs(y) >= Math.abs(x)) return y > 0 ? 9 : 3; return x > 0 ? 5 : 7; }
+function curTiltCode(r){ if(!r) return tcodeXY(sim.tx, sim.ty); var s0 = r.H.sensors[r.p]; return s0.code !== undefined ? s0.code : tcodeXY(s0.v[0], s0.v[1]); }
 function tiltHit(v, dirs){
   return dirs.some(function(d){ var x = v[d.charAt(0) === 'x' ? 0 : 1]; return d.charAt(1) === '+' ? x > 15 : x < -15; });
 }
@@ -4457,6 +4467,11 @@ var bridge = {
   wait_tilt: async function(csv, port){
     var dirs = String(csv).split(',').filter(Boolean), sp = portSel(port);
     if(!dirs.length) return;
+    if(dirs.every(function(d){ return /^\d+$/.test(d.trim()); })){
+      var cs = dirs.map(Number), r0 = sensorAt(0x22, 'เอียง', sp);
+      if(!r0 && window.__vh && window.__vh.on()) window.__vh.need('t', sp);
+      return waitSensor(function(){ return cs.indexOf(curTiltCode(r0)) >= 0; });
+    }
     var r = sensorAt(0x22, 'เอียง', sp); if(!r){ if(window.__vh && window.__vh.on()) window.__vh.need('t', sp); return waitSensor(function(){ return tiltHit([sim.tx, sim.ty], dirs); }); }
     return waitSensor(function(){ return tiltHit(r.H.sensors[r.p].v, dirs); });
   },
@@ -4744,6 +4759,7 @@ function parseSet(txt, min, max){
 function rng(a, b){ var r = []; for(var k = a; k <= b; k++) r.push(k); return r; }
 /* บล็อกที่บันทึกไว้แบบเก่า (ระยะ/ทิศเดียว) แปลงเป็นแบบหลายค่า */
 function legacyV(type, v){
+  if((type === 'if_tilt' || type === 'wait_tilt') && v && (v.dirs || v.dir)){ v = JSON.parse(JSON.stringify(v)); v.dirs = tiltCodes(v.dirs || [v.dir]); }
   v = v || {};
   if(v.port !== undefined && (v.port === 0 || v.port === 1 || v.port === 2 || v.port === '0' || v.port === '1' || v.port === '2')){ v = JSON.parse(JSON.stringify(v)); v.port = type === 'motor_off' && (v.port === 0 || v.port === '0') ? 'ALL' : portV(v.port); }
   if(v.hub !== undefined){ v = JSON.parse(JSON.stringify(v)); delete v.hub; }
@@ -4759,9 +4775,12 @@ function legacyV(type, v){
   if((type === 'wait_tilt' || type === 'if_tilt') && v.dirs === undefined && v.dir !== undefined) return {dirs:[v.dir]};
   return v;
 }
+/* v276: ค่า Tilt Sensor แบบ LEGO 0 3 5 7 9 (รองรับโปรแกรมเก่าที่เก็บเป็น x+ x- y+ y-) */
+var TILT_OLD = {'x+': 5, 'x-': 7, 'y+': 9, 'y-': 3};
+function tiltCodes(dirs){ var o = []; (dirs || []).forEach(function(d){ var c = TILT_OLD[d] !== undefined ? TILT_OLD[d] : Number(d); if([0, 3, 5, 7, 9].indexOf(c) >= 0 && o.indexOf(c) < 0) o.push(c); }); return o.sort(); }
 function tiltCond(dirs){
-  var c = (dirs || []).map(function(x){ return 'tilt_' + x.charAt(0) + '() ' + (x.charAt(1) === '+' ? '> 15' : '< -15'); });
-  return c.length ? c.join(' or ') : 'False';
+  var c = tiltCodes(dirs);
+  return !c.length ? 'False' : c.length === 1 ? 'tilt() == ' + c[0] : 'tilt() in (' + c.join(', ') + ')';
 }
 function PM(k, l, pre){ var p = PN(k, l, -100, 100, 10, 60, '%'); p.pre = pre; return p; }
 var FNAMES = [['A','A'],['B','B'],['C','C'],['D','D']];
@@ -4814,8 +4833,8 @@ var TILES = {
     code:function(v){ return 'sound("' + (v.s || 'car') + '")'; }},
   wait:{lab:'รอ', col:C_CTRL, p:[PN('sec','นาน',0.5,30,0.5,1,'วิ')],
     code:function(v){ return 'wait(' + v.sec + ')'; }},
-  wait_tilt:{lab:'รอจนเอียง', col:C_SENSE, p:[PX('dirs','ทาง (ติ๊กได้หลายทาง)',[['ซ้าย','x-'],['ขวา','x+'],['หน้า','y+'],['หลัง','y-']],['x+'])],
-    code:function(v){ if(!(v.dirs || []).length) return '# ไม่ได้เลือกทิศ จึงข้ามการรอ'; return 'wait_tilt((' + v.dirs.map(function(d){ return '"' + d + '"'; }).join(', ') + (v.dirs.length === 1 ? ',' : '') + '))'; }},
+  wait_tilt:{lab:'รอจนเอียง', col:C_SENSE, p:[PX('dirs','ค่า Tilt (ติ๊กได้หลายค่า)',[['0',0],['3',3],['5',5],['7',7],['9',9]],[9])],
+    code:function(v){ var c = tiltCodes(v.dirs); if(!c.length) return '# ไม่ได้เลือกค่า Tilt จึงข้ามการรอ'; return 'wait_tilt((' + c.join(', ') + (c.length === 1 ? ',' : '') + '))'; }},
   wait_near:{lab:'รอจนเห็น', col:C_SENSE, p:[PS('ds','ระยะที่เห็น',0,10,[0,1,2,3,4])],
     code:function(v){ if(!(v.ds || []).length) return '# ไม่ได้เลือกระยะ จึงข้ามการรอ'; return 'wait_distance((' + v.ds.join(', ') + (v.ds.length === 1 ? ',' : '') + '))'; }},
   loop:{lab:'วนซ้ำ', col:C_CTRL, p:[PN('n','จำนวน',2,30,1,3,' รอบ')], open:true, pair:true,
@@ -4824,7 +4843,7 @@ var TILES = {
   endloop:{lab:'จบวน', col:C_CTRL, p:[], close:true, code:function(){ return ''; }},
   if_dist:{lab:'ถ้า Motion Sensor', col:C_FLOW, p:[PS('ds','ระยะที่เห็น',0,10,[0,1,2,3])], open:true, pair:'if',
     code:function(v){ if(!(v.ds || []).length) return 'if False:'; return 'if distance() in (' + (v.ds || []).join(', ') + (v.ds && v.ds.length === 1 ? ',' : '') + '):'; }},
-  if_tilt:{lab:'ถ้าเอียง', col:C_FLOW, p:[PX('dirs','ทาง (ติ๊กได้หลายทาง)',[['ซ้าย','x-'],['ขวา','x+'],['หน้า','y+'],['หลัง','y-']],['x+'])], open:true, pair:'if',
+  if_tilt:{lab:'ถ้าเอียง', col:C_FLOW, p:[PX('dirs','ค่า Tilt (ติ๊กได้หลายค่า)',[['0',0],['3',3],['5',5],['7',7],['9',9]],[9])], open:true, pair:'if',
     code:function(v){ return 'if ' + tiltCond(v.dirs) + ':'; }},
   joy_drive:{lab:'ขับด้วยก้านจอย', col:C_SENSE, p:[PO('stick','ก้าน',[['ซ้าย','left'],['ขวา','right']],'left'), PN('pw','ความเร็ว',20,100,10,100,'%')],
     code:function(v){
@@ -4851,7 +4870,7 @@ var SPORTS = [['อัตโนมัติ','AUTO'], ['A','A'], ['B','B'], ['C'
   d.p = d.p.concat([PO('sp', 'พอร์ตเซนเซอร์', SPORTS, 'AUTO')]);
   d.code = function(v, depth){
     var r = orig(v, depth), sp = v.sp; if(!sp || sp === 'AUTO' || typeof r !== 'string' || r.charAt(0) === '#') return r; var q = '"' + sp + '"';
-    return r.replace(/^wait_distance\((.*)\)$/, 'wait_distance($1, ' + q + ')').replace(/distance\(\)/g, 'distance(' + q + ')').replace(/^wait_tilt\((.*)\)$/, 'wait_tilt($1, ' + q + ')').replace(/tilt_([xy])\(\)/g, 'tilt_$1(' + q + ')');
+    return r.replace(/^wait_distance\((.*)\)$/, 'wait_distance($1, ' + q + ')').replace(/distance\(\)/g, 'distance(' + q + ')').replace(/^wait_tilt\((.*)\)$/, 'wait_tilt($1, ' + q + ')').replace(/tilt_([xy])\(\)/g, 'tilt_$1(' + q + ')').replace(/\btilt\(\)/g, 'tilt(' + q + ')');
   };
 });
 var TABS = [
@@ -5168,6 +5187,23 @@ function wireEnd(ev, p){
   if(tryLink(src, dst)){ changed(); toast((src.next.length > 1 ? 'แยกสายแล้ว: ทุกสายทำงานพร้อมกัน' : 'ต่อเส้นแล้ว: ทำต่อจากท้ายแถวนั้น'), 'ok', 1800); }
   else { hist.pop(); drawWires(); }
 }
+/* v276: จับปลายเส้น (จุดชมพู ✂) · แตะ = ตัดเส้น · ลากไปแถวอื่น = ย้ายเส้น · ลากไปที่ว่าง = ตัดเส้น */
+function rewireEnd(ev, p){
+  var st = $('wtStage'); if(st) st.querySelectorAll('.chain.wtgt').forEach(function(e){ e.classList.remove('wtgt'); });
+  var src = S.rows[p.r], dst = p.dst; if(!src){ drawWires(); return; }
+  if(p.cut && (src.next || []).indexOf(dst) < 0) src.next = (src.next || []).concat([dst]);
+  var el = p.cut ? document.elementFromPoint(ev.clientX, ev.clientY) : null, ch = el && el.closest && el.closest('#wtStage .chain'), nd = ch ? S.rows[+ch.dataset.chain] : null;
+  if(nd && nd === dst){ drawWires(); return; }
+  if(nd && nd !== src){
+    hist.push(snap()); if(hist.length > 80) hist.shift(); fut = [];
+    src.next = src.next.filter(function(x){ return x !== dst; });
+    if(tryLink(src, nd)){ changed(); toast('ย้ายเส้นไปต่อแถวใหม่แล้ว', 'ok', 1800); }
+    else { src.next = src.next.concat([dst]); hist.pop(); drawWires(); }
+    return;
+  }
+  mut(function(){ src.next = (src.next || []).filter(function(x){ return x !== dst; }); });
+  toast('ตัดเส้นแล้ว · กด ↶ ย้อนกลับได้', '', 2000);
+}
 /* วางแถวใหม่ใกล้จุดท้ายแถวที่ยังไม่มีเส้น → ต่อให้อัตโนมัติ */
 function autoLink(row){
   if(!row || !row.length || isHead(row[0].t) || incomingOf(row)) return false;
@@ -5206,7 +5242,7 @@ function drawTiles(scrollSel){
   var ACT = activeRows();
   st.innerHTML = '<svg class="wires" id="wtWires" aria-hidden="true"></svg>' + S.rows.map(function(row, r){
     var p = S.pos[r], loose = ACT.indexOf(row) < 0, head = isHead(row[0].t), inc = !head && incomingOf(row);
-    return '<div class="chain' + (loose ? ' loose' : '') + (inc ? ' linked' : '') + '" data-chain="' + r + '" style="left:' + p.x + 'em;top:' + p.y + 'em"><div class="seq">' + (head ? '' : '<span class="win' + (inc ? ' on' : '') + '" data-win="' + r + '" aria-hidden="true"></span>') + drawSeq(row, r, 0, false)[0] + '<span class="wout' + ((row.next || []).length ? ' on' : '') + '" data-wout="' + r + '" role="button" aria-label="ลากเส้นจากท้ายแถวนี้ไปต่อแถวอื่น" title="ลากไปต่อแถวอื่น"></span></div>' +
+    return '<div class="chain' + (loose ? ' loose' : '') + (inc ? ' linked' : '') + '" data-chain="' + r + '" style="left:' + p.x + 'em;top:' + p.y + 'em"><div class="seq">' + (head ? '' : '<span class="win' + (inc ? ' on' : '') + '" data-win="' + r + '"' + (inc ? ' role="button" title="แตะ = ตัดเส้น · ลาก = ย้ายเส้นไปแถวอื่น"' : ' aria-hidden="true"') + '></span>') + drawSeq(row, r, 0, false)[0] + '<span class="wout' + ((row.next || []).length ? ' on' : '') + '" data-wout="' + r + '" role="button" aria-label="ลากเส้นจากท้ายแถวนี้ไปต่อแถวอื่น" title="ลากไปต่อแถวอื่น"></span></div>' +
       (loose ? '<div class="lz">ยังไม่ต่อกับ “เริ่ม” จึงไม่ทำงาน</div>' : '') + '</div>';
   }).join('') + '<div class="snapmark" id="snapMark" hidden></div>';
   $('wtTabs').innerHTML = TABS.map(function(tb){
@@ -5313,16 +5349,16 @@ var HELP = {
     ex:[[['motor_on',{port:0,power:60}], ['wait',{sec:3}], ['motor_off',{port:0}]]]},
   wait_near:{s:'รอจนเซนเซอร์เห็นสิ่งของ', d:'ต้องเสียบ Motion Sensor ติ๊กเลขระยะที่ต้องการ: ช่องแรก 0-9 = เห็นของ (0 = ชิด 9 = ไกลสุดที่เห็น) ช่องที่สอง 10 = ไม่เห็นอะไร ติ๊กได้หลายเลข โปรแกรมจะรอจนเซนเซอร์อ่านได้เลขใดเลขหนึ่งที่ติ๊กไว้ แล้วไปบล็อกถัดไป',
     ex:[[['motor_on',{port:0,power:60}], ['wait_near',{mode:1,d:4}], ['motor_off',{port:0}]]]},
-  wait_tilt:{s:'รอจน Tilt Sensor', d:'ต้องเสียบ Tilt Sensor โปรแกรมจะหยุดรอจนเอียงไปทางใดทางหนึ่งที่ติ๊กไว้ (ซ้าย ขวา หน้า หลัง ติ๊กได้หลายทาง) แล้วค่อยไปบล็อกถัดไป',
-    ex:[[['wait_tilt',{dir:'x+'}], ['beep',{f:523,sec:0.3}]]]},
+  wait_tilt:{s:'รอจน Tilt Sensor', d:'ต้องเสียบ Tilt Sensor โปรแกรมจะหยุดรอจนค่า Tilt ตรงกับที่ติ๊กไว้ แล้วค่อยไปบล็อกถัดไป · ค่า Tilt: 0 = ไม่เอียง · 9 = เอียงหน้า · 3 = เอียงหลัง · 7 = เอียงซ้าย · 5 = เอียงขวา',
+    ex:[[['wait_tilt',{dirs:[9]}], ['beep',{f:523,sec:0.3}]]]},
   loop:{s:'ทำซ้ำตามจำนวนรอบ', d:'บล็อกที่อยู่ในกรอบจะถูกทำซ้ำตามจำนวนรอบที่ตั้ง ลากบล็อกไปวางในกรอบได้ ช่วยให้ไม่ต้องต่อบล็อกเดิมหลายครั้ง',
     ex:[[['loop',{n:3}], ['led',{color:'#00dd44'}], ['beep',{f:392,sec:0.2}], ['wait',{sec:0.5}], ['endloop']]]},
   forever:{s:'ทำซ้ำไม่รู้จบ', d:'บล็อกที่อยู่ในกรอบทำซ้ำไปเรื่อยๆ จนกดปุ่ม “หยุดทั้งหมด” เหมาะกับงานที่ต้องตรวจเซนเซอร์ตลอดเวลา',
     ex:[[['forever'], ['led',{color:'#ff0000'}], ['wait',{sec:0.5}], ['led',{color:'#00dd44'}], ['wait',{sec:0.5}], ['endloop']]]},
   if_dist:{s:'ถ้าเซนเซอร์เห็นของ ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ติ๊กเลขระยะ: ช่องแรก 0-9 = เห็นของ (0 = ชิด 9 = ไกลสุดที่เห็น) ช่องที่สอง 10 = ไม่เห็นอะไร ถ้าเซนเซอร์อ่านได้เลขที่ติ๊กไว้ให้ทำกรอบแรก ไม่งั้นทำกรอบ “ไม่งั้น” ใส่ไว้ในวนตลอดเพื่อเช็กซ้ำเรื่อยๆ', d:'ถ้าค่าระยะจากเซนเซอร์ตรงกับเลขที่ติ๊กไว้ (ติ๊กได้หลายเลข หรือพิมพ์เช่น 2, 4-6, 9) ให้ทำบล็อกในกรอบแรก ถ้าไม่ตรงให้ทำกรอบ “ไม่งั้น”',
     ex:[[['forever'], ['if_dist',{mode:1,d:4}], ['led',{color:'#ff0000'}], ['else'], ['led',{color:'#00dd44'}], ['endif'], ['wait',{sec:0.1}], ['endloop']]]},
-  if_tilt:{s:'ถ้าเอียง ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ถ้า Tilt Sensor ไปทางใดทางหนึ่งที่ติ๊กไว้ (ติ๊กได้หลายทาง) ให้ทำบล็อกในกรอบแรก ถ้าไม่ใช่ให้ทำกรอบ “ไม่งั้น”',
-    ex:[[['forever'], ['if_tilt',{dir:'x+'}], ['led',{color:'#ff8c00'}], ['else'], ['led',{color:'#00dd44'}], ['endif'], ['wait',{sec:0.1}], ['endloop']]]},
+  if_tilt:{s:'ถ้าเอียง ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ถ้าค่า Tilt ตรงกับที่ติ๊กไว้ (ติ๊กได้หลายค่า) ให้ทำบล็อกในกรอบแรก ถ้าไม่ใช่ให้ทำกรอบ “ไม่งั้น” · ค่า Tilt: 0 = ไม่เอียง · 9 = เอียงหน้า · 3 = เอียงหลัง · 7 = เอียงซ้าย · 5 = เอียงขวา',
+    ex:[[['forever'], ['if_tilt',{dirs:[9]}], ['led',{color:'#ff8c00'}], ['else'], ['led',{color:'#00dd44'}], ['endif'], ['wait',{sec:0.1}], ['endloop']]]},
   joy_drive:{s:'ขับหุ่นด้วยก้านจอย', d:'ใช้จอยเกม (เช่น PS4) ขับหุ่น: ดันก้านขึ้น = เดินหน้า ดันลง = ถอย ดันซ้าย/ขวา = เลี้ยว ต้องวางในกรอบ “วนตลอด” ถึงจะขับต่อเนื่อง ต่อจอยกับเครื่องแล้วกดปุ่มใดก็ได้ 1 ครั้งก่อน',
     ex:[[['forever'], ['joy_drive',{stick:'left',pw:100}], ['endloop']]]},
   if_joy:{s:'ถ้ากดปุ่มจอย ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ถ้ากำลังกดปุ่มที่เลือกบนจอย ให้ทำบล็อกในกรอบแรก ถ้าไม่ได้กดให้ทำกรอบ “ไม่งั้น” วางในกรอบ “วนตลอด” เพื่อเช็กตลอดเวลา',
@@ -5433,14 +5469,15 @@ function aiActs(t){
   var out = [], say = []; hits.forEach(function(h){ out = out.concat(h.list); if(h.say) say.push(h.say); });
   return {list: out, say: say};
 }
-var AI_DIR = {'หน้า': 'y+', 'หลัง': 'y-', 'ซ้าย': 'x-', 'ขวา': 'x+'};
+var AI_DIR = {'หน้า': 9, 'หลัง': 3, 'ซ้าย': 7, 'ขวา': 5};
 /* หาเงื่อนไขจากข้อความส่วน "ถ้า..." */
 function aiCond(t, ctx){
   if(/(ไม่เห็น|ไม่เจอ|ไม่มีอะไร|ไม่มีของ|ว่าง|ไกล)/.test(t) && (ctx.d || /เห็น|เจอ|ของ|ระยะ/.test(t))) return {k: 'd', ds: [10], say: 'ไม่เห็นอะไร'};
   if(/(เห็น|เจอ|ใกล้|ชน|มีของ|มีคน|มีอะไร|เซนเซอร์ระยะ)/.test(t)){ var m = t.match(/(?:ระยะ|ใกล้กว่า|น้อยกว่า)\D{0,3}(\d)/), n = m ? Math.min(9, +m[1]) : 4, ds = []; for(var i = 0; i <= n; i++) ds.push(i); return {k: 'd', ds: ds, say: 'เห็นของ (ระยะ 0-' + n + ')'}; }
   if(ctx.t || /เอียง/.test(t)){
-    if(/(ไม่เอียง|วางตรง|ตรงๆ|ปกติ|ราบ|^ตรง)/.test(t)) return {k: 't', flat: 1, say: 'ไม่เอียง'};
-    var dm = t.match(/(หน้า|หลัง|ซ้าย|ขวา)/); if(dm) return {k: 't', dirs: [AI_DIR[dm[1]]], say: 'เอียง' + dm[1]};
+    if(/(ไม่เอียง|วางตรง|ตรงๆ|ปกติ|ราบ|^ตรง)/.test(t)) return {k: 't', flat: 1, say: 'Tilt = 0 (ไม่เอียง)'};
+    var nm = t.match(/(?:เอียง|ค่า)\D{0,4}?([03579])(?!\d)/); if(nm){ var cn = +nm[1]; return cn === 0 ? {k: 't', flat: 1, say: 'Tilt = 0'} : {k: 't', dirs: [cn], say: 'Tilt = ' + cn}; }
+    var dm = t.match(/(หน้า|หลัง|ซ้าย|ขวา)/); if(dm) return {k: 't', dirs: [AI_DIR[dm[1]]], say: 'Tilt = ' + AI_DIR[dm[1]] + ' (เอียง' + dm[1] + ')'};
   }
   return null;
 }
@@ -5484,7 +5521,7 @@ function aiParse(raw){
       body = pre.slice(); say = preSay.slice();
       rules.forEach(function(r){
         if(r.c.k === 'd') body.push(T('wait_near', {ds: r.c.ds}));
-        else body.push(T('wait_tilt', {dirs: r.c.flat ? ['x+'] : r.c.dirs}));
+        else body.push(T('wait_tilt', {dirs: r.c.flat ? [0] : r.c.dirs}));
         body = body.concat(r.a); say.push('รอจน' + r.c.say + ' → ' + r.say.join(' แล้ว '));
       });
       body = body.concat(post);
@@ -5502,7 +5539,7 @@ function aiParse(raw){
           body.push(T('endif', {}));
           return;
         }
-        if(r.c.flat){ body.push(T('if_tilt', {dirs: ['x-', 'x+', 'y+', 'y-']}), T('else', {})); body = body.concat(r.a); body.push(T('endif', {})); }
+        if(r.c.flat){ body.push(T('if_tilt', {dirs: [0]})); body = body.concat(r.a); body.push(T('else', {}), T('endif', {})); }
         else { body.push(T('if_tilt', {dirs: r.c.dirs})); body = body.concat(r.a); body.push(T('else', {}), T('endif', {})); }
         say.push('ถ้า' + r.c.say + ' → ' + r.say.join(' แล้ว '));
       });
@@ -5700,6 +5737,7 @@ function tapTile(r, i){
 }
 function onDown(ev){
   if(ev.button !== undefined && ev.button !== 0) return;
+  var wi = ev.target.closest && ev.target.closest('.win.on'); if(wi){ var dR = S.rows[+wi.dataset.win], sR = dR && incomingOf(dR); if(sR){ PT = {kind:'rewire', r:S.rows.indexOf(sR), dst:dR, x:ev.clientX, y:ev.clientY}; ev.preventDefault(); return; } }
   var wo = ev.target.closest && ev.target.closest('.wout'); if(wo){ PT = {kind:'wire', r:Number(wo.dataset.wout), x:ev.clientX, y:ev.clientY}; ev.preventDefault(); return; }
   var wp = ev.target.closest && ev.target.closest('[data-wire]'); if(wp){ var ab = wp.dataset.wire.split(','), A0 = S.rows[+ab[0]], B0 = S.rows[+ab[1]]; if(A0 && B0){ mut(function(){ A0.next = (A0.next || []).filter(function(x){ return x !== B0; }); }); toast('ตัดเส้นแล้ว (กดย้อนกลับได้)', '', 1800); } return; }
   var pal = ev.target.closest('.pl[data-add]');
@@ -5710,6 +5748,7 @@ function onDown(ev){
 function onMove(ev){
   if(drag){ ev.preventDefault(); moveDrag(ev); return; }
   if(!PT) return;
+  if(PT.kind === 'rewire'){ ev.preventDefault(); if(!PT.cut && Math.hypot(ev.clientX - PT.x, ev.clientY - PT.y) > 6){ PT.cut = true; var s0 = S.rows[PT.r]; if(s0) s0.next = (s0.next || []).filter(function(x){ return x !== PT.dst; }); } if(PT.cut) wireMove(ev); return; }
   if(PT.kind === 'wire'){ ev.preventDefault(); wireMove(ev); return; }
   var dx = ev.clientX - PT.x, dy = ev.clientY - PT.y, dist = Math.hypot(dx, dy), go = false;
   if(PT.kind === 'pal' && PT.type !== 'mouse') go = dy < -10 && Math.abs(dy) > Math.abs(dx);
@@ -5723,6 +5762,7 @@ function onMove(ev){
 function onUp(ev){
   if(drag){ endDrag(ev); PT = null; return; }
   var p = PT; PT = null; if(!p) return;
+  if(p.kind === 'rewire'){ rewireEnd(ev, p); return; }
   if(p.kind === 'wire'){ wireEnd(ev, p); return; }
   justDragged = true; setTimeout(function(){ justDragged = false; }, 120);
   if(p.kind === 'pal'){ addTile(p.key); return; }
@@ -11478,7 +11518,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v275';
+  var VER = 'v276';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
