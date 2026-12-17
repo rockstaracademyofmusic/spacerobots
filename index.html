@@ -3451,14 +3451,19 @@ function writeTo(ch, bytes){
   var dev0 = ch.service && ch.service.device || ch, prev = chainOf.get(dev0) || Promise.resolve();
   var p = prev.then(function(){
     var noResp = ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse;
-    return (noResp ? ch.writeValueWithoutResponse(data) : ch.writeValue(data)).then(function(){
-      dlog('ส่ง', shortId(ch.uuid) + ' ← ' + hex(data) + (noResp ? '  (ไม่รอตอบรับ)' : '  (สำเร็จ)'));
-    });
+    function once(){ return noResp ? ch.writeValueWithoutResponse(data) : ch.writeValue(data); }
+    var op = once().catch(function(e){
+      if(/in progress|busy/i.test(e && e.message || '')) return new Promise(function(r){ setTimeout(r, 80); }).then(once);
+      throw e;
+    }).then(function(){ dlog('ส่ง', shortId(ch.uuid) + ' ← ' + hex(data) + (noResp ? '  (ไม่รอตอบรับ)' : '  (สำเร็จ)')); });
+    var tmo = new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('ค้างเกิน 1.2 วิ ข้ามไปคำสั่งถัดไป')); }, 1200); });
+    return Promise.race([op, tmo]);
   });
   chainOf.set(dev0, p.catch(function(e){ dlog('ผิดพลาด', 'ส่ง ' + shortId(ch.uuid) + ' ← ' + hex(data) + ' ไม่สำเร็จ: ' + (e && e.message || e)); }));
   return p;
 }
 
+window.__writeTo = writeTo;
 var hasBT = !!(navigator.bluetooth);
 
 function btReason(){
@@ -3619,7 +3624,7 @@ setInterval(function(){
 }, 500);
 /* ฮับส่งค่าเมื่อค่าเปลี่ยนเท่านั้น ไม่ส่งค่าเริ่มต้น จึงลองอ่านค่าปัจจุบันตรงๆ จากช่อง 1560 เป็นระยะ */
 function pollValue(H, n){
-  if(!H.connected || !H.vals || n > 8) return;
+  if(!H.connected || !H.vals || n > 2) return;
   var need = [1, 2].some(function(p){ return H.sensors[p] && H.sensors[p].type && !H.sensors[p].got; }) || (H.vPort && !(H.volts > 0));
   if(!need) return;
   setTimeout(function(){
@@ -11473,7 +11478,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v274';
+  var VER = 'v275';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
