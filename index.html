@@ -2743,17 +2743,6 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
 .aiout .hmini{overflow-x:auto}
 .aibtn{display:flex;gap:8px;flex-wrap:wrap}.aibtn button:not(.aiuse){background:#fff;color:#2B1237}
 .aino,.aitip{margin:0;font-size:14px;font-weight:600;color:#8a3a00}
-/* v265 ปุ่มเอียงในช่อง TILT */
-#vHub .vcc.vtq{display:grid!important;grid-template-columns:repeat(3,18px);grid-template-rows:repeat(3,16px);gap:2px!important;justify-content:start!important}
-#vHub .vcc.vtq button{width:18px!important;height:16px!important;min-height:0!important;min-width:0!important;padding:0!important;font-size:11px!important;line-height:1!important;border-radius:5px!important}
-#vHub .vcc.vtq button[data-tq="9"]{grid-column:2;grid-row:1}#vHub .vcc.vtq button[data-tq="7"]{grid-column:1;grid-row:2}#vHub .vcc.vtq button[data-tq="0"]{grid-column:2;grid-row:2;font-size:8px!important}#vHub .vcc.vtq button[data-tq="5"]{grid-column:3;grid-row:2}#vHub .vcc.vtq button[data-tq="3"]{grid-column:2;grid-row:3}
-#vHub .vcc.vtq button.on{background:#FFD23F!important}
-.bside #vhBottom #vHub .vcell .vcc.vtq{grid-row:4!important;grid-column:1 / -1!important;justify-content:center!important;margin-top:2px}
-.bside #vhBottom #vHub .vcell:has(.vtq){grid-template-rows:auto auto auto auto!important;min-height:max-content!important}
-.bside #vhBottom #vHub .vcc.vtq{grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,20px)}
-.bside #vhBottom #vHub .vcc.vtq button{width:26px!important;height:20px!important;font-size:13px!important}
-.bside #vhBottom #vHub .vdev,.bside #vhBottom #vHub .vgrid{align-self:stretch;width:100%;box-sizing:border-box}
-.bside #vhBottom #vHub .vgrid > *{align-self:stretch;width:auto!important;box-sizing:border-box}
 @media (max-width:700px){.airow{flex-direction:column}}
 </style>
 </head>
@@ -4176,7 +4165,7 @@ var bridge = {
     if(q === 'AB') setTrim(a, b, true);
     trimL[q.charAt(0)] = a; trimL[q.charAt(1)] = b;
     log('ปรับสมดุลมอเตอร์ ' + q.charAt(0) + ' = ' + a + '%, ' + q.charAt(1) + ' = ' + b + '%', 'ok'); },
-  hl: async function(r, i){ checkAbort(); hlSet(r, i); var hk = r + ':' + i, hs = window.__hlSeen || (window.__hlSeen = {}); if(hs[hk]){ await new Promise(function(z){ setTimeout(z, 0); }); checkAbort(); return; } hs[hk] = 1; await sleep(220, abortCtl.signal); checkAbort(); },
+  hl: async function(r, i){ checkAbort(); hlSet(r, i); var hk = r + ':' + i, hs = window.__hlSeen || (window.__hlSeen = {}); var inLoop = false; try{ var rw = window.__blk.S().rows[r], dp = 0; for(var q = 0; q < i && rw; q++){ var tt = rw[q].t; if(tt === 'forever' || tt === 'loop') dp++; else if(tt === 'endloop') dp--; } inLoop = dp > 0; }catch(e){} if(hs[hk] || inLoop){ await new Promise(function(z){ setTimeout(z, 0); }); checkAbort(); return; } hs[hk] = 1; await sleep(220, abortCtl.signal); checkAbort(); },
   reg: function(k, label){ keyMap[k] = label; renderKeypad(); },
   idle: function(){
     return new Promise(function(res){
@@ -8376,7 +8365,7 @@ document.addEventListener('click', function(ev){
         (k && !lv ? '<button type="button" class="vux" data-vun="' + p + '" aria-label="ถอดอุปกรณ์พอร์ต ' + PL(p) + '">✕</button>' : '') + '</div>' +
         miniIcon(p, k) + '<div class="vcv" id="vCv' + p + '">' + (k ? '' : (hubOk ? (lv ? 'ไม่มีอุปกรณ์' : 'ลากมาเสียบ') : 'รอต่อฮับ')) + '</div>' +
         (!lv && k === 'd' ? '<div class="vcc"><button type="button" data-dd="-1" aria-label="ใกล้เข้า">−</button><button type="button" data-dd="1" aria-label="ไกลออก">+</button></div>' : '') +
-        (!lv && k === 't' ? ('<div class="vcc vtq">' + [[9,'↑','เอียงหน้า'],[7,'←','เอียงซ้าย'],[0,'●','ไม่เอียง'],[5,'→','เอียงขวา'],[3,'↓','เอียงหลัง']].map(function(q){ return '<button type="button" data-tq="' + q[0] + '" class="' + (curTilt()[0] === q[0] ? 'on' : '') + '" aria-label="' + q[2] + '" title="' + q[2] + '">' + q[1] + '</button>'; }).join('') + '</div>') : '') + '</div>';
+        (!lv && k === 't' ? '<div class="vcc"><button type="button" data-tc="1" aria-label="เปลี่ยนทิศเอียง" title="เปลี่ยนทิศเอียง">↻</button></div>' : '') + '</div>';
     });
     return h + '</div>';
   }
@@ -8468,7 +8457,7 @@ document.addEventListener('click', function(ev){
   $('vResync').addEventListener('click', function(){ if(window.__resyncPorts) window.__resyncPorts(); add('🔄 ขอรายการอุปกรณ์จากฮับจริงใหม่'); });
   $('vAdd2').addEventListener('click', function(){ if(live()) return; SIM2 = !SIM2; try{ localStorage.setItem('wedo.vhub2', SIM2 ? '1' : '0'); }catch(e){} if(!SIM2){ S.m[3] = S.m[4] = 0; } add(SIM2 ? '🔗 ต่อฮับจำลองตัวที่ 2 แล้ว · พอร์ต C·D' : '⛔ ถอดฮับจำลองตัวที่ 2 แล้ว'); });
   box.addEventListener('pointerdown', function(e){
-    if(e.target.closest('[data-dd],[data-tc],[data-tq]')) return;
+    if(e.target.closest('[data-dd],[data-tc]')) return;
     var un = e.target.closest('[data-vun]'); if(un) e.stopPropagation(); if(un){ var pu = +un.dataset.vun; add('🔌 ถอด ' + (DEVN[PLUG[pu]] || 'อุปกรณ์') + ' ออกจากพอร์ต ' + PL(pu)); PLUG[pu] = ''; S.m[pu] = 0; savePlug(); draw(); e.preventDefault(); return; }
     var b = e.target.closest('[data-vdev]'); if(b && !live()){ dg = {k: b.dataset.vdev, x: e.clientX, y: e.clientY, el: null}; e.preventDefault(); return; }
     var pt = e.target.closest('[data-vport]'); if(!pt || live()) return; var pp = +pt.dataset.vport;
@@ -8500,7 +8489,6 @@ document.addEventListener('click', function(ev){
   }
   /* v256: ปุ่มปรับค่าเซนเซอร์จำลองในช่องพอร์ต */
   box.addEventListener('click', function(e){
-    var bq = e.target.closest('[data-tq]'); if(bq){ if(live()) return; var nq = +bq.dataset.tq, tq = TV[nq]; setTilt(tq[0], tq[1]); add('📐 ' + bq.title); setTimeout(function(){ document.querySelectorAll('#vHub [data-tq]').forEach(function(x){ x.classList.toggle('on', +x.dataset.tq === nq); }); }, 0); return; }
     var b = e.target.closest('[data-dd],[data-tc]'); if(!b || live()) return;
     if(b.dataset.dd){ var a = $('vDist'), n = Math.max(0, Math.min(10, (+a.value || 0) + (+b.dataset.dd))); a.value = n; a.dispatchEvent(new Event('input')); return; }
     var cyc = [0, 9, 5, 3, 7], cur = tiltVal(+$('vTx').value, +$('vTy').value)[0], nx = cyc[(cyc.indexOf(cur) + 1) % cyc.length], tv = TV[nx]; setTilt(tv[0], tv[1]); add('📐 เอียง ' + nx);
@@ -11184,7 +11172,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v265';
+  var VER = 'v266';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
