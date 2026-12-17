@@ -3846,22 +3846,97 @@ function browserBeep(freq, ms){
 }
 
 /* ---------- เสียงเอฟเฟกต์ (สร้างเองด้วย Web Audio ออกลำโพงของเครื่อง ไม่ต้องใช้ไฟล์เสียง) ---------- */
-var SFX = {dog:['🐶','หมา'], cat:['🐱','แมว'], cow:['🐮','วัว'], bird:['🐦','นก'], duck:['🦆','เป็ด'], frog:['🐸','กบ'], lion:['🦁','สิงโต'], elephant:['🐘','ช้าง'], rooster:['🐓','ไก่ขัน'], horse:['🐴','ม้า'], sheep:['🐑','แกะ'], pig:['🐷','หมู'], monkey:['🐒','ลิง'], owl:['🦉','นกฮูก'], car:['🚗','รถยนต์'], moto:['🏍️','มอเตอร์ไซค์'], train:['🚂','รถไฟ'], plane:['✈️','เครื่องบิน'], rocket:['🚀','จรวด'], heli:['🚁','เฮลิคอปเตอร์'], police:['🚓','รถตำรวจ'], ambulance:['🚑','รถพยาบาล'], boat:['🚢','เรือ'], bike:['🚲','กริ่งจักรยาน']};
+var SFX = {horn:['📯','แตรรถ'], dog:['🐶','หมา'], cat:['🐱','แมว'], cow:['🐮','วัว'], bird:['🐦','นก'], duck:['🦆','เป็ด'], frog:['🐸','กบ'], lion:['🦁','สิงโต'], elephant:['🐘','ช้าง'], rooster:['🐓','ไก่ขัน'], horse:['🐴','ม้า'], sheep:['🐑','แกะ'], pig:['🐷','หมู'], monkey:['🐒','ลิง'], owl:['🦉','นกฮูก'], car:['🚗','รถยนต์'], moto:['🏍️','มอเตอร์ไซค์'], train:['🚂','รถไฟ'], plane:['✈️','เครื่องบิน'], rocket:['🚀','จรวด'], heli:['🚁','เฮลิคอปเตอร์'], police:['🚓','รถตำรวจ'], ambulance:['🚑','รถพยาบาล'], boat:['🚢','เรือ'], bike:['🚲','กริ่งจักรยาน']};
 
 window.__sndTest = function(ctx, name){ _actx = ctx; if(name === '_note'){ browserBeep(262, 300); return 0; } return playSfx(name); };
 window.__SFXL = function(){ return Object.keys(SFX); };
 /* v270: แตะเลือกเสียง/โน้ตในบล็อก แล้วได้ยินตัวอย่างทันที */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.po[data-pk][data-val]'); if(!b) return;
   if(b.dataset.pk === 's' && SFX[b.dataset.val]) playSfx(b.dataset.val);
+  else if(b.dataset.pk === 'd' && DRUM[b.dataset.val]) playDrum(b.dataset.val);
+  else if(b.dataset.pk === 'c' && GUITAR[b.dataset.val]) playGuitar(b.dataset.val, 'down');
   else if(b.dataset.pk === 'f' && +b.dataset.val >= 200 && +b.dataset.val <= 600 && b.closest('.pw') && /โด|เร|มี|ฟา|ซอล|ลา|ที/.test(b.textContent)) browserBeep(+b.dataset.val, 350); }, true);
+function sndBus(c){
+  if(c.__m) return c.__m;
+  var cp = c.createDynamicsCompressor(); cp.threshold.value = -20; cp.ratio.value = 10; cp.attack.value = 0.002; cp.connect(c.destination);
+  c.__m = c.createGain(); c.__m.gain.value = 0.6; c.__m.connect(cp);
+  try{ /* ห้องเล็ก: ทำให้เสียงฟังเป็นธรรมชาติ ไม่แห้ง */
+    var L = Math.floor(c.sampleRate * 1.3), ir = c.createBuffer(2, L, c.sampleRate);
+    for(var ch = 0; ch < 2; ch++){ var d = ir.getChannelData(ch); for(var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
+    var cv = c.createConvolver(), wg = c.createGain(); cv.buffer = ir; wg.gain.value = 0.16; c.__m.connect(cv); cv.connect(wg); wg.connect(cp);
+  }catch(e){}
+  if(!c.__nb){ var nn = c.sampleRate * 2, bb = c.createBuffer(1, nn, c.sampleRate), xx = bb.getChannelData(0); for(var k = 0; k < nn; k++) xx[k] = Math.random() * 2 - 1; c.__nb = bb; }
+  return c.__m;
+}
+function sndCtx(){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null; try{ if(!_actx) _actx = new AC(); if(_actx.state === 'suspended') _actx.resume(); }catch(e){ return null; } sndBus(_actx); return _actx; }
+var DRUM = {kick:['🥁','กระเดื่อง'], snare:['🪘','สแนร์'], tom1:['🔵','ทอมสูง'], tom2:['🟣','ทอมกลาง'], tom3:['🟤','ทอมเบส'], hihat:['🎩','ไฮแฮต'], openhat:['💿','ไฮแฮตเปิด'], crash:['💥','แครช'], ride:['🔔','ไรด์'], clap:['👏','ตบมือ']};
+function playDrum(name){
+  var c = sndCtx(); if(!c || !DRUM[name]) return; if(!c.__dm){ c.__dm = c.createGain(); c.__dm.gain.value = 2.6; c.__dm.connect(c.__m); } var M = c.__dm, T = c.currentTime + 0.02;
+  function g(v, a, d){ var x = c.createGain(); x.gain.setValueAtTime(0.0001, T); x.gain.exponentialRampToValueAtTime(v, T + a); x.gain.exponentialRampToValueAtTime(0.0001, T + a + d); return x; }
+  function osc(type, f0, f1, dt, gn, out){ var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + dt); o.connect(gn); gn.connect(out || M); o.start(T); o.stop(T + 3); }
+  function nz(fl, gn){ var s0 = c.createBufferSource(); s0.buffer = c.__nb; var last = s0; fl.forEach(function(q){ var f = c.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2] || 0.7; last.connect(f); last = f; }); last.connect(gn); gn.connect(M); s0.start(T, Math.random()); s0.stop(T + 3); }
+  function metal(dec, hp, v){ var gn = g(v, 0.002, dec), bp = c.createBiquadFilter(), h = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 10000; h.type = 'highpass'; h.frequency.value = hp; bp.connect(h); h.connect(gn); gn.connect(M);
+    [2, 3, 4.16, 5.43, 6.79, 8.21].forEach(function(r){ var o = c.createOscillator(); o.type = 'square'; o.frequency.value = 40 * r * 4.1; o.connect(bp); o.start(T); o.stop(T + dec + 0.2); }); }
+  if(name === 'kick'){ osc('sine', 160, 42, 0.11, g(1, 0.002, 0.5)); osc('triangle', 320, 60, 0.04, g(0.35, 0.001, 0.06)); nz([['highpass', 2500]], g(0.25, 0.001, 0.012)); }
+  else if(name === 'snare'){ osc('triangle', 330, 180, 0.05, g(0.55, 0.001, 0.12)); osc('triangle', 185, 160, 0.05, g(0.45, 0.001, 0.1)); nz([['highpass', 1400], ['peaking', 4000, 1]], g(0.75, 0.001, 0.24)); }
+  else if(name === 'tom1'){ osc('sine', 260, 175, 0.25, g(0.9, 0.002, 0.42)); nz([['bandpass', 1800, 1]], g(0.15, 0.001, 0.04)); }
+  else if(name === 'tom2'){ osc('sine', 190, 125, 0.3, g(0.95, 0.002, 0.55)); nz([['bandpass', 1400, 1]], g(0.15, 0.001, 0.05)); }
+  else if(name === 'tom3'){ osc('sine', 130, 82, 0.35, g(1, 0.002, 0.7)); nz([['bandpass', 1000, 1]], g(0.15, 0.001, 0.05)); }
+  else if(name === 'hihat'){ metal(0.07, 7000, 1); }
+  else if(name === 'openhat'){ metal(0.45, 7000, 0.8); }
+  else if(name === 'crash'){ metal(1.8, 5000, 0.6); nz([['highpass', 5000]], g(0.35, 0.002, 1.8)); }
+  else if(name === 'ride'){ metal(1.1, 6000, 0.45); osc('sine', 3200, 3200, 1, g(0.12, 0.001, 0.8)); }
+  else if(name === 'clap'){ [0, 0.011, 0.022].forEach(function(dt){ var x = c.createGain(); x.gain.setValueAtTime(0.0001, T + dt); x.gain.exponentialRampToValueAtTime(0.8, T + dt + 0.001); x.gain.exponentialRampToValueAtTime(0.0001, T + dt + 0.01); nz([['bandpass', 1300, 1.2]], x); });
+    var tl = c.createGain(); tl.gain.setValueAtTime(0.0001, T + 0.03); tl.gain.exponentialRampToValueAtTime(0.6, T + 0.032); tl.gain.exponentialRampToValueAtTime(0.0001, T + 0.2); nz([['bandpass', 1200, 1]], tl); }
+}
+/* กีตาร์: สายดีด Karplus-Strong (สร้างเสียงสายจริงด้วยคณิตศาสตร์) */
+var GUITAR = {C:[-1,3,2,0,1,0], D:[-1,-1,0,2,3,2], Dm:[-1,-1,0,2,3,1], E:[0,2,2,1,0,0], Em:[0,2,2,0,0,0], F:[1,3,3,2,1,1], G:[3,2,0,0,0,3],
+  A:[-1,0,2,2,2,0], Am:[-1,0,2,2,1,0], Bm:[-1,2,4,4,3,2], C7:[-1,3,2,3,1,0], D7:[-1,-1,0,2,1,2], E7:[0,2,0,1,0,0], G7:[3,2,0,0,0,1], A7:[-1,0,2,0,2,0], B7:[-1,2,1,2,0,2]};
+var G_OPEN = [82.41, 110, 146.83, 196, 246.94, 329.63], G_CACHE = {}, G_LAST = null;
+function ksString(sr, f, len, bright){
+  var P = sr / f, N = Math.floor(P - 0.5), fr = P - 0.5 - N, C = (1 - fr) / (1 + fr), buf = new Float32Array(N + 2), out = new Float32Array(len), i, k = 0, ap = 0, apx = 0, lp = 0;
+  for(i = 0; i < N + 2; i++){ var r = Math.random() * 2 - 1; lp = lp + bright * (r - lp); buf[i] = lp; }
+  var decay = 0.9965 + Math.min(0.003, f / 300000);
+  for(i = 0; i < len; i++){
+    var a = buf[k], b = buf[(k + 1) % (N + 2)], y = decay * 0.5 * (a + b);
+    var z = C * y + apx - C * ap; apx = y; ap = z;
+    buf[k] = z; out[i] = a; k = (k + 1) % (N + 2);
+  }
+  return out;
+}
+function playGuitar(ch, style){
+  var c = sndCtx(); if(!c) return; var fr = GUITAR[ch] || GUITAR[(ch || '').charAt(0).toUpperCase() + (ch || '').slice(1)]; if(!fr) return;
+  var key = ch + '|' + style + '|' + c.sampleRate, buf = G_CACHE[key];
+  if(!buf){
+    var sr = c.sampleRate, len = Math.floor(sr * 3.2), strs = [], order = [0, 1, 2, 3, 4, 5].filter(function(i){ return fr[i] >= 0; });
+    if(style === 'up') order = order.slice().reverse().slice(0, 4);
+    var step = style === 'arp' ? 0.16 : style === 'up' ? 0.012 : 0.018;
+    buf = c.createBuffer(2, len, sr); var L = buf.getChannelData(0), R = buf.getChannelData(1);
+    order.forEach(function(si, n){
+      var f = G_OPEN[si] * Math.pow(2, fr[si] / 12), off = Math.floor(n * step * sr), x = ksString(sr, f, len - off, style === 'up' ? 0.55 : 0.4), v = (style === 'arp' ? 0.32 : 0.26) * (si < 3 ? 1.1 : 0.9), pn = (si - 2.5) / 7;
+      for(var i = 0; i < x.length; i++){ L[off + i] += x[i] * v * (1 - pn); R[off + i] += x[i] * v * (1 + pn); }
+    });
+    G_CACHE[key] = buf;
+  }
+  var T = c.currentTime + 0.01;
+  if(G_LAST){ try{ G_LAST.g.gain.setTargetAtTime(0.0001, T, 0.03); G_LAST.s.stop(T + 0.3); }catch(e){} }   /* มือกดสายเงียบก่อนดีดคอร์ดใหม่ */
+  var s0 = c.createBufferSource(), body = c.createBiquadFilter(), body2 = c.createBiquadFilter(), top = c.createBiquadFilter(), gn = c.createGain();
+  body.type = 'peaking'; body.frequency.value = 110; body.Q.value = 1.2; body.gain.value = 5;     /* เสียงก้องของตัวกีตาร์ */
+  body2.type = 'peaking'; body2.frequency.value = 220; body2.Q.value = 1.5; body2.gain.value = 3;
+  top.type = 'lowpass'; top.frequency.value = 4200;
+  s0.buffer = buf; s0.connect(body); body.connect(body2); body2.connect(top); top.connect(gn); gn.gain.value = 2.4; gn.connect(c.__m); s0.start(T);
+  G_LAST = {s: s0, g: gn};
+}
+window.__drumTest = function(ctx, n){ _actx = ctx; ctx.__m = null; ctx.__dm = null; if(n.charAt(0) === 'g'){ G_LAST = null; playGuitar(n.slice(2), 'down'); } else playDrum(n); };
 function playSfx(name){
   var AC = window.AudioContext || window.webkitAudioContext; if(!AC || !SFX[name]) return 600;
   try{ if(!_actx) _actx = new AC(); if(_actx.state === 'suspended') _actx.resume(); }catch(e){ return 600; }
   var c = _actx, T0 = c.currentTime + 0.04, end = 0;
-  if(!c.__m){ var cp = c.createDynamicsCompressor(); cp.threshold.value = -20; cp.ratio.value = 10; cp.attack.value = 0.002; cp.connect(c.destination); c.__m = c.createGain(); c.__m.gain.value = 0.6; c.__m.connect(cp); }
+  sndBus(c);
   var M = c.__m;
   if(!c.__nb){ var nn = c.sampleRate * 2, bb = c.createBuffer(1, nn, c.sampleRate), xx = bb.getChannelData(0); for(var i = 0; i < nn; i++) xx[i] = Math.random() * 2 - 1; c.__nb = bb; }
   function mark(t){ if(t > end) end = t; }
+  function pan(pts){ if(!pts || !c.createStereoPanner) return M; var pn = c.createStereoPanner(); P(pn.pan, pts); pn.connect(M); return pn; }
   /* ตั้งค่าตามจุดเวลา [[t, ค่า], ...] (เวลานับจากเริ่มเสียง) */
   function P(par, pts, ex){ pts.forEach(function(p, k){ var t = T0 + p[0], v = p[1]; if(k === 0) par.setValueAtTime(v, t); else if(ex && v > 0) par.exponentialRampToValueAtTime(v, t); else par.linearRampToValueAtTime(v, t); }); }
   function E(t, a, h, r, v){ return [[t, 0], [t + a, v], [t + a + h, v], [t + a + h + r, 0]]; }
@@ -3875,31 +3950,36 @@ function playSfx(name){
   function V(o){
     var s0 = c.createOscillator(); s0.type = o.w || 'sawtooth'; P(s0.frequency, o.f, 1);
     var t0 = o.g[0][0], t1 = o.g[o.g.length - 1][0], node = s0;
+    if(o.nz){ var sm = c.createGain(), nzs = c.createBufferSource(), nzg = c.createGain(); nzs.buffer = c.__nb; nzs.loop = true; nzg.gain.value = o.nz; s0.connect(sm); nzs.connect(nzg); nzg.connect(sm); nzs.start(T0 + t0, Math.random()); nzs.stop(T0 + t1 + 0.1); node = sm; }
     if(o.vib){ var l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(s0.frequency); l.start(T0 + t0); l.stop(T0 + t1 + 0.1); }
     if(o.am) node = amod(node, o.am[0], o.am[1], t0, t1, o.am[2]);
     if(o.fm){ var mix = c.createGain(); o.fm.forEach(function(q){ var f = c.createBiquadFilter(), fg = c.createGain(); f.type = 'bandpass'; f.Q.value = q[1]; if(Array.isArray(q[0])) P(f.frequency, q[0], 1); else f.frequency.value = q[0]; fg.gain.value = q[2]; node.connect(f); f.connect(fg); fg.connect(mix); }); node = mix; }
-    node = filt(node, o.fl); var g = c.createGain(); g.gain.value = 0; P(g.gain, o.g); node.connect(g); g.connect(M);
+    node = filt(node, o.fl); var g = c.createGain(); g.gain.value = 0; P(g.gain, o.g); node.connect(g); g.connect(pan(o.pan));
     s0.start(T0 + t0); s0.stop(T0 + t1 + 0.1); mark(t1);
   }
   function N(o){
     var s0 = c.createBufferSource(); s0.buffer = c.__nb; s0.loop = true; s0.playbackRate.value = o.rate || 1;
     var t0 = o.g[0][0], t1 = o.g[o.g.length - 1][0], node = s0;
     if(o.am) node = amod(node, o.am[0], o.am[1], t0, t1, o.am[2]);
-    node = filt(node, o.fl); var g = c.createGain(); g.gain.value = 0; P(g.gain, o.g); node.connect(g); g.connect(M);
+    if(o.flange){ var dl = c.createDelay(0.05), mx = c.createGain(); P(dl.delayTime, o.flange); node.connect(dl); node.connect(mx); dl.connect(mx); node = mx; }
+    node = filt(node, o.fl); var g = c.createGain(); g.gain.value = 0; P(g.gain, o.g); node.connect(g); g.connect(pan(o.pan));
     s0.start(T0 + t0, Math.random()); s0.stop(T0 + t1 + 0.1); mark(t1);
   }
   var A = {
-    dog: function(){ [0, 0.42].forEach(function(t){
-      V({f: [[t, 330], [t + 0.03, 560], [t + 0.2, 240]], g: [[t, 0], [t + 0.012, 1], [t + 0.08, 0.7], [t + 0.22, 0]], am: [55, 0.5],
-        fm: [[750, 5, 3], [1500, 6, 2.2], [2700, 8, 1.2]]});
-      N({g: [[t, 0], [t + 0.01, 0.35], [t + 0.15, 0]], fl: [{t: 'bandpass', f: 1300, q: 1.2}]}); }); },
-    cat: function(){ V({f: [[0, 430], [0.35, 720], [0.7, 640], [1.15, 380]], vib: [6, 14], g: [[0, 0], [0.09, 0.9], [0.9, 0.75], [1.15, 0]],
-      fm: [[[[0, 450], [0.35, 950], [0.75, 800], [1.15, 420]], 6, 3], [[[0, 1500], [0.35, 2300], [0.75, 1800], [1.15, 1000]], 7, 2.2], [3300, 9, 0.8]]}); },
-    cow: function(){ V({f: [[0, 105], [0.4, 122], [1.9, 96]], vib: [4.5, 3], g: [[0, 0], [0.25, 1], [1.5, 0.9], [1.9, 0]], am: [26, 0.25],
-      fl: [{t: 'lowpass', f: [[0, 260], [0.55, 1100], [1.5, 620], [1.9, 300]], q: 4}]});
-      V({f: [[0, 210], [0.4, 244], [1.9, 192]], g: [[0, 0], [0.3, 0.25], [1.5, 0.2], [1.9, 0]], fl: [{t: 'bandpass', f: 700, q: 3}]}); },
-    bird: function(){ [0, 0.13, 0.26, 0.39, 0.7, 0.79, 0.88, 0.97, 1.06].forEach(function(t, k){ var hi = k < 4;
-      V({w: 'sine', f: hi ? [[t, 2400], [t + 0.05, 4300], [t + 0.09, 3300]] : [[t, 3800], [t + 0.07, 2900]], g: [[t, 0], [t + 0.01, 0.55], [t + (hi ? 0.08 : 0.06), 0.3], [t + (hi ? 0.1 : 0.075), 0]]}); }); },
+    dog: function(){ [[0, 1], [0.36, 0.9], [0.95, 1]].forEach(function(q){ var t = q[0], k = q[1];
+      V({f: [[t, 300], [t + 0.025, 620], [t + 0.07, 480], [t + 0.2, 230]], nz: 0.55, am: [62, 0.55], g: [[t, 0], [t + 0.008, k], [t + 0.06, 0.75 * k], [t + 0.21, 0]],
+        fm: [[[[t, 600], [t + 0.05, 900], [t + 0.2, 550]], 4, 3.2], [[[t, 1300], [t + 0.05, 1700], [t + 0.2, 1200]], 5, 2.4], [2700, 7, 1.2]]});
+      N({g: [[t + 0.16, 0], [t + 0.18, 0.12], [t + 0.3, 0]], fl: [{t: 'bandpass', f: 900, q: 1}]}); }); },
+    cat: function(){ V({f: [[0, 380], [0.12, 430], [0.42, 760], [0.75, 650], [1.2, 360]], vib: [6, 12], nz: 0.08, g: [[0, 0], [0.12, 0.55], [0.3, 0.95], [0.95, 0.75], [1.2, 0]],
+      fm: [[[[0, 300], [0.15, 450], [0.42, 1000], [0.8, 820], [1.2, 420]], 6, 3], [[[0, 900], [0.15, 1500], [0.42, 2400], [0.8, 1800], [1.2, 1000]], 7, 2.2], [3300, 9, 0.8]],
+      fl: [{t: 'lowpass', f: [[0, 900], [0.25, 5000], [1.2, 3000]]}]}); },
+    cow: function(){ V({f: [[0, 98], [0.35, 118], [1.6, 108], [2.0, 88]], vib: [4.5, 3], nz: 0.05, g: [[0, 0], [0.3, 1], [1.6, 0.9], [2.0, 0]], am: [24, 0.2],
+      fl: [{t: 'lowpass', f: [[0, 220], [0.5, 900], [1.3, 1300], [2.0, 260]], q: 5}]});
+      V({f: [[0, 196], [0.35, 236], [2.0, 176]], g: [[0, 0], [0.3, 0.3], [1.6, 0.25], [2.0, 0]], fm: [[[[0, 400], [0.6, 750], [2.0, 450]], 4, 2.5], [1100, 6, 1]]});
+      N({g: [[0, 0], [0.3, 0.06], [1.8, 0.05], [2.0, 0]], fl: [{t: 'lowpass', f: 500}]}); },
+    bird: function(){ [0, 0.12, 0.24].forEach(function(t){ V({w: 'sine', f: [[t, 2600], [t + 0.05, 4400], [t + 0.09, 3400]], g: [[t, 0], [t + 0.01, 0.55], [t + 0.08, 0.3], [t + 0.1, 0]]}); });
+      V({w: 'sine', f: [[0.42, 3600], [0.9, 3000]], vib: [32, 450], g: [[0.42, 0], [0.45, 0.45], [0.85, 0.35], [0.9, 0]]});
+      [1.0, 1.08, 1.16].forEach(function(t){ V({w: 'sine', f: [[t, 4200], [t + 0.06, 2800]], g: [[t, 0], [t + 0.01, 0.4], [t + 0.06, 0]]}); }); },
     duck: function(){ [0, 0.3, 0.6].forEach(function(t){
       V({f: [[t, 290], [t + 0.05, 310], [t + 0.22, 210]], g: [[t, 0], [t + 0.015, 1], [t + 0.15, 0.7], [t + 0.24, 0]], am: [70, 0.4],
         fm: [[1050, 8, 3.5], [2500, 10, 2], [600, 6, 1]]}); }); },
@@ -3930,11 +4010,14 @@ function playSfx(name){
       V({w: 'sine', f: [[t, 400], [t + d * 0.3, 420], [t + d, 360]], g: [[t, 0], [t + 0.07, 0.9], [t + d - 0.08, 0.7], [t + d, 0]]});
       V({w: 'sine', f: [[t, 800], [t + d, 720]], g: [[t, 0], [t + 0.07, 0.12], [t + d, 0]]});
       N({g: [[t, 0], [t + 0.05, 0.08], [t + d, 0]], fl: [{t: 'bandpass', f: 500, q: 2}]}); }); },
-    car: function(){ var F = [[0, 46], [0.55, 52], [1.2, 135], [1.65, 70], [2.0, 58]];
-      V({f: F, g: [[0, 0], [0.1, 0.8], [1.9, 0.8], [2.05, 0]], am: [[[0, 23], [1.2, 66], [2.0, 29]], 0.6], fl: [{t: 'lowpass', f: [[0, 350], [1.2, 1300], [2.0, 450]], q: 3}]});
-      V({f: F.map(function(p){ return [p[0], p[1] * 2.01]; }), g: [[0, 0], [0.1, 0.3], [1.9, 0.3], [2.05, 0]], fl: [{t: 'lowpass', f: 900}]});
-      N({g: [[0, 0], [0.1, 0.25], [1.9, 0.3], [2.05, 0]], fl: [{t: 'lowpass', f: [[0, 250], [1.2, 900], [2.0, 300]]}]});
-      [2.15, 2.45].forEach(function(t){ [370, 466].forEach(function(f){ V({w: 'square', f: [[t, f], [t + 0.2, f]], g: [[t, 0], [t + 0.01, 0.4], [t + 0.18, 0.4], [t + 0.2, 0]], fl: [{t: 'lowpass', f: 2200}]}); }); }); },
+    car: function(){ /* สตาร์ทเครื่อง → เดินเบา → เร่ง เปลี่ยนเกียร์ แล่นออกไป */
+      N({g: [[0, 0], [0.04, 0.5], [0.6, 0.5], [0.68, 0]], am: [11, 0.9, 'square'], fl: [{t: 'bandpass', f: 1000, q: 1.2}]});
+      V({f: [[0, 160], [0.6, 190]], am: [11, 0.9, 'square'], g: [[0, 0], [0.04, 0.25], [0.6, 0.25], [0.68, 0]], fl: [{t: 'lowpass', f: 900}]});
+      var F = [[0.62, 24], [0.75, 62], [0.95, 30], [1.4, 28], [2.0, 88], [2.15, 58], [2.8, 84], [3.3, 70]];
+      V({f: F, nz: 0.2, am: [F.map(function(p){ return [p[0], p[1] / 2]; }), 0.75, 'square'], g: [[0.62, 0], [0.7, 0.9], [2.8, 0.85], [3.3, 0]], pan: [[0.62, 0], [2.4, 0], [3.3, 0.8]],
+        fl: [{t: 'lowpass', f: [[0.62, 500], [0.75, 1400], [0.95, 600], [1.4, 550], [2.0, 1800], [2.15, 1100], [2.8, 1700], [3.3, 500]], q: 2.5}]});
+      V({w: 'sine', f: F.map(function(p){ return [p[0], p[1] / 2]; }), g: [[0.62, 0], [0.7, 0.6], [2.8, 0.55], [3.3, 0]], pan: [[0.62, 0], [2.4, 0], [3.3, 0.8]]});
+      N({g: [[1.9, 0], [2.4, 0.2], [3.3, 0]], fl: [{t: 'lowpass', f: 700}], pan: [[1.9, 0], [3.3, 0.8]]}); },
     moto: function(){ var F = [[0, 60], [0.5, 210], [0.8, 110], [1.5, 260], [2.4, 80]];
       V({f: F, g: [[0, 0], [0.05, 0.9], [2.2, 0.8], [2.4, 0]], am: [F.map(function(p){ return [p[0], p[1] / 2]; }), 0.85, 'square'], fl: [{t: 'lowpass', f: [[0, 700], [0.5, 2600], [0.8, 1200], [1.5, 2800], [2.4, 600]], q: 2}]});
       N({g: [[0, 0], [0.05, 0.25], [2.2, 0.25], [2.4, 0]], am: [F.map(function(p){ return [p[0], p[1] / 2]; }), 0.9, 'square'], fl: [{t: 'bandpass', f: 1200, q: 0.7}]}); },
@@ -3942,9 +4025,11 @@ function playSfx(name){
       [[1.55, 0.5], [2.2, 0.85]].forEach(function(q){ var t = q[0], d = q[1]; [554, 698, 880].forEach(function(f, k){
         V({w: k ? 'sine' : 'triangle', f: [[t, f * 0.97], [t + 0.06, f], [t + d, f * 0.99]], g: [[t, 0], [t + 0.06, k ? 0.3 : 0.45], [t + d - 0.08, k ? 0.3 : 0.45], [t + d, 0]]}); });
         N({g: [[t, 0], [t + 0.05, 0.15], [t + d, 0]], fl: [{t: 'bandpass', f: 2500, q: 1}]}); }); },
-    plane: function(){ N({g: [[0, 0], [0.9, 0.9], [1.9, 0.9], [3.0, 0]], fl: [{t: 'bandpass', f: [[0, 350], [1.4, 1700], [3.0, 500]], q: 0.6}]});
-      V({f: [[0, 1900], [1.4, 2700], [3.0, 1500]], g: [[0, 0], [0.9, 0.12], [1.9, 0.12], [3.0, 0]], fl: [{t: 'lowpass', f: 3500}]});
-      V({f: [[0, 55], [1.4, 70], [3.0, 50]], g: [[0, 0], [0.9, 0.5], [1.9, 0.5], [3.0, 0]], fl: [{t: 'lowpass', f: 220}]}); },
+    plane: function(){ /* เครื่องบินไอพ่นบินผ่าน: เสียงคำรามกว้าง + หวีดกังหัน + ดอปเปลอร์ + เฟลนจ์ ซ้าย→ขวา */
+      N({g: [[0, 0], [1.5, 0.85], [2.2, 0.9], [3.8, 0]], flange: [[0, 0.012], [1.8, 0.0006], [3.8, 0.01]], fl: [{t: 'lowpass', f: [[0, 600], [1.8, 5000], [3.8, 700]]}], pan: [[0, -0.9], [3.8, 0.9]]});
+      N({g: [[0, 0], [1.6, 0.5], [2.2, 0.5], [3.8, 0]], fl: [{t: 'lowpass', f: 180, q: 1}], pan: [[0, -0.6], [3.8, 0.6]]});
+      V({f: [[0, 3400], [1.6, 3250], [2.0, 2300], [3.8, 2100]], g: [[0, 0], [1.4, 0.1], [1.9, 0.13], [3.8, 0]], fl: [{t: 'bandpass', f: 3000, q: 2}], pan: [[0, -0.9], [3.8, 0.9]]});
+      V({w: 'sine', f: [[0, 1700], [1.6, 1640], [2.0, 1160], [3.8, 1050]], g: [[0, 0], [1.4, 0.06], [1.9, 0.08], [3.8, 0]], pan: [[0, -0.9], [3.8, 0.9]]}); },
     rocket: function(){ [0, 0.35, 0.7].forEach(function(t, k){ V({w: 'sine', f: [[t, k === 2 ? 1320 : 880], [t + 0.12, k === 2 ? 1320 : 880]], g: [[t, 0], [t + 0.01, 0.4], [t + 0.11, 0.4], [t + 0.12, 0]]}); });
       N({g: [[1.0, 0], [1.05, 1], [1.4, 0.7], [3.4, 0.6], [3.9, 0]], fl: [{t: 'lowpass', f: [[1.0, 2500], [1.4, 600], [3.9, 1200]], q: 0.7}]});
       N({g: [[1.0, 0], [1.2, 0.5], [3.4, 0.4], [3.9, 0]], am: [17, 0.7, 'square'], fl: [{t: 'bandpass', f: [[1.0, 300], [3.9, 3200]], q: 0.8}]});
@@ -3957,6 +4042,8 @@ function playSfx(name){
       V({w: 'square', f: [[t, f], [t + 0.4, f]], g: [[t, 0], [t + 0.01, 0.35], [t + 0.39, 0.35], [t + 0.41, 0]], fl: [{t: 'lowpass', f: 2600}]}); } },
     boat: function(){ [110, 165, 220].forEach(function(f, k){ V({f: [[0, f], [1.9, f * 0.99]], g: [[0, 0], [0.25, k ? 0.35 : 0.7], [1.6, k ? 0.35 : 0.7], [1.9, 0]], fl: [{t: 'lowpass', f: 700, q: 1.5}]}); });
       N({g: [[0, 0], [0.2, 0.08], [1.9, 0]], fl: [{t: 'lowpass', f: 400}]}); },
+    horn: function(){ [[0, 0.28], [0.4, 0.55]].forEach(function(q){ var t = q[0], d = q[1]; [415, 523].forEach(function(f){
+      V({w: 'square', f: [[t, f], [t + d, f]], g: [[t, 0], [t + 0.015, 0.4], [t + d - 0.02, 0.4], [t + d, 0]], fl: [{t: 'bandpass', f: 1600, q: 0.6}, {t: 'lowpass', f: 3500}]}); }); }); },
     bike: function(){ [0, 0.28].forEach(function(t){ [[2093, 0.5], [5340, 0.22], [7300, 0.12], [3150, 0.15]].forEach(function(q){
       V({w: 'sine', f: [[t, q[0]], [t + 0.8, q[0]]], g: [[t, 0], [t + 0.004, q[1]], [t + 0.8, 0]]}); }); }); }
   };
@@ -3970,7 +4057,7 @@ var py = null;
 var PRELUDE = `import ast, inspect, asyncio
 import wedo_bridge as _b
 
-_API = {'together', 'motor', 'motors', 'stop', 'wait', 'led', 'beep', 'sound', 'use_hub', 'hub_only', 'say', 'distance', 'shoot', 'wait_distance', 'wait_tilt', 'tilt_x', 'tilt_y', 'tilt', 'balance', 'hl', 'joy_connected', 'joy_button', 'joy_x', 'joy_y', 'joy_trigger', 'wait_button', 'joy_rumble'}
+_API = {'together', 'motor', 'motors', 'stop', 'wait', 'led', 'beep', 'sound', 'drum', 'guitar', 'use_hub', 'hub_only', 'say', 'distance', 'shoot', 'wait_distance', 'wait_tilt', 'tilt_x', 'tilt_y', 'tilt', 'balance', 'hl', 'joy_connected', 'joy_button', 'joy_x', 'joy_y', 'joy_trigger', 'wait_button', 'joy_rumble'}
 
 def _port(p):
     q = str(p).upper().replace('+', '').replace(' ', '').replace('\u00b7', '')
@@ -4035,6 +4122,15 @@ async def sound(name="car"):
 
 async def beep(freq=440, seconds=0.3):
     await _b.beep(freq, seconds)
+
+async def drum(name="snare", seconds=0.5):
+    """ตีกลองแล้วรอ seconds วินาที: kick snare tom1 tom2 tom3 hihat openhat crash ride clap"""
+    await _b.drum(name, seconds)
+
+async def guitar(chord="C", seconds=1, style="down"):
+    """ดีดกีตาร์คอร์ด (C D Dm E Em F G A Am Bm C7 D7 E7 G7 A7 B7) แล้วรอ seconds วินาที
+    style: "down" ดีดลง, "up" ดีดขึ้น, "arp" เกาทีละสาย"""
+    await _b.guitar(chord, seconds, style)
 
 async def say(text):
     await _b.say(str(text))
@@ -4298,6 +4394,8 @@ var bridge = {
   wait: async function(s){ checkAbort(); try{ if(window.__vh) window.__vh.wait(s); }catch(e){} await sleep(s * 1000, abortCtl.signal); checkAbort(); },
   led: async function(r,g,b){ checkAbort(); await sendLed(r,g,b); },
   sound: async function(name){ checkAbort(); var ms = playSfx(String(name)); await sleep(ms, abortCtl.signal); checkAbort(); },
+  drum: async function(name, sec){ checkAbort(); playDrum(String(name)); await sleep(Math.max(0.05, Math.min(10, +sec || 0.5)) * 1000, abortCtl.signal); checkAbort(); },
+  guitar: async function(ch, sec, st){ checkAbort(); playGuitar(String(ch), String(st || 'down')); await sleep(Math.max(0.1, Math.min(10, +sec || 1)) * 1000, abortCtl.signal); checkAbort(); },
   beep: async function(f, s){ checkAbort(); await sendBeep(f, s * 1000); await sleep(s * 1000, abortCtl.signal); checkAbort(); },
   say: async function(t){ checkAbort(); try{ if(window.__vh) window.__vh.say(t); }catch(e){} log(t, 'ok'); toast(String(t), '', 3500); },
   use_hub: async function(x){ if(!window.__uhW){ window.__uhW = 1; log('use_hub() ไม่ต้องใช้แล้ว: สั่งมอเตอร์ด้วยพอร์ต A B (ฮับ 1) หรือ C D (ฮับ 2) ได้เลย', 'sim'); } },
@@ -4571,6 +4669,8 @@ var ICON = {
   balance: ic('<path d="M16 5v21M9 26h14M5 11h22"/><path d="M5 11l-3 8h6zM27 11l-3 8h6z" fill="#fff"/>'),
   led: function(t){ return ic('<circle cx="16" cy="13" r="8.5" fill="' + (t.v.color || '#00dd44') + '"/><path d="M12 24h8M13.5 28h5"/>'); },
   use_hub: ic('<rect x="3" y="9" width="11" height="14" rx="3" fill="#fff"/><rect x="18" y="9" width="11" height="14" rx="3" fill="#fff"/><path d="M14 16h4"/>'),
+  drum: ic('<ellipse cx="16" cy="11" rx="11" ry="4" fill="#fff"/><path d="M5 11v10c0 2.2 4.9 4 11 4s11-1.8 11-4V11"/><path d="M9 3l5 7M23 3l-5 7"/>'),
+  guitar: ic('<path d="M20 12l8-8M25 4l3 3"/><path d="M19 13c-2-2-6-1-7 1-1 1.5-1 3-3 3.5S4 19 4 23c0 3 2 5 5 5 4 0 4.5-3 5-5s2-2 3.5-3c2-1 3-5 1.5-8z" fill="#fff"/><circle cx="12" cy="20" r="2"/>'),
   sfx: ic('<path d="M4 13h4l7-5v16l-7-5H4z" fill="#fff"/><path d="M19 10c2 2 2 10 0 12M23 7c4 4 4 14 0 18"/>'),
   beep: ic('<path d="M5 12h5l8-6.5v21L10 20H5z" fill="#fff"/><path d="M22.5 11a7 7 0 0 1 0 10M25.5 7.5a12 12 0 0 1 0 17"/>'),
   wait: ic('<circle cx="16" cy="16" r="11"/><path d="M16 9v7.5l5 3"/>'),
@@ -4676,7 +4776,11 @@ var TILES = {
     code:function(v){ var c = String(v.color); return 'led(' + parseInt(c.slice(1,3),16) + ', ' + parseInt(c.slice(3,5),16) + ', ' + parseInt(c.slice(5,7),16) + ')'; }},
   beep:{lab:'เสียง', col:C_SHOW, p:[PO('f','โน้ต',[['โด',262],['เร',294],['มี',330],['ฟา',349],['ซอล',392],['ลา',440],['ที',494],['โดสูง',523]],392), PN('sec','นาน',0.1,2,0.1,0.3,'วิ')],
     code:function(v){ return 'beep(' + v.f + ', ' + v.sec + ')'; }},
-  sfx:{lab:'เสียงสัตว์/ยาน', col:C_SHOW, p:[PO('s','เสียง',[['🐶 หมา','dog'],['🐱 แมว','cat'],['🐮 วัว','cow'],['🐦 นก','bird'],['🦆 เป็ด','duck'],['🐸 กบ','frog'],['🦁 สิงโต','lion'],['🐘 ช้าง','elephant'],['🐓 ไก่ขัน','rooster'],['🐴 ม้า','horse'],['🐑 แกะ','sheep'],['🐷 หมู','pig'],['🐒 ลิง','monkey'],['🦉 นกฮูก','owl'],['🚗 รถยนต์','car'],['🏍️ มอเตอร์ไซค์','moto'],['🚂 รถไฟ','train'],['✈️ เครื่องบิน','plane'],['🚀 จรวด','rocket'],['🚁 เฮลิคอปเตอร์','heli'],['🚓 รถตำรวจ','police'],['🚑 รถพยาบาล','ambulance'],['🚢 เรือ','boat'],['🚲 กริ่งจักรยาน','bike']],'car')],
+  drum:{lab:'ตีกลอง', col:C_SHOW, p:[PO('d','กลอง',[['🥁 กระเดื่อง','kick'],['🪘 สแนร์','snare'],['🔵 ทอมสูง','tom1'],['🟣 ทอมกลาง','tom2'],['🟤 ทอมเบส','tom3'],['🎩 ไฮแฮต','hihat'],['💿 ไฮแฮตเปิด','openhat'],['💥 แครช','crash'],['🔔 ไรด์','ride'],['👏 ตบมือ','clap']],'snare'), PN('sec','จังหวะ',0.1,2,0.05,0.5,'วิ')],
+    code:function(v){ return 'drum("' + (v.d || 'snare') + '", ' + v.sec + ')'; }},
+  guitar:{lab:'ดีดกีตาร์', col:C_SHOW, p:[PO('c','คอร์ด',[['C','C'],['D','D'],['Dm','Dm'],['E','E'],['Em','Em'],['F','F'],['G','G'],['A','A'],['Am','Am'],['Bm','Bm'],['C7','C7'],['D7','D7'],['E7','E7'],['G7','G7'],['A7','A7'],['B7','B7']],'C'), PO('st','ดีด',[['⬇ ดีดลง','down'],['⬆ ดีดขึ้น','up'],['〰 เกาทีละสาย','arp']],'down'), PN('sec','นาน',0.25,4,0.25,1,'วิ')],
+    code:function(v){ return 'guitar("' + (v.c || 'C') + '", ' + v.sec + (v.st && v.st !== 'down' ? ', "' + v.st + '"' : '') + ')'; }},
+  sfx:{lab:'เสียงสัตว์/ยาน', col:C_SHOW, p:[PO('s','เสียง',[['🐶 หมา','dog'],['🐱 แมว','cat'],['🐮 วัว','cow'],['🐦 นก','bird'],['🦆 เป็ด','duck'],['🐸 กบ','frog'],['🦁 สิงโต','lion'],['🐘 ช้าง','elephant'],['🐓 ไก่ขัน','rooster'],['🐴 ม้า','horse'],['🐑 แกะ','sheep'],['🐷 หมู','pig'],['🐒 ลิง','monkey'],['🦉 นกฮูก','owl'],['🚗 รถยนต์','car'],['📯 แตรรถ','horn'],['🏍️ มอเตอร์ไซค์','moto'],['🚂 รถไฟ','train'],['✈️ เครื่องบิน','plane'],['🚀 จรวด','rocket'],['🚁 เฮลิคอปเตอร์','heli'],['🚓 รถตำรวจ','police'],['🚑 รถพยาบาล','ambulance'],['🚢 เรือ','boat'],['🚲 กริ่งจักรยาน','bike']],'car')],
     code:function(v){ return 'sound("' + (v.s || 'car') + '")'; }},
   wait:{lab:'รอ', col:C_CTRL, p:[PN('sec','นาน',0.5,30,0.5,1,'วิ')],
     code:function(v){ return 'wait(' + v.sec + ')'; }},
@@ -4722,7 +4826,7 @@ var SPORTS = [['อัตโนมัติ','AUTO'], ['A','A'], ['B','B'], ['C'
 });
 var TABS = [
   {id:'m', lab:'มอเตอร์', col:C_MOTOR, items:['motor_this','go','turn','motor_on','motor_off','balance']},
-  {id:'s', lab:'ไฟ/เสียง', col:C_SHOW, items:['led','beep','sfx']},
+  {id:'s', lab:'ไฟ/เสียง', col:C_SHOW, items:['led','beep','sfx','drum','guitar']},
   {id:'f', lab:'ควบคุม', col:C_FLOW, items:['start','wait','wait_near','wait_tilt','loop','forever','if_dist','if_tilt']},
   {id:'j', lab:'🎮 จอย', col:C_SENSE, items:['joy_drive','if_joy','wait_joy','forever','loop','wait']},
   {id:'fn', lab:'ฟังก์ชัน', col:C_FUNC, items:['func','call']}
@@ -5115,7 +5219,7 @@ function drawPop(){
     }else if(p.k === 'color'){
       h += '<span class="pw">' + p.o.map(function(o){ return '<button type="button" class="sw2' + (o[1] === t.v[p.k] ? ' on' : '') + '" data-pk="' + p.k + '" data-val="' + o[1] + '" style="background:' + o[1] + '" aria-label="' + esc(o[0]) + '"></button>'; }).join('') + '</span>';
     }else{
-      h += '<span class="pw' + (p.o.length > 10 ? ' many' : '') + '">' + p.o.map(function(o){ return '<button type="button" class="po' + (o[1] === t.v[p.k] ? ' on' : '') + '" data-pk="' + p.k + '" data-val="' + esc(String(o[1])) + '">' + esc(o[0]) + '</button>'; }).join('') + '</span>';
+      h += '<span class="pw' + (p.o.length >= 9 ? ' many' : '') + '">' + p.o.map(function(o){ return '<button type="button" class="po' + (o[1] === t.v[p.k] ? ' on' : '') + '" data-pk="' + p.k + '" data-val="' + esc(String(o[1])) + '">' + esc(o[0]) + '</button>'; }).join('') + '</span>';
     }
     h += '</div>';
   });
@@ -5169,6 +5273,10 @@ var HELP = {
     ex:[[['beep',{f:262,sec:0.3}], ['beep',{f:330,sec:0.3}], ['beep',{f:392,sec:0.5}]]]},
   use_hub:{s:'เลือกว่าสั่งฮับตัวไหน', d:'ใช้เมื่อต่อฮับ 2 ตัว วางบล็อกนี้แล้วบล็อกที่อยู่ต่อจากนี้จะสั่งฮับที่เลือก (ฮับ 1, ฮับ 2 หรือทั้งสองพร้อมกัน) จนกว่าจะเจอบล็อกเลือกฮับอันใหม่ ถ้าอยากเปลี่ยนเฉพาะบล็อกเดียว ให้กดบล็อกนั้นแล้วเลือก “ใช้กับ” แทน',
     ex:[[['use_hub',{t:'1'}], ['motor_this',{p1:60,p2:60,sec:2}], ['use_hub',{t:'2'}], ['led',{color:'#ff0000'}]]]},
+  drum:{s:'ตีกลอง', d:'เลือกกลอง: กระเดื่อง สแนร์ ทอม ไฮแฮต แครช ไรด์ ตบมือ แล้วตั้ง “จังหวะ” = รอกี่วินาทีก่อนตีครั้งถัดไป ต่อหลายบล็อกเป็นจังหวะกลองได้',
+    ex:[[['drum',{d:'kick',sec:0.5}], ['drum',{d:'hihat',sec:0.5}], ['drum',{d:'snare',sec:0.5}], ['drum',{d:'hihat',sec:0.5}]]]},
+  guitar:{s:'ดีดกีตาร์เป็นคอร์ด', d:'เลือกคอร์ด (C Am Dm F G ฯลฯ) วิธีดีด (ดีดลง ดีดขึ้น เกาทีละสาย) และนานกี่วินาที ต่อหลายบล็อกเป็นเพลงได้ เช่น C → Am → F → G',
+    ex:[[['guitar',{c:'C',sec:1}], ['guitar',{c:'Am',sec:1}], ['guitar',{c:'F',sec:1}], ['guitar',{c:'G',sec:1}]]]},
   sfx:{s:'เล่นเสียงรถ เครื่องบิน หรือสัตว์', d:'เลือกเสียงที่ต้องการ: สัตว์ (หมา แมว วัว นก เป็ด กบ สิงโต ช้าง ไก่ขัน ม้า แกะ หมู ลิง นกฮูก) หรือยานพาหนะ (รถยนต์ มอเตอร์ไซค์ รถไฟ เครื่องบิน จรวด เฮลิคอปเตอร์ รถตำรวจ รถพยาบาล เรือ กริ่งจักรยาน) เสียงออกที่ลำโพงของเครื่อง (ไม่ใช่ที่ฮับ) และโปรแกรมจะรอให้เสียงจบก่อนทำบล็อกถัดไป',
     ex:[[['sfx',{s:'car'}], ['sfx',{s:'dog'}], ['sfx',{s:'plane'}]]]},
   wait:{s:'หยุดรอตามเวลา', d:'ให้โปรแกรมหยุดรอตามเวลาที่ตั้ง ก่อนทำบล็อกถัดไป ใช้เว้นจังหวะ เช่น ให้มอเตอร์เดินต่ออีกสักพัก',
@@ -5226,7 +5334,8 @@ var AI_EX = ['เอียงไปข้างหน้าให้หุ่น
   'เดินหน้า 2 วินาที แล้วเลี้ยวขวา แล้วหยุด',
   'ไฟแดง รอ 1 วินาที ไฟเขียว ทำซ้ำ 5 รอบ',
   'รอจนเอียงซ้าย แล้วส่งเสียงหมา',
-  'หมุนขวา 3 วินาที แล้วหมุนซ้าย 3 วินาที'];
+  'หมุนขวา 3 วินาที แล้วหมุนซ้าย 3 วินาที',
+  'คอร์ด C คอร์ด Am คอร์ด F คอร์ด G ทำซ้ำ 2 รอบ'];
 var AI = {txt: '', res: null};
 function aiBox(){
   var r = AI.res, h = '<section class="aibox" aria-label="ผู้ช่วยสร้างโค้ด"><div class="aih"><b>🪄 พิมพ์สิ่งที่อยากให้หุ่นยนต์ทำ</b><span>แล้วกด “สร้างโค้ด” จะได้บล็อกตัวอย่างทันที</span></div>' +
@@ -5254,6 +5363,7 @@ function aiNorm(t){
   t = t.replace(/(tilt\s*sensor|ทิ[วล]ต?์?\s*เซ[นซ]เซอร์|ทิ[วล]ต?์?|เซนเซอร์เอียง)/g, ' เอียง ');
   t = t.replace(/(motion\s*sensor|โม[ชช]ั่น\s*เซ[นซ]เซอร์|โมชั่น|motion|เซนเซอร์วัดระยะ)/g, ' เซนเซอร์ระยะ ');
   t = t.replace(/\s*(\d+(?:\.\d+)?)\s*/g, '$1');
+  t = t.replace(/คอร์ด\s+([a-g])/g, 'คอร์ด$1');
   t = t.replace(/(มอเตอร์|พอร์ต)\s*([abcd](?:\s*(?:,|และ|กับ|\+)?\s*[abcd](?![a-z]))*)(?![a-z])/g, function(_, w, l){ return w + l.replace(/[^abcd]/g, ''); });
   t = t.replace(/(มอเตอร์|พอร์ต)([abcd]+)\s+(?=หมุน|ไป|ทาง|เร็ว|ช้า|ขวา|ซ้าย)/g, '$1$2').replace(/หมุน\s+(?=มอเตอร์|พอร์ต)/g, 'หมุน');
   return t;
@@ -5286,6 +5396,9 @@ function aiActs(t){
   take(/ไฟ\S{0,8}?(แดง|ส้ม|เหลือง|เขียว|ฟ้า|น้ำเงิน|ชมพู|ม่วง|ขาว)/, function(m){ var c = AI_COL.filter(function(q){ return q[0] === m[1]; })[0]; return {list: [T('led', {color: c[1]})], say: 'ไฟสี' + c[0]}; });
   take(/(นกฮูก|หมา|สุนัข|แมว|วัว|นก|เป็ด|กบ|สิงโต|ช้าง|ไก่|ม้า|แกะ|หมู|ลิง|เครื่องบิน|มอเตอร์ไซค์|มอไซค์|มอไซ|รถไฟ|จรวด|เฮลิคอปเตอร์|ตำรวจ|ไซเรน|รถพยาบาล|เรือ|กริ่ง|จักรยาน|แตร|เสียงรถ(?!ไฟ|พยาบาล|ตำรวจ)|รถยนต์)/, function(m){ var q = AI_SFX.filter(function(x){ return m[1].indexOf(x[0]) >= 0; })[0]; return {list: [T('sfx', {s: q[1]})], say: 'เสียง' + q[0]}; });
   take(/(โน้ต|เสียง|บี๊บ|บี๊ป|บีบ|ร้อง|เพลง|ดนตรี)(?!\S{0,3}(?:หมา|สุนัข|แมว|วัว|นก|เป็ด|กบ|สิงโต|ช้าง|ไก่|ม้า|แกะ|หมู|ลิง|เครื่องบิน|มอ|รถ|จรวด|เฮลิ|ตำรวจ|ไซเรน|เรือ|กริ่ง|จักรยาน|แตร))(?:\S{0,6}?(โดสูง|โด|เร|มี|ฟา|ซอล|ลา|ที))?/, function(m){ var f = {'โด':262,'เร':294,'มี':330,'ฟา':349,'ซอล':392,'ลา':440,'ที':494,'โดสูง':523}[m[2]] || 523; return {list: [T('beep', {f: f, sec: 0.3})], say: 'ส่งเสียง'}; });
+  take(/(?:ตี)?(?:กลอง)?(กระเดื่อง|สแนร์|สแนร|ทอมสูง|ทอมกลาง|ทอมเบส|ทอม|ไฮแฮตเปิด|ไฮแฮต|แฮต|แครช|ฉาบ|ไรด์|ตบมือ|ตีกลอง)/, function(m){ var d = {'กระเดื่อง':'kick','สแนร์':'snare','สแนร':'snare','ทอมสูง':'tom1','ทอมกลาง':'tom2','ทอมเบส':'tom3','ทอม':'tom2','ไฮแฮตเปิด':'openhat','ไฮแฮต':'hihat','แฮต':'hihat','แครช':'crash','ฉาบ':'crash','ไรด์':'ride','ตบมือ':'clap','ตีกลอง':'snare'}[m[1]];
+    return {list: [T('drum', {d: d, sec: 0.5})], say: 'ตีกลอง' + m[1].replace('ตีกลอง', 'สแนร์')}; });
+  take(/คอร์ด\s*([a-g](?:m|7)?)/, function(m){ var ch = m[1].charAt(0).toUpperCase() + m[1].slice(1); if(!GUITAR[ch]) return null; return {list: [T('guitar', {c: ch, st: 'down', sec: 1})], say: 'ดีดกีตาร์คอร์ด ' + ch}; });
   hits.sort(function(a, b){ return a.at - b.at; });
   var out = [], say = []; hits.forEach(function(h){ out = out.concat(h.list); if(h.say) say.push(h.say); });
   return {list: out, say: say};
@@ -11303,7 +11416,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v270';
+  var VER = 'v271';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
