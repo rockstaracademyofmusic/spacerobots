@@ -11542,7 +11542,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v284';
+  var VER = 'v285';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14065,7 +14065,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   function key(un){ return encodeURIComponent(un).replace(/\./g, '%2E'); }
   function api(path, method, body){
     var b = base(); if(!b || !window.fetch) return Promise.reject(new Error('offline'));
-    var o = {method: method || 'GET', headers: {'Content-Type': 'application/json'}}; if(body !== undefined) o.body = JSON.stringify(body);
+    var o = {method: method || 'GET', headers: {'Content-Type': 'application/json'}, cache: 'no-store'}; if(body !== undefined) o.body = JSON.stringify(body);
     return fetch(b + '/spacerobots/reg/' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   var C = window.crypto && window.crypto.subtle;
@@ -14245,7 +14245,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v284'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v285'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 </body>
 </html>
