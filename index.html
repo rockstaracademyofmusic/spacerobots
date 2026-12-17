@@ -5104,7 +5104,8 @@ var AI_EX = ['เอียงไปข้างหน้าให้หุ่น
   'ถ้าเห็นของให้ถอยหลัง ไม่เห็นให้เดินหน้า',
   'เดินหน้า 2 วินาที แล้วเลี้ยวขวา แล้วหยุด',
   'ไฟแดง รอ 1 วินาที ไฟเขียว ทำซ้ำ 5 รอบ',
-  'รอจนเอียงซ้าย แล้วส่งเสียงหมา'];
+  'รอจนเอียงซ้าย แล้วส่งเสียงหมา',
+  'หมุนขวา 3 วินาที แล้วหมุนซ้าย 3 วินาที'];
 var AI = {txt: '', res: null};
 function aiBox(){
   var r = AI.res, h = '<section class="aibox" aria-label="ผู้ช่วยสร้างโค้ด"><div class="aih"><b>🪄 พิมพ์สิ่งที่อยากให้หุ่นยนต์ทำ</b><span>แล้วกด “สร้างโค้ด” จะได้บล็อกตัวอย่างทันที</span></div>' +
@@ -5132,6 +5133,8 @@ function aiNorm(t){
   t = t.replace(/(tilt\s*sensor|ทิ[วล]ต?์?\s*เซ[นซ]เซอร์|ทิ[วล]ต?์?|เซนเซอร์เอียง)/g, ' เอียง ');
   t = t.replace(/(motion\s*sensor|โม[ชช]ั่น\s*เซ[นซ]เซอร์|โมชั่น|motion|เซนเซอร์วัดระยะ)/g, ' เซนเซอร์ระยะ ');
   t = t.replace(/\s*(\d+(?:\.\d+)?)\s*/g, '$1');
+  t = t.replace(/(มอเตอร์|พอร์ต)\s*([abcd](?:\s*(?:,|และ|กับ|\+)?\s*[abcd](?![a-z]))*)(?![a-z])/g, function(_, w, l){ return w + l.replace(/[^abcd]/g, ''); });
+  t = t.replace(/(มอเตอร์|พอร์ต)([abcd]+)\s+(?=หมุน|ไป|ทาง|เร็ว|ช้า|ขวา|ซ้าย)/g, '$1$2').replace(/หมุน\s+(?=มอเตอร์|พอร์ต)/g, 'หมุน');
   return t;
 }
 var AI_COL = [['แดง','#ff0000'],['ส้ม','#ff8c00'],['เหลือง','#ffe600'],['เขียว','#00dd44'],['ฟ้า','#00b4ff'],['น้ำเงิน','#2f4bff'],['ชมพู','#ff00a0'],['ม่วง','#ff00a0'],['ขาว','#ffffff']];
@@ -5144,7 +5147,13 @@ function aiActs(t){
     if(used.some(function(u){ return a < u[1] && b > u[0]; })) continue; used.push([a, b]); var r = fn(m, b); if(r) hits.push({at: a, list: r.list || [r], say: r.say || (r.list ? '' : '')}); } }
   function secAfter(b){ var m = t.slice(b, b + 14).match(/^\D{0,6}?(\d+(?:\.\d+)?)(วิ|วินาที)/); return m ? +m[1] : 0; }
   take(/(?:รอ|หยุดรอ|พัก)(?!จน|ให้|เห็น|เอียง)\D{0,4}?(\d+(?:\.\d+)?)(?:วิ|วินาที)/, function(m){ var s = Math.max(0.5, Math.min(30, Math.round(+m[1] * 2) / 2)); return {list: [T('wait', {sec: s})], say: 'รอ ' + s + ' วินาที'}; });
-  take(/(เลี้ยว|หมุนตัว|หมุน|หัน|ไป|ทาง)\S{0,6}?(ซ้าย|ขวา)/, function(m, b){ var L = m[2] === 'ซ้าย', s = secAfter(b); s = s ? Math.max(0.1, Math.min(10, s)) : 0.4;
+  /* หมุนขวา/หมุนซ้าย = มอเตอร์หมุนอยู่กับที่ (ใบพัด ม้าหมุน) ไม่ใช่การเลี้ยวของรถ */
+  take(/หมุน(?!ตัว)(?:มอเตอร์|พอร์ต)?[abcd]*(?:\S{0,8}?(ขวา|ซ้าย))?/, function(m, b){
+    var pm = t.match(/(?:พอร์ต|มอเตอร์)\s*([abcd](?:\s*(?:,|และ|กับ|\+)?\s*[abcd])*)/), ps = pm ? pm[1].replace(/[^abcd]/g, '').toUpperCase().split('').filter(function(x, k, a){ return a.indexOf(x) === k; }).sort() : ['A'];
+    var L = m[1] === 'ซ้าย', s = secAfter(b), out = [T('motor_on', {ports: ps, power: L ? -pw : pw})];
+    if(s) out.push(T('wait', {sec: Math.max(0.5, Math.min(30, s))}), T('motor_off', {ports: ps.slice()}));
+    return {list: out, say: 'มอเตอร์ ' + ps.join(' ') + ' หมุน' + (L ? 'ซ้าย' : 'ขวา') + (s ? ' ' + s + ' วินาทีแล้วหยุด' : 'ไปเรื่อยๆ')}; });
+  take(/(เลี้ยว|หมุนตัว|หัน|ไป|ทาง)\S{0,6}?(ซ้าย|ขวา)/, function(m, b){ var L = m[2] === 'ซ้าย', s = secAfter(b); s = s ? Math.max(0.1, Math.min(10, s)) : 0.4;
     return {list: [T('turn', {dir: L ? 1 : -1, power: pw, sec: s})], say: 'เลี้ยว' + m[2] + ' ' + s + ' วินาที'}; });
   take(/ถอย(?:หลัง)?/, function(m, b){ var s = secAfter(b), L = [T('go', {dir: -1, power: pw})]; if(s){ L.push(T('wait', {sec: Math.max(0.5, Math.min(30, s))}), T('motor_off', {})); }
     return {list: L, say: 'ถอยหลัง' + (s ? ' ' + s + ' วินาทีแล้วหยุด' : 'ไปเรื่อยๆ')}; });
@@ -5200,7 +5209,7 @@ function aiParse(raw){
     else { pre = pre.concat(a.list); preSay = preSay.concat(a.say); }
   });
   rules = rules.filter(function(r){ return r.a.length; });
-  if(!pre.length && !rules.length && !post.length) return {msg: 'ยังไม่เข้าใจ ลองใช้คำว่า เดินหน้า ถอยหลัง เลี้ยวซ้าย เลี้ยวขวา หยุด ไฟแดง เสียง รอ 2 วินาที เอียงหน้า เห็นของ ทำซ้ำ 3 รอบ'};
+  if(!pre.length && !rules.length && !post.length) return {msg: 'ยังไม่เข้าใจ ลองใช้คำว่า เดินหน้า ถอยหลัง เลี้ยวซ้าย เลี้ยวขวา หมุนขวา หมุนซ้าย หยุด ไฟแดง เสียง รอ 2 วินาที เอียงหน้า เห็นของ ทำซ้ำ 3 รอบ'};
   var body = [], say = [], need = '';
   if(!rules.length){
     body = pre.concat(post); say = preSay.slice();
@@ -5241,6 +5250,7 @@ function aiParse(raw){
     need = rules.some(function(r){ return r.c.k === 't'; }) ? 'ต้องเสียบ Tilt Sensor (ลากรูป Tilt ไปวางที่พอร์ตว่างได้ในตัวจำลอง)' : 'ต้องเสียบ Motion Sensor (ลากรูป Motion ไปวางที่พอร์ตว่างได้ในตัวจำลอง)';
   }
   if(loopN){ body = [T('loop', {n: loopN})].concat(body, [T('endloop', {})]); say.push('ทำซ้ำ ' + loopN + ' รอบ'); }
+  else if(forever && body.every(function(x){ return x.t === 'motor_on' || x.t === 'go'; })){ say.push('หมุนต่อไปเรื่อยๆ จนกด ⏹'); }
   else if(forever){ body = [T('forever', {})].concat(body, [T('endloop', {})]); say.push('ทำซ้ำตลอด (กด ⏹ เพื่อหยุด)'); }
   return {rows: [[newTile('start')].concat(body)], say: say, need: need};
 }
@@ -11172,7 +11182,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v266';
+  var VER = 'v267';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
