@@ -2786,6 +2786,7 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
     <div class="gin"><input type="password" id="gatePw" placeholder="รหัสผ่าน" autocomplete="new-password" aria-label="รหัสผ่าน"><button type="button" class="geye" id="gateEye" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁</button></div>
     <button type="submit" class="gbtn">เข้าสู่ระบบ</button>
     <div class="gerr" id="gateErr" role="alert"></div>
+    <button type="button" class="greg" id="gateReg">📝 ยังไม่มีบัญชี? สมัครสมาชิกใหม่</button>
   </form>
 </div>
 
@@ -6733,6 +6734,7 @@ document.addEventListener('click', function(ev){
     }
     function bad(m){
       fails++; err.textContent = m || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง'; try{ pw.select(); }catch(e){}
+      try{ if(window.__regPending) window.__regPending(un).then(function(p){ if(p) err.textContent = '⏳ บัญชี “' + un + '” สมัครแล้ว กำลังรอครูอนุมัติ · อนุมัติแล้วจึงจะเข้าได้'; }); }catch(e){}
       if(fails >= 5){ lockUntil = Date.now() + 10000; fails = 0; err.textContent = 'ลองผิดหลายครั้ง รอ 10 วินาทีแล้วลองใหม่'; }
     }
     function cache(role, lv){
@@ -11522,7 +11524,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v278';
+  var VER = 'v279';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -11865,7 +11867,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
         '<button type="button" data-oa="act" data-u="' + esc(u.username) + '" data-v="' + (u.active ? '0' : '1') + '">' + (u.active ? 'ปิด' : 'เปิด') + '</button>' +
         '<button type="button" class="del" data-oa="del" data-u="' + esc(u.username) + '">ลบ</button></td></tr>';
     }).join('');
-    c.innerHTML = head + (localAdmin ? cupHtml() : '') +
+    c.innerHTML = head + (localAdmin ? cupHtml() : '') + (window.__regAdminHtml ? window.__regAdminHtml() : '') +
       '<div class="oasub">➕ เพิ่มผู้ใช้ใหม่</div>' +
       '<form class="oarow" data-oa="add"><input id="oaUn" placeholder="ชื่อผู้ใช้" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ชื่อผู้ใช้ใหม่"><input id="oaNp" placeholder="รหัสผ่าน" autocomplete="off" aria-label="รหัสผ่าน"><select id="oaRole" aria-label="บทบาท"><option value="student">นักเรียน</option><option value="teacher">ครู</option><option value="admin">แอดมิน</option></select><select id="oaLevel" aria-label="ระดับ"><option value="junior">จูเนียร์</option><option value="senior">ซีเนียร์</option></select><button type="submit" class="oab">เพิ่ม</button></form>' +
       '<div class="oamsg" role="status"></div>' +
@@ -11909,7 +11911,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
           var p = document.getElementById('oaPw'); adminPw = p ? p.value : '';
           if(!adminPw){ msg('กรุณาใส่รหัส admin', false); return; }
           localAdmin = adminPw === ADMIN_CODE; if(localAdmin){ draw(); loadCup(); }
-          run('list', {}, '');
+          var apw0 = adminPw; run('list', {}, '').then(function(r){ if(r && r.ok && window.__regAdminLoad) window.__regAdminLoad(apw0); });
         }else if(fm.dataset.oa === 'cup'){
           if(!localAdmin) return;
           var nc = (document.getElementById('oaCup').value || '').trim().toUpperCase();
@@ -11926,8 +11928,9 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     }
     box.hidden = false; draw();
   }
-  function close(){ if(box){ box.hidden = true; adminPw = ''; users = []; localAdmin = false; } }
+  function close(){ if(box){ box.hidden = true; adminPw = ''; users = []; localAdmin = false; } try{ if(window.__regAdminClose) window.__regAdminClose(); }catch(e){} }
   window.__openOnlineAdmin = open;
+  window.__oaApi = {run: function(a, e, t){ return run(a, e, t); }, draw: function(){ if(box && !box.hidden && adminPw) draw(); }, users: function(){ return users; }, msg: function(t, ok){ msg(t, ok); }, busy: function(){ return busy; }};
   function mount(){
     var card = document.getElementById('gateForm'); if(!card || document.getElementById('oaBtn')) return;
     if(getComputedStyle(card).position === 'static') card.style.position = 'relative';
@@ -14036,6 +14039,158 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     new MutationObserver(later).observe(H, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); later(); }
   hook();
   window.__fitHelp = fit;
+})();
+</script>
+<script>
+/* ---------- v279: สมัครสมาชิกเอง + ครูอนุมัติ ---------- */
+(function(){
+  'use strict';
+  function base(){ return String(window.WEDO_LOBBY_URL || '').trim().replace(/\/+$/, ''); }
+  function key(un){ return encodeURIComponent(un).replace(/\./g, '%2E'); }
+  function api(path, method, body){
+    var b = base(); if(!b || !window.fetch) return Promise.reject(new Error('offline'));
+    var o = {method: method || 'GET', headers: {'Content-Type': 'application/json'}}; if(body !== undefined) o.body = JSON.stringify(body);
+    return fetch(b + '/spacerobots/reg/' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  var C = window.crypto && window.crypto.subtle;
+  function b64(buf){ var u = new Uint8Array(buf), s = ''; for(var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+  function unb64(s){ var t = atob(s), u = new Uint8Array(t.length); for(var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; }
+  var ENC = new TextEncoder(), DEC = new TextDecoder();
+  var RSA = {name: 'RSA-OAEP', hash: 'SHA-256'};
+  function aesFrom(pw, salt){ return C.importKey('raw', ENC.encode('wedo-reg:' + pw), 'PBKDF2', false, ['deriveKey']).then(function(k){ return C.deriveKey({name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256'}, k, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']); }); }
+  function makeKey(adminPw){
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), kp;
+    return C.generateKey({name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['encrypt', 'decrypt']).then(function(k){ kp = k;
+      return Promise.all([C.exportKey('jwk', kp.publicKey), C.exportKey('pkcs8', kp.privateKey), aesFrom(adminPw, salt)]); }).then(function(a){
+      return C.encrypt({name: 'AES-GCM', iv: iv}, a[2], a[1]).then(function(ct){ var rec = {pub: JSON.stringify(a[0]), ct: b64(ct), iv: b64(iv), salt: b64(salt), ts: Date.now()}; return api('key', 'PUT', rec).then(function(){ return {rec: rec, priv: kp.privateKey}; }); }); });
+  }
+  function openKey(rec, adminPw){
+    return aesFrom(adminPw, new Uint8Array(unb64(rec.salt))).then(function(k){ return C.decrypt({name: 'AES-GCM', iv: new Uint8Array(unb64(rec.iv))}, k, unb64(rec.ct)); })
+      .then(function(p8){ return C.importKey('pkcs8', p8, RSA, false, ['decrypt']); });
+  }
+  var NAME_RE = /^[a-z0-9\u0E00-\u0E7F._-]{1,30}$/;
+  /* ---- ฝั่งนักเรียน: เช็คว่ากำลังรออนุมัติไหม ---- */
+  window.__regPending = function(un){ un = String(un || '').trim().toLowerCase(); if(!un || !base()) return Promise.resolve(false); return api('req/' + key(un)).then(function(r){ return !!r; }, function(){ return false; }); };
+  /* ---- ฝั่งนักเรียน: หน้าสมัคร ---- */
+  var st = document.createElement('style');
+  st.textContent = '.greg{display:block;width:100%;margin:10px 0 0;min-height:44px;border:3px dashed #2B1237;border-radius:999px;background:#FFF6D6;color:#2B1237;font:800 15px inherit;font-family:inherit;cursor:pointer}' +
+    '#regBox{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,8,32,.62);font-family:inherit;overflow:auto}#regBox[hidden]{display:none}' +
+    '#regBox .rc{width:min(400px,100%);background:#fff;color:#2B1237;border:4px solid #2B1237;border-radius:22px;box-shadow:7px 7px 0 #2B1237;padding:18px 18px 16px;max-height:100%;overflow:auto}' +
+    '#regBox h2{margin:0 0 4px;font-size:22px}#regBox p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:#5b4a6d}' +
+    '#regBox label{display:block;margin:8px 0 3px;font-weight:800;font-size:14px}#regBox input[type=text],#regBox input[type=password]{width:100%;box-sizing:border-box;min-height:46px;border:3px solid #2B1237;border-radius:14px;padding:0 12px;font:600 16px inherit;font-family:inherit}' +
+    '#regBox .rlv{display:flex;gap:8px}#regBox .rlv label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:3px solid #2B1237;border-radius:14px;cursor:pointer;font-weight:800}#regBox .rlv input{width:18px;height:18px}' +
+    '#regBox .rlv label:has(input:checked){background:#FFD21F}' +
+    '#regBox .rb{display:flex;gap:8px;margin-top:14px}#regBox .rb button{flex:1;min-height:48px;border:3px solid #2B1237;border-radius:999px;font:800 16px inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #2B1237}' +
+    '#regBox .rgo{background:#2FBF71;color:#fff}#regBox .rno{background:#fff;color:#2B1237}#regBox button:disabled{opacity:.55}' +
+    '#regBox .rmsg{min-height:20px;margin-top:10px;font-weight:800;font-size:14px;line-height:1.45}#regBox .rmsg.err{color:#C21F3A}#regBox .rmsg.ok{color:#1E8F52}' +
+    '#regBox .rhint{font-size:12px;color:#7a6a8c;margin-top:2px}';
+  document.head.appendChild(st);
+  var box = null;
+  function rmsg(t, ok){ var m = box && box.querySelector('.rmsg'); if(m){ m.textContent = t || ''; m.className = 'rmsg' + (t ? (ok ? ' ok' : ' err') : ''); } }
+  function openReg(){
+    if(!box){
+      box = document.createElement('div'); box.id = 'regBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'สมัครสมาชิกใหม่');
+      box.innerHTML = '<form class="rc" autocomplete="off"><h2>📝 สมัครสมาชิกใหม่</h2><p>ตั้งชื่อผู้ใช้และรหัสผ่านเอง แล้วรอครูกดอนุมัติ อนุมัติแล้วเข้าใช้ได้เลย · ไม่ต้องใช้ชื่อจริง</p>' +
+        '<label for="regUn">ชื่อผู้ใช้</label><input type="text" id="regUn" maxlength="30" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="เช่น robot_boy">' +
+        '<div class="rhint">a-z 0-9 ภาษาไทย . _ - · ไม่มีช่องว่าง · ไม่เกิน 30 ตัว</div>' +
+        '<label for="regPw">รหัสผ่าน</label><input type="password" id="regPw" autocomplete="new-password" placeholder="อย่างน้อย 4 ตัว">' +
+        '<label for="regPw2">พิมพ์รหัสผ่านอีกครั้ง</label><input type="password" id="regPw2" autocomplete="new-password">' +
+        '<label>ระดับ</label><div class="rlv"><label><input type="radio" name="regLv" value="junior" checked> 🌱 จูเนียร์</label><label><input type="radio" name="regLv" value="senior"> ⭐ ซีเนียร์</label></div>' +
+        '<div class="rmsg" role="status"></div><div class="rb"><button type="button" class="rno" data-r="close">ยกเลิก</button><button type="submit" class="rgo">ส่งคำขอสมัคร</button></div></form>';
+      (document.getElementById('gate') || document.body).appendChild(box);
+      box.addEventListener('click', function(e){ if(e.target === box || (e.target.closest && e.target.closest('[data-r="close"]'))) box.hidden = true; });
+      box.querySelector('form').addEventListener('submit', submit);
+    }
+    box.hidden = false; rmsg(''); var g = box.querySelector('.rgo'); g.disabled = false; g.textContent = 'ส่งคำขอสมัคร';
+    setTimeout(function(){ var u = document.getElementById('regUn'); if(u) u.focus(); }, 30);
+  }
+  window.__openReg = openReg;
+  function submit(e){
+    e.preventDefault();
+    var un = (document.getElementById('regUn').value || '').trim().toLowerCase(), p1 = document.getElementById('regPw').value || '', p2 = document.getElementById('regPw2').value || '';
+    var lvEl = box.querySelector('input[name=regLv]:checked'), lv = lvEl ? lvEl.value : 'junior', go = box.querySelector('.rgo');
+    if(!NAME_RE.test(un)) return rmsg('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z 0-9 ภาษาไทย . _ - (ไม่มีช่องว่าง ไม่เกิน 30 ตัว)');
+    if(p1.length < 4) return rmsg('รหัสผ่านต้องยาวอย่างน้อย 4 ตัว');
+    if(p1 !== p2) return rmsg('รหัสผ่านสองช่องไม่ตรงกัน');
+    try{ if(window.WEDO_USERS && Object.prototype.hasOwnProperty.call(window.WEDO_USERS, un)) return rmsg('ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น'); }catch(x){}
+    var recent = []; try{ recent = (JSON.parse(localStorage.getItem('wedo.reg.ts') || '[]') || []).filter(function(t){ return Date.now() - t < 3600000; }); }catch(x){}
+    if(recent.length >= 3) return rmsg('เครื่องนี้ส่งคำขอครบ 3 ครั้งแล้วในชั่วโมงนี้ รอสักพักแล้วลองใหม่');
+    if(!C || !base()) return rmsg('เครื่องนี้สมัครออนไลน์ไม่ได้ (ต้องเปิดผ่าน https และต่ออินเทอร์เน็ต)');
+    go.disabled = true; go.textContent = 'กำลังส่ง…'; rmsg('');
+    api('key').then(function(rec){
+      if(!rec || !rec.pub) throw new Error('nokey');
+      return api('req/' + key(un)).then(function(ex){ if(ex) throw new Error('dup');
+        return C.importKey('jwk', JSON.parse(rec.pub), RSA, false, ['encrypt']); });
+    }).then(function(pk){ return C.encrypt(RSA, pk, ENC.encode(p1)); })
+      .then(function(ct){ return api('req/' + key(un), 'PUT', {u: un, lv: lv, enc: b64(ct), ts: Date.now(), dev: String(navigator.userAgent || '').slice(0, 80)}); })
+      .then(function(){
+        try{ recent.push(Date.now()); localStorage.setItem('wedo.reg.ts', JSON.stringify(recent)); }catch(x){}
+        go.textContent = 'ส่งแล้ว ✓'; rmsg('✅ ส่งคำขอแล้ว! รอครูอนุมัติ แล้วเข้าสู่ระบบด้วยชื่อ “' + un + '” และรหัสที่ตั้งไว้', true);
+        try{ var gu = document.getElementById('gateUser'); if(gu) gu.value = un; }catch(x){}
+        document.getElementById('regPw').value = ''; document.getElementById('regPw2').value = '';
+      }, function(er){
+        go.disabled = false; go.textContent = 'ส่งคำขอสมัคร';
+        var m = er && er.message;
+        rmsg(m === 'nokey' ? 'ระบบสมัครยังไม่เปิด: ให้ครูเข้าหน้า 🔐 Admin หนึ่งครั้งเพื่อเปิดระบบ' : m === 'dup' ? 'ชื่อนี้มีคนขอสมัครไว้แล้ว รอครูอนุมัติ หรือใช้ชื่ออื่น' : 'ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
+      });
+  }
+  function mount(){ var b = document.getElementById('gateReg'); if(b && !b.__r){ b.__r = 1; b.addEventListener('click', openReg); } }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+
+  /* ---- ฝั่งครู/แอดมิน: รายการรออนุมัติ ---- */
+  var A = {list: null, priv: null, err: '', apw: '', keyBad: false, busy: false};
+  window.__regAdminClose = function(){ A = {list: null, priv: null, err: '', apw: '', keyBad: false, busy: false}; };
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  function ago(t){ var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : Math.round(m / 1440) + ' วันที่แล้ว'; }
+  function redraw(){ try{ window.__oaApi.draw(); }catch(e){} }
+  window.__regAdminHtml = function(){
+    var h = '<div class="oasub">📝 รออนุมัติ' + (A.list ? ' (' + A.list.length + ')' : '') + '</div>';
+    if(A.err) return h + '<p class="oamsg err" style="margin:2px 0 8px">' + esc(A.err) + (A.keyBad ? ' <button type="button" class="oab" data-ra="newkey" style="min-height:32px;padding:0 12px;font-size:13px">สร้างกุญแจใหม่</button>' : '') + '</p>';
+    if(A.list === null) return h + '<p style="margin:2px 0 8px">กำลังโหลด…</p>';
+    if(!A.list.length) return h + '<p style="margin:2px 0 8px">ยังไม่มีคำขอสมัครใหม่ · นักเรียนกด “📝 สมัครสมาชิกใหม่” ที่หน้าเข้าสู่ระบบ</p>';
+    return h + '<div style="margin:2px 0 6px"><button type="button" class="oab" data-ra="all"' + (A.busy ? ' disabled' : '') + '>✅ อนุมัติทั้งหมด (' + A.list.length + ')</button></div>' +
+      '<table><thead><tr><th>ชื่อ</th><th>ระดับ</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody>' + A.list.map(function(q){
+        return '<tr><td><b>' + esc(q.u) + '</b></td><td><select data-rlv="' + esc(q.k) + '" aria-label="ระดับของ ' + esc(q.u) + '"><option value="junior"' + (q.lv !== 'senior' ? ' selected' : '') + '>🌱 จูเนียร์</option><option value="senior"' + (q.lv === 'senior' ? ' selected' : '') + '>⭐ ซีเนียร์</option></select></td><td>' + ago(q.ts || 0) + '</td>' +
+          '<td><button type="button" data-ra="ok" data-k="' + esc(q.k) + '"' + (A.busy ? ' disabled' : '') + '>✅ อนุมัติ</button><button type="button" class="del" data-ra="no" data-k="' + esc(q.k) + '"' + (A.busy ? ' disabled' : '') + '>❌ ไม่อนุมัติ</button></td></tr>';
+      }).join('') + '</tbody></table>';
+  };
+  window.__regAdminLoad = function(adminPw){
+    A.apw = adminPw; A.err = ''; A.keyBad = false; A.list = null; redraw();
+    if(!C){ A.err = 'เบราว์เซอร์นี้เปิดระบบสมัครไม่ได้ (ต้องเปิดผ่าน https)'; redraw(); return; }
+    api('key').then(function(rec){
+      if(!rec || !rec.pub) return makeKey(adminPw).then(function(r){ A.priv = r.priv; });
+      return openKey(rec, adminPw).then(function(pk){ A.priv = pk; }, function(){ A.keyBad = true; throw new Error('key'); });
+    }).then(function(){ return api('req'); }).then(function(all){
+      var L = [], old = [];
+      Object.keys(all || {}).forEach(function(k){ var q = all[k]; if(!q || !q.u) return; if(Date.now() - (q.ts || 0) > 30 * 86400000) old.push(k); else L.push({k: k, u: q.u, lv: q.lv, ts: q.ts, enc: q.enc}); });
+      old.forEach(function(k){ api('req/' + k, 'DELETE').catch(function(){}); });
+      L.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); }); A.list = L; redraw();
+    }).catch(function(e){
+      A.err = A.keyBad ? 'กุญแจระบบสมัครถูกสร้างด้วยรหัส admin เดิม (รหัส admin เปลี่ยนแล้ว) · กดสร้างกุญแจใหม่ แล้วคำขอเก่าจะถูกลบ ต้องให้นักเรียนสมัครใหม่' : 'โหลดรายการรออนุมัติไม่ได้ ตรวจอินเทอร์เน็ต'; redraw();
+    });
+  };
+  function approve(q){
+    var users = []; try{ users = window.__oaApi.users() || []; }catch(e){}
+    if(users.some(function(x){ return x.username === q.u; })) return Promise.resolve({fail: 'มีชื่อ ' + q.u + ' อยู่แล้วในระบบ · กด ❌ ไม่อนุมัติ แล้วให้นักเรียนสมัครด้วยชื่ออื่น'});
+    var sel = document.querySelector('#oaBox select[data-rlv="' + q.k + '"]'), lv = sel ? sel.value : (q.lv === 'senior' ? 'senior' : 'junior');
+    return C.decrypt(RSA, A.priv, unb64(q.enc)).then(function(pt){
+      return window.__oaApi.run('add', {username: q.u, password: DEC.decode(pt), role: 'student', level: lv}, 'อนุมัติ ' + q.u + ' แล้ว');
+    }).then(function(r){ if(!r || !r.ok) return {fail: 'เพิ่ม ' + q.u + ' ในฐานข้อมูลไม่สำเร็จ'}; return api('req/' + q.k, 'DELETE').then(function(){ return {ok: 1}; }, function(){ return {ok: 1}; }); },
+      function(){ return {fail: 'เปิดรหัสของ ' + q.u + ' ไม่ได้ (คำขอนี้ใช้กุญแจเก่า) · กด ❌ แล้วให้สมัครใหม่'}; });
+  }
+  function done(){ A.busy = false; A.list = (A.list || []).filter(function(q){ return !q.gone; }); redraw(); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('#oaBox button[data-ra]'); if(!b || A.busy) return;
+    var a = b.dataset.ra, q = (A.list || []).filter(function(x){ return x.k === b.dataset.k; })[0];
+    if(a === 'newkey'){ A.busy = true; api('req', 'DELETE').catch(function(){}).then(function(){ return makeKey(A.apw); }).then(function(r){ A.priv = r.priv; A.keyBad = false; A.err = ''; A.list = []; A.busy = false; redraw(); window.__oaApi.msg('สร้างกุญแจใหม่แล้ว · นักเรียนสมัครได้ตามปกติ', true); }, function(){ A.busy = false; window.__oaApi.msg('สร้างกุญแจไม่สำเร็จ', false); }); return; }
+    if(a === 'no' && q){ A.busy = true; redraw(); api('req/' + q.k, 'DELETE').then(function(){ q.gone = true; done(); window.__oaApi.msg('ไม่อนุมัติ ' + q.u + ' แล้ว', true); }, function(){ done(); window.__oaApi.msg('ลบคำขอไม่สำเร็จ', false); }); return; }
+    if(a === 'ok' && q){ A.busy = true; redraw(); approve(q).then(function(r){ if(r.ok) q.gone = true; done(); if(r.fail) window.__oaApi.msg(r.fail, false); }); return; }
+    if(a === 'all'){
+      var L = (A.list || []).slice(), okN = 0, fails = []; A.busy = true; redraw();
+      (function next(i){ if(i >= L.length){ done(); window.__oaApi.msg('อนุมัติแล้ว ' + okN + ' คน' + (fails.length ? ' · ไม่สำเร็จ: ' + fails.join(' / ') : ''), !fails.length); return; }
+        approve(L[i]).then(function(r){ if(r.ok){ okN++; L[i].gone = true; } else fails.push(r.fail); next(i + 1); }); })(0);
+    }
+  });
 })();
 </script>
 </body>
