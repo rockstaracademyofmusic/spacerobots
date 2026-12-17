@@ -2790,6 +2790,7 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
     <button type="submit" class="gbtn">เข้าสู่ระบบ</button>
     <div class="gerr" id="gateErr" role="alert"></div>
     <button type="button" class="greg" id="gateReg">📝 ยังไม่มีบัญชี? สมัครสมาชิกใหม่</button>
+    <div class="gver" id="gateVer" style="margin-top:8px;font-size:11px;opacity:.6;text-align:center"></div>
   </form>
 </div>
 
@@ -11529,7 +11530,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v281';
+  var VER = 'v282';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14126,6 +14127,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
         return C.importKey('jwk', JSON.parse(rec.pub), RSA, false, ['encrypt']); });
     }).then(function(pk){ return C.encrypt(RSA, pk, ENC.encode(p1)); })
       .then(function(ct){ return api('req/' + key(un), 'PUT', {u: un, lv: lv, enc: b64(ct), ts: Date.now(), dev: String(navigator.userAgent || '').slice(0, 80)}); })
+      .then(function(){ return api('req/' + key(un)).then(function(back){ if(!back || back.u !== un) throw new Error('verify'); }); })
       .then(function(){
         try{ recent.push(Date.now()); localStorage.setItem('wedo.reg.ts', JSON.stringify(recent)); }catch(x){}
         go.textContent = 'ส่งแล้ว ✓'; rmsg('✅ ส่งคำขอแล้ว! รอครูอนุมัติ แล้วเข้าสู่ระบบด้วยชื่อ “' + un + '” และรหัสที่ตั้งไว้', true);
@@ -14134,7 +14136,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
       }, function(er){
         go.disabled = false; go.textContent = 'ส่งคำขอสมัคร';
         var m = er && er.message;
-        rmsg(m === 'nokey' ? 'ระบบสมัครยังไม่พร้อม ลองใหม่อีกครั้ง' : m === 'dup' ? 'ชื่อนี้มีคนขอสมัครไว้แล้ว รอครูอนุมัติ หรือใช้ชื่ออื่น' : 'ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
+        rmsg(m === 'nokey' ? 'ระบบสมัครยังไม่พร้อม ลองใหม่อีกครั้ง' : m === 'dup' ? 'ชื่อนี้มีคนขอสมัครไว้แล้ว รอครูอนุมัติ หรือใช้ชื่ออื่น' : m === 'verify' ? 'ส่งแล้วแต่ฐานข้อมูลออนไลน์ไม่ได้บันทึกไว้ ลองใหม่อีกครั้ง' : /HTTP (401|403)/.test(m || '') ? 'ฐานข้อมูลออนไลน์ไม่อนุญาตให้บันทึก (' + m + ') · แจ้งครู' : 'ส่งไม่สำเร็จ (' + (m || 'เชื่อมต่อไม่ได้') + ') · ตรวจอินเทอร์เน็ตแล้วลองใหม่');
+        try{ if(window.dlog) window.dlog('ผิดพลาด', 'สมัครสมาชิกไม่สำเร็จ: ' + (m || er)); }catch(x){}
       });
   }
   function mount(){ var b = document.getElementById('gateReg'); if(b && !b.__r){ b.__r = 1; b.addEventListener('click', openReg); } }
@@ -14147,7 +14150,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   function ago(t){ var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : Math.round(m / 1440) + ' วันที่แล้ว'; }
   function redraw(){ try{ window.__oaApi.draw(); }catch(e){} }
   window.__regAdminHtml = function(){
-    var h = '<div class="oasub">📝 รออนุมัติ' + (A.list ? ' (' + A.list.length + ')' : '') + '</div>';
+    var h = '<div class="oasub">📝 รออนุมัติ' + (A.list ? ' (' + A.list.length + ')' : '') + ' <button type="button" class="oab" data-ra="reload" style="min-height:30px;padding:0 10px;font-size:12px;margin-left:6px">🔄 โหลดใหม่</button></div>' +
+      '<div style="font-size:12px;color:#6b5a7d;margin:0 0 6px">' + esc(A.stat || '') + '</div>';
     if(A.err) return h + '<p class="oamsg err" style="margin:2px 0 8px">' + esc(A.err) + (A.keyBad ? ' <button type="button" class="oab" data-ra="newkey" style="min-height:32px;padding:0 12px;font-size:13px">สร้างกุญแจใหม่</button>' : '') + '</p>';
     if(A.list === null) return h + '<p style="margin:2px 0 8px">กำลังโหลด…</p>';
     if(!A.list.length) return h + '<p style="margin:2px 0 8px">ยังไม่มีคำขอสมัครใหม่ · นักเรียนกด “📝 สมัครสมาชิกใหม่” ที่หน้าเข้าสู่ระบบ</p>';
@@ -14157,16 +14161,18 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
           '<td><button type="button" data-ra="ok" data-k="' + esc(q.k) + '"' + (A.busy ? ' disabled' : '') + '>✅ อนุมัติ</button><button type="button" class="del" data-ra="no" data-k="' + esc(q.k) + '"' + (A.busy ? ' disabled' : '') + '>❌ ไม่อนุมัติ</button></td></tr>';
       }).join('') + '</tbody></table>';
   };
-  window.__regAdminLoad = function(adminPw){
-    A.apw = adminPw; A.err = ''; A.keyBad = false; A.list = null; redraw();
+  setInterval(function(){ var bx = document.getElementById('oaBox'); if(A.apw && A.list && !A.busy && bx && !bx.hidden && !document.hidden) window.__regAdminLoad(A.apw, true); }, 15000);
+  window.__regAdminLoad = function(adminPw, quiet){
+    A.apw = adminPw; A.err = ''; A.keyBad = false; if(!quiet){ A.list = null; redraw(); }
     if(!C){ A.err = 'เบราว์เซอร์นี้เปิดระบบสมัครไม่ได้ (ต้องเปิดผ่าน https)'; redraw(); return; }
     openKey(window.__REG_KEY, adminPw).then(function(pk){ A.priv = pk; }, function(){ A.keyBad = true; throw new Error('key'); })
     .then(function(){ api('key').then(function(rec){ if(rec && rec.pub) return openKey(rec, adminPw).then(function(k2){ A.priv2 = k2; }); }).catch(function(){}); return api('req'); }).then(function(all){
       var L = [], old = [];
       Object.keys(all || {}).forEach(function(k){ var q = all[k]; if(!q || !q.u) return; if(Date.now() - (q.ts || 0) > 30 * 86400000) old.push(k); else L.push({k: k, u: q.u, lv: q.lv, ts: q.ts, enc: q.enc}); });
       old.forEach(function(k){ api('req/' + k, 'DELETE').catch(function(){}); });
-      L.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); }); A.list = L; redraw();
+      L.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); }); A.list = L; A.stat = '🟢 เชื่อมต่อฐานข้อมูลออนไลน์แล้ว · อัปเดต ' + new Date().toLocaleTimeString('th-TH') + ' · รีเฟรชเองทุก 15 วินาที'; redraw();
     }).catch(function(e){
+      A.stat = '🔴 ' + (e && e.message || 'เชื่อมต่อไม่ได้');
       A.err = A.keyBad ? 'รหัสครูไม่ถูกต้อง' : 'โหลดรายการรออนุมัติไม่ได้ ตรวจอินเทอร์เน็ต'; A.keyBad = false; redraw();
     });
   };
@@ -14183,6 +14189,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('#oaBox button[data-ra]'); if(!b || A.busy) return;
     var a = b.dataset.ra, q = (A.list || []).filter(function(x){ return x.k === b.dataset.k; })[0];
+    if(a === 'reload'){ if(A.apw) window.__regAdminLoad(A.apw); return; }
     if(a === 'newkey'){ A.busy = true; api('req', 'DELETE').catch(function(){}).then(function(){ return makeKey(A.apw); }).then(function(r){ A.priv = r.priv; A.keyBad = false; A.err = ''; A.list = []; A.busy = false; redraw(); window.__oaApi.msg('สร้างกุญแจใหม่แล้ว · นักเรียนสมัครได้ตามปกติ', true); }, function(){ A.busy = false; window.__oaApi.msg('สร้างกุญแจไม่สำเร็จ', false); }); return; }
     if(a === 'no' && q){ A.busy = true; redraw(); api('req/' + q.k, 'DELETE').then(function(){ q.gone = true; done(); window.__oaApi.msg('ไม่อนุมัติ ' + q.u + ' แล้ว', true); }, function(){ done(); window.__oaApi.msg('ลบคำขอไม่สำเร็จ', false); }); return; }
     if(a === 'ok' && q){ A.busy = true; redraw(); approve(q).then(function(r){ if(r.ok) q.gone = true; done(); if(r.fail) window.__oaApi.msg(r.fail, false); }); return; }
@@ -14227,5 +14234,6 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v282'; })();</script>
 </body>
 </html>
