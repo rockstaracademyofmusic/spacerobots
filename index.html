@@ -1333,6 +1333,60 @@ html:not(.blocksmode):not(.arena):not(.dbg) main>.side #vHub{display:flex;flex-d
 #vHub .vdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#B9B0C4;flex:none}
 #vHub .vdot.on{background:#2FBF71;box-shadow:0 0 0 3px rgba(47,191,113,.3)}
 #vST .vsh svg{transition:transform .15s ease-out}
+/* v235: เสียบอุปกรณ์เองในฮับจำลอง */
+#vHub .vpal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:800}
+#vHub .vpal[hidden]{display:none}
+#vHub .vpal button{font:inherit;font-weight:800;font-size:13px;min-height:36px;padding:0 10px;border:2.5px solid #2B1237;border-radius:999px;background:#fff;color:#2B1237;cursor:grab;touch-action:none;box-shadow:0 2px 0 #2B1237}
+#vHub .vpal button[aria-pressed=true]{background:#FFD21F}
+#vHub .vport{cursor:pointer}
+#vHub .vport.over rect:first-child,#vHub.vpicking .vport rect:first-child{fill:#FFD21F;fill-opacity:.28}
+#vHub .vun{cursor:pointer}
+#vHub .vnone{margin:0;font-size:12.5px;font-weight:700;opacity:.75;padding:6px 8px;border:2px dashed #C9B7DA;border-radius:12px}
+#vHub .vnone[hidden],#vHub .vs[hidden]{display:none}
+.vghost{position:fixed;z-index:100090;pointer-events:none;background:#FFD21F;border:2.5px solid #2B1237;border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px;box-shadow:0 3px 0 #2B1237}
+/* v236: จับอุปกรณ์ที่เสียบอยู่ลากออกได้ */
+#vHub .vdev svg{touch-action:none}
+#vHub .vport{cursor:grab}
+/* v244: การ์ด "อุปกรณ์ของฉัน" = ภาพแบบฮับจำลอง */
+#btnSwapScene{display:none!important}
+.scene svg{width:100%;height:auto;display:block}
+.scene .vl{font:700 11px Kanit,'Noto Sans Thai',sans-serif;fill:#2B1237}
+.scene .vn2{font-weight:500;fill:#5A3A66}
+.scene .vv{font:800 15px Kanit,sans-serif;fill:#D6247E}
+.scene .vn{font:900 10px Kanit,sans-serif;fill:#2B1237}
+.scene .vm.on .mbody{fill:#FFE8F3}
+.scene .vm.on [data-sid^="vg"]{animation:vscspin .9s linear infinite;transform-box:fill-box;transform-origin:center}
+.scene .vm.on.rev [data-sid^="vg"]{animation-direction:reverse}
+@keyframes vscspin{to{transform:rotate(360deg)}}
+.scene .scst{margin:4px 0 0;font-size:12px;font-weight:700;text-align:center;color:#5A3A66}
+.scene [data-sid="vBeep"]{display:none}
+/* v245: ปุ่มเชื่อมต่อฮับ (มุมขวาล่าง) = ฮับ WeDo 2.0 มองจากด้านบน แบบเดียวกับฮับจำลอง · ต่อแล้ว แถบไฟเป็นสีฟ้า */
+html #connDock.ic #btnConnect::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%225.5%22%20y%3D%2211%22%20width%3D%2221%22%20height%3D%2212%22%20rx%3D%221.5%22%20fill%3D%22%23C3C8D0%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M9%2030V8Q9%202%2015%202H17Q23%202%2023%208V30Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M13%202.6V10.5Q13%2012.5%2015%2012.5H17Q19%2012.5%2019%2010.5V2.6%22%20fill%3D%22%23EEF0F2%22%20stroke%3D%22%239AA0A8%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223.2%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%23D7DBE2%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.7%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%227.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%232FA76A%22%20stroke%3D%22%231E7A4A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3Crect%20x%3D%2216.9%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3C%2Fsvg%3E")!important;width:32px!important;height:32px!important}
+html #connDock.ic #btnDisconnect::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%225.5%22%20y%3D%2211%22%20width%3D%2221%22%20height%3D%2212%22%20rx%3D%221.5%22%20fill%3D%22%23C3C8D0%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M9%2030V8Q9%202%2015%202H17Q23%202%2023%208V30Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M13%202.6V10.5Q13%2012.5%2015%2012.5H17Q19%2012.5%2019%2010.5V2.6%22%20fill%3D%22%23EEF0F2%22%20stroke%3D%22%239AA0A8%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223.2%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%233BA7FF%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.7%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%227.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%232FA76A%22%20stroke%3D%22%231E7A4A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3Crect%20x%3D%2216.9%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3C%2Fsvg%3E")!important;width:32px!important;height:32px!important}
+/* v246: โหมดจูเนียร์ ไม่มี Python */
+html.junior #tabs,html.junior #tabPython,html.junior #btnLib3,html.junior #btnManual,html.junior .pzmenu .m3,html.junior #pzSmBtn,
+html.junior .vhtabs,html.junior .bstrip button[data-b="code"],html.junior #paneBlocks details,html.junior [data-smm="code"]{display:none!important}
+html.junior #genPane{display:none!important}
+html.junior .vhpane{display:flex!important}
+/* v248: ปุ่มเพิ่ม/เอาฮับจำลองตัวที่ 2 */
+#vHub .vadd2{font:inherit;font-weight:800;font-size:13px;min-height:36px;padding:0 12px;border:2.5px dashed #6E3FA0;border-radius:12px;background:#F4ECFF;color:#4B2380;cursor:pointer;align-self:flex-start}
+#vHub .vadd2.rm{border-style:solid;background:#fff;color:#8A1E4A;border-color:#8A1E4A}
+#vHub .vadd2[hidden]{display:none}
+#vHub .vdev svg.two{max-height:340px}
+/* v249: ปุ่มจับคู่ฮับอยู่ท้ายฮับจำลอง */
+#vHub .vconn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:2.5px solid #2B1237;border-radius:14px;background:#fff}
+#vHub .vconnT{font-weight:900;font-size:13px;color:#2B1237}
+#vHub #connDock.invh{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:auto}
+#vHub #connDock.invh #status{display:none!important}
+#vHub #connDock.invh #btnConnect,#vHub #connDock.invh #btnDisconnect{position:static;min-height:40px;padding:0 14px 0 8px;border-radius:12px;border:2.5px solid #2B1237;font:inherit;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 #2B1237;cursor:pointer;animation:none;color:#2B1237}
+#vHub #connDock.invh #btnConnect{background:#FFE08A}
+#vHub #connDock.invh #btnDisconnect{background:#7BE3A6}
+#vHub #connDock.invh #btnConnect[hidden],#vHub #connDock.invh #btnDisconnect[hidden]{display:none}
+#vHub #connDock.invh #btnConnect::before,#vHub #connDock.invh #btnDisconnect::before{content:"";width:26px;height:26px;flex:none;background:center/contain no-repeat}
+#vHub #connDock.invh #btnConnect::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%225.5%22%20y%3D%2211%22%20width%3D%2221%22%20height%3D%2212%22%20rx%3D%221.5%22%20fill%3D%22%23C3C8D0%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M9%2030V8Q9%202%2015%202H17Q23%202%2023%208V30Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M13%202.6V10.5Q13%2012.5%2015%2012.5H17Q19%2012.5%2019%2010.5V2.6%22%20fill%3D%22%23EEF0F2%22%20stroke%3D%22%239AA0A8%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223.2%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%23D7DBE2%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.7%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%227.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%232FA76A%22%20stroke%3D%22%231E7A4A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3Crect%20x%3D%2216.9%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3C%2Fsvg%3E")}
+#vHub #connDock.invh #btnDisconnect::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%225.5%22%20y%3D%2211%22%20width%3D%2221%22%20height%3D%2212%22%20rx%3D%221.5%22%20fill%3D%22%23C3C8D0%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M9%2030V8Q9%202%2015%202H17Q23%202%2023%208V30Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%232B1237%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M13%202.6V10.5Q13%2012.5%2015%2012.5H17Q19%2012.5%2019%2010.5V2.6%22%20fill%3D%22%23EEF0F2%22%20stroke%3D%22%239AA0A8%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223.2%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%233BA7FF%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.7%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%227.6%22%20width%3D%224%22%20height%3D%224%22%20rx%3D%22.8%22%20fill%3D%22%232FA76A%22%20stroke%3D%22%231E7A4A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%225.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%229.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2215.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2219.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214.4%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217.6%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2223.5%22%20r%3D%221.35%22%20fill%3D%22%23fff%22%20stroke%3D%22%238F96A0%22%20stroke-width%3D%22.8%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3Crect%20x%3D%2216.9%22%20y%3D%2226.5%22%20width%3D%224.6%22%20height%3D%223.5%22%20rx%3D%22.6%22%20fill%3D%22%233A3E46%22%2F%3E%3C%2Fsvg%3E")}
+#vHub .vresync{font:inherit;font-weight:800;font-size:13px;min-height:36px;padding:0 10px;border:2.5px solid #2B1237;border-radius:12px;background:#fff;color:#2B1237;cursor:pointer;order:9}
+#vHub .vresync[hidden]{display:none}
 /* ===== โทรศัพท์แนวตั้ง (เช่น Samsung A6 360x740): ล็อกหน้าจอแบบหน้าเดียวเหมือนในคอม — จอคอม (>700px) ไม่โดน ===== */
 @media (max-width:700px) and (orientation:portrait){
   html:not(.dbg),html:not(.dbg) body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -2480,6 +2534,133 @@ html.phoneUI:not(.blocksmode):not(.arena):not(.dbg) main>.side #vHub{height:100%
 #buyOv button{font:inherit;font-weight:900;font-size:17px;min-height:46px;min-width:110px;padding:0 18px;border:3px solid #2B1237;border-radius:999px;background:#fff;color:#2B1237;box-shadow:0 3px 0 #2B1237;cursor:pointer}
 #buyOv button.ok{background:#FFD21F}
 #buyOv button:focus-visible{outline:3px solid #5CF2FF;outline-offset:2px}
+/* v232: โหมดดูก่อน (ซูโม่) */
+#smPrev{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:5;max-width:min(560px,calc(100% - 120px));background:#FFF3B0;color:#2B1237;border:3px solid #2B1237;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 3px 0 #2B1237;pointer-events:none}
+#smPrev[hidden]{display:none}
+.smPv{background:#FFF3B0 !important;color:#2B1237 !important;margin-top:8px}
+/* v233: ป้ายพอร์ตฮับ A·B */
+.hubchips{display:inline-flex;gap:4px;align-items:center}
+.hubchips .hc{font-weight:900;font-size:13px;padding:4px 9px;border-radius:999px;border:2.5px solid #2B1237;background:#E9E3EF;color:#8D7BA0;letter-spacing:.04em}
+.hubchips .hc.on{background:#2FBF71;color:#fff}
+.hubchips .hc.cd.on{background:#3D8BFF}
+/* v233: เส้นเชื่อมบล็อก (แนว EV3) */
+.wt-stage .wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+.wt-stage .wires .wl{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.wt-stage .wires .wl.tmp{stroke:#E0107E;stroke-dasharray:8 6}
+.wt-stage .wires .wh{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+.wt-stage .chain{z-index:1}
+.wt-stage .chain .seq{position:relative}
+.wt-stage .chain .wout,.wt-stage .chain .win{position:absolute;top:1.55em;width:1.15em;height:1.15em;border-radius:50%;border:.2em solid #2B1237;background:#fff;box-sizing:border-box;z-index:3}
+.wt-stage .chain .wout{right:-.85em;cursor:crosshair;touch-action:none;background:#FFD21F}
+.wt-stage .chain .wout::after{content:"";position:absolute;inset:-.6em;border-radius:50%}
+.wt-stage .chain .wout.on{background:#E0107E}
+.wt-stage .chain .win{left:-.85em;background:#E9E3EF}
+.wt-stage .chain .win.on{background:#E0107E}
+.wt-stage .chain.wtgt{outline:3px dashed #E0107E;outline-offset:6px;border-radius:12px}
+/* v234: ฮับจำลองในหน้าบล็อก (แทนช่องโค้ดไพธอน · กด </> เพื่อดูโค้ด) */
+.vhpane{flex:none;width:clamp(260px,36%,440px);display:flex;flex-direction:column;min-height:0;overflow:auto;border:3px solid #E0107E;border-radius:14px;background:#FFF9EE}
+html.showcode .vhpane,html.showsim .vhpane{display:none}
+.vhpane #vHub{margin:0;border:0;box-shadow:none;min-height:100%}
+.vhpane #vHub{display:flex;flex-direction:column;gap:8px;padding:8px 10px;overflow:visible}
+.vhpane #vHub .vsen{grid-template-columns:1fr}
+/* v235: แท็บ ฮับจำลอง | บล็อก Python */
+.vhtabs{display:flex;gap:6px;padding:6px 6px 8px;flex:none}
+.vhtabs button{flex:1;font:inherit;font-weight:900;font-size:14px;min-height:40px;border:2.5px solid #2B1237;border-radius:12px;background:#fff;color:#2B1237;cursor:pointer;box-shadow:0 3px 0 #2B1237}
+.vhtabs button.on{background:#FFD21F;transform:translateY(2px);box-shadow:0 1px 0 #2B1237}
+.vhpane{display:flex;flex-direction:column}
+/* v253: บล็อก Motion Sensor แยกช่อง 0-9 เห็น / 10 ไม่เห็น */
+.pw.tk.dsk{flex-wrap:wrap}
+.pw.tk.dsk .tksep{flex-basis:100%;font-size:12px;font-weight:800;color:#5A3A66;margin:4px 0 0}
+.pw.tk.dsk .tkb.wide{min-width:8em}
+.pw.tk.dsk .tkb.lcw{background:#fff}
+.pw.tk.dsk .tkb.lcb{background:#2B1237;color:#fff}
+.pw.tk.dsk .tkb.lcw.on,.pw.tk.dsk .tkb.lcb.on{outline:3px solid #3CC97A;outline-offset:1px}
+.pr:has(> .pw.dsk){display:flex!important;flex-direction:column;align-items:stretch}
+.pr:has(> .pw.dsk) > .pl2{display:none}
+.pr > .pw.dsk{flex:none;width:100%;justify-content:flex-start;display:flex}
+.pr > .pw.dsk + .tkrow{display:flex;gap:6px;margin-top:6px}
+/* v255: ตารางพอร์ต 4 ช่อง */
+#vHub .vdev{padding:6px}
+#vHub .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#vHub .vgh{grid-column:span 2;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#2B1237;background:#EEF0F4;border:2px solid #2B1237;border-radius:9px;padding:2px 7px;min-width:0}
+#vHub .vgh.on{background:#D9F7E5}
+#vHub .vgh span{color:#5A3A66;font-weight:700}
+#vHub .vgh i{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#5A3A66;white-space:nowrap}
+#vHub .vdev svg.vgl{width:12px;height:12px;flex:none}
+#vHub .vcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px 5px;background:#fff;border:2.5px solid #2B1237;border-radius:11px;min-width:0;cursor:grab;touch-action:none}
+#vHub .vcell.k-e{border-style:dashed;border-color:#B9A7C9;background:#FBF8FD;cursor:pointer}
+#vHub .vcell.off{opacity:.55}
+#vHub .vcell.on{background:#FFE8F3}
+#vHub .vcell.over,#vHub.vpicking .vcell{outline:3px solid #FFD21F;outline-offset:1px}
+#vHub .vch{display:flex;align-items:center;gap:3px;width:100%;min-width:0}
+#vHub .vpl{flex:none;width:18px;height:18px;border-radius:50%;background:#FFD21F;border:2px solid #2B1237;font-size:11px;line-height:14px;text-align:center}
+#vHub .vcn{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#vHub .vux{margin-left:auto;flex:none;width:18px!important;height:18px!important;min-width:0!important;min-height:0!important;box-shadow:none!important;padding:0!important;border:2px solid #2B1237;border-radius:50%;background:#fff;color:#E4372B;font:900 10px/1 sans-serif;cursor:pointer}
+#vHub .vdev svg.vci{width:100%;max-width:58px;height:38px}
+#vHub .vcv{font-size:11.5px;font-weight:800;color:#D6247E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:15px}
+#vHub .vcell.k-e .vcv{color:#8D7BA0;font-weight:700;font-size:10.5px}
+.scene .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.scene .vgh{grid-column:span 2;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;background:#EEF0F4;border:2px solid #2B1237;border-radius:8px;padding:1px 5px}
+.scene .vgh.on{background:#D9F7E5}.scene .vgh i{margin-left:auto;font-style:normal;font-size:10px}
+.scene .vgl{width:10px;height:10px}
+.scene .vcell{display:flex;flex-direction:column;align-items:center;padding:3px;border:2px solid #2B1237;border-radius:9px;background:#fff;min-width:0}
+.scene .vcell.k-e{border-style:dashed;border-color:#B9A7C9}.scene .vcell.off{opacity:.55}.scene .vcell.on{background:#FFE8F3}
+.scene .vch{display:flex;gap:3px;align-items:center;width:100%;font-size:10px;font-weight:800;min-width:0}
+.scene .vpl{width:16px;height:16px;border-radius:50%;background:#FFD21F;border:2px solid #2B1237;font-size:10px;line-height:12px;text-align:center;flex:none}
+.scene .vcn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene .vci{width:100%;max-width:48px;height:32px}
+.scene .vcv{font-size:10.5px;font-weight:800;color:#D6247E;white-space:nowrap}
+/* ป้ายพอร์ตบนบล็อกเซนเซอร์ */
+.tl .pb.sp{background:#3CC97A;color:#fff}
+.tl .pb.sp.none{background:#E4372B;color:#fff}
+/* v256: ไม่มีแผง Motion/Tilt ด้านล่าง (ปรับค่าที่ช่องพอร์ตแทน) */
+#vHub .vsen,#vHub .vnone{display:none!important}
+/* ตารางพอร์ตใหญ่ขึ้น */
+#vHub .vgrid{gap:7px}
+#vHub .vgh{font-size:13.5px;padding:4px 9px;border-radius:11px}
+#vHub .vcell{padding:6px 4px 7px;border-radius:13px;gap:2px}
+#vHub .vpl{width:22px;height:22px;font-size:13px;line-height:18px}
+#vHub .vcn{font-size:12px}
+#vHub .vdev svg.vci{max-width:74px;height:50px}
+#vHub .vcv{font-size:13.5px;min-height:18px}
+#vHub .vcc{display:flex;gap:4px;justify-content:center}
+#vHub .vcc button{min-height:26px!important;min-width:30px;padding:0 8px!important;border:2px solid #2B1237;border-radius:8px;background:#fff;color:#2B1237;font:800 13px Kanit,'Noto Sans Thai',sans-serif;cursor:pointer;box-shadow:0 2px 0 #2B1237}
+/* หน้าบล็อก: ช่องขวาไม่มีฮับแล้ว (พื้นที่เขียนกว้างขึ้น) · ฮับจำลองอยู่ใต้พื้นที่เขียน */
+html.vhbot .vhpane{display:none!important}
+#vhBottom{flex:none}
+#vhBottom #vHub{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:10px;row-gap:5px;align-items:start;margin:0 0 6px;padding:7px 9px;max-height:none;overflow:visible;border:3px solid #2B1237;border-radius:16px;background:#FFF9E6;box-shadow:none}
+#vhBottom #vHub > *{grid-column:2;min-width:0}
+#vhBottom #vHub > #vDev{grid-column:1;grid-row:1 / span 5;margin:0}
+#vhBottom #vHub .vhh{margin:0}
+#vhBottom #vHub .vpal{font-size:12px;gap:5px}
+#vhBottom #vHub .vpal button{min-height:30px;font-size:12.5px;padding:0 8px}
+#vhBottom #vHub .vconn{padding:5px 8px;gap:6px}
+#vhBottom #vHub .vnow small{display:none}
+#vhBottom #vHub .vfeed{max-height:44px;overflow:hidden}
+@media (max-width:760px){#vhBottom #vHub{grid-template-columns:1fr}#vhBottom #vHub > *{grid-column:1}#vhBottom #vHub > #vDev{grid-row:auto}}
+/* v257: แถบฮับแบบย่อ ล่างสุดของหน้า */
+#vhBottom{flex:none;margin:8px 0 0}
+#vhBottom:empty,html:not(.vhbot) #vhBottom{display:none}
+#vhBottom #vHub{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)!important;padding:5px 8px!important;row-gap:5px!important;margin:0!important}
+#vhBottom #vHub > #vDev{grid-row:1 / span 3!important;padding:4px!important;border-width:2.5px}
+#vhBottom #vHub .vgrid{gap:5px!important}
+#vhBottom #vHub .vgh{padding:1px 8px!important;font-size:12.5px!important;border-radius:9px!important}
+#vhBottom #vHub .vcell{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:6px;row-gap:1px;padding:3px 6px 4px!important;border-radius:11px!important}
+#vhBottom #vHub .vcell .vch{grid-column:1 / 3}
+#vhBottom #vHub .vcell svg.vci{grid-row:2;grid-column:1;width:44px!important;max-width:44px!important;height:32px!important}
+#vhBottom #vHub .vcell .vcv{grid-row:2;grid-column:2;text-align:left;font-size:13px!important;white-space:normal;line-height:1.15}
+#vhBottom #vHub .vcell .vcc{grid-column:1 / 3;justify-content:flex-start}
+#vhBottom #vHub .vcc button{min-height:22px!important;font-size:11.5px!important;padding:0 7px!important}
+#vhBottom #vHub .vcell.k-e .vcv{font-size:11.5px!important}
+#vhBottom #vHub .vhh{margin:0;font-size:12px}
+#vhBottom #vHub .vhh .vst{font-size:11px}
+#vhBottom #vHub .vpal{gap:5px}
+#vhBottom #vHub .vpal > span{display:none}
+#vhBottom #vHub .vpal button{min-height:30px!important;font-size:12.5px!important;padding:0 9px!important}
+#vhBottom #vHub .vconn{padding:4px 8px!important}
+#vhBottom #vHub .vconn .vconnT{font-size:12px}
+#vhBottom #vHub .vnow{display:none}
+@media (max-width:760px){#vhBottom #vHub{grid-template-columns:1fr!important}#vhBottom #vHub > #vDev{grid-row:auto!important}}
 </style>
 </head>
 <body>
@@ -3103,12 +3284,9 @@ var hub = hubs[0], motorState = hub.motorState, portInfo = hub.portInfo, sensors
 var activeTarget = 'both';          // ฮับที่สั่งตามหน้าจอ: '1' | '2' | 'both'
 var progTarget = null, tmpTarget = null;   // ตั้งจากโปรแกรม (บล็อก "เลือกฮับ") และแบบชั่วคราวเฉพาะบล็อก
 function anyConn(){ return hubs.some(function(h){ return h.connected; }); }
-function curTarget(){ return tmpTarget || progTarget || activeTarget; }
+function curTarget(){ return 'both'; }
 function selHubs(t){ t = t || curTarget(); return t === '1' ? [hubs[0]] : t === '2' ? [hubs[1]] : hubs.slice(); }
-function viewHubFor(){
-  var t = activeTarget; if(t === '1') return hubs[0]; if(t === '2') return hubs[1];
-  return hubs[0].connected ? hubs[0] : (hubs[1].connected ? hubs[1] : hubs[0]);
-}
+function viewHubFor(){ return abHub(); }
 function updateView(){
   hub = viewHubFor(); motorState = hub.motorState; portInfo = hub.portInfo; sensors = hub.sensors;
   try{ renderPorts(); renderSensors(); battRender(); }catch(e){}
@@ -3117,7 +3295,7 @@ function updateView(){
 var sim = {dist:10, tx:0, ty:0};
 function findSensor(type, H){ var ss = (H || hub).sensors; for(var p=1;p<=2;p++){ if(ss[p].type === type) return p; } return 0; }
 
-function hubWord(h){ return 'ฮับ ' + h.idx; }
+function hubWord(h){ var c = connHubs(); return c.length > 1 ? (h === c[1] ? 'ฮับ 2 (C·D)' : 'ฮับ 1 (A·B)') : 'ฮับ'; }
 function setStatus(text, kind){
   $('statusText').textContent = text;
   $('status').className = 'chip' + (kind ? ' '+kind : '');
@@ -3128,15 +3306,16 @@ function setStatus(text, kind){
 function refreshConn(){
   var n = hubs.filter(function(h){ return h.connected; }).length, vc = hub.connected;
   $('btnConnect').hidden = n >= 2; $('btnConnect').disabled = false;
-  $('btnConnect').textContent = n === 1 ? 'เชื่อมต่อฮับที่ 2' : 'เชื่อมต่อฮับ';
+  $('btnConnect').textContent = n === 1 ? 'เชื่อมต่อฮับตัวที่ 2 (C·D)' : 'เชื่อมต่อฮับ'; $('btnConnect').title = $('btnConnect').textContent; $('btnConnect').setAttribute('aria-label', $('btnConnect').textContent); $('btnConnect').hidden = n >= 2;
   $('btnDisconnect').hidden = n === 0;
   $('btnDisconnect').textContent = '✓ ต่อแล้ว ' + n + ' ตัว (กดเพื่อตัด)';
   $('simSensors').hidden = vc;
   $('liveSensors').hidden = !vc;
-  var st = hubs.map(function(h){ return h.connected ? (hubWord(h) + ': ' + (h.name || 'WeDo 2.0')) : null; }).filter(Boolean);
+  var st = connHubs().map(function(h){ return hubWord(h) + ': ' + (h.name || 'WeDo 2.0'); });
   $('statusText').textContent = st.length ? 'เชื่อมต่อแล้ว · ' + st.join(' · ') : 'ยังไม่ได้เชื่อมต่อ';
   $('status').className = 'chip' + (st.length ? ' on' : '');
-  var c2 = $('btnConnect2'); if(c2) c2.textContent = n >= 2 ? 'ตัดการเชื่อมต่อทั้งหมด' : (n === 1 ? 'เชื่อมต่อฮับที่ 2' : 'เชื่อมต่อฮับ');
+  var c2 = $('btnConnect2'); if(c2) c2.textContent = n >= 2 ? 'ตัดการเชื่อมต่อทั้งหมด' : (n === 1 ? 'เชื่อมต่อฮับตัวที่ 2 (C·D)' : 'เชื่อมต่อฮับ');
+  ['btnConn3', 'btnConn4', 'btnTarget'].forEach(function(id){ var b0 = $(id); if(b0) b0.hidden = true; }); /* v233: ไม่มีปุ่มฮับ 1/ฮับ 2 แล้ว */
   [1, 2].forEach(function(i){
     var b = $(i === 1 ? 'btnConn3' : 'btnConn4'); if(!b) return;
     var h = hubs[i - 1]; b.textContent = 'ฮับ ' + i + (h.connected ? ' ✓' : ''); b.classList.toggle('hon', h.connected);
@@ -3175,6 +3354,7 @@ function btReason(){
 }
 
 async function connectHub(i){
+  if(hubs.every(function(h){ return h.connected; })){ toast('ต่อครบ 2 ฮับแล้ว (A·B และ C·D)', 'ok', 2200); return; }
   var H = i ? hubs[i - 1] : (hubs[0].connected ? hubs[1] : hubs[0]);
   if(H.connected){ toast(hubWord(H) + ' ต่ออยู่แล้ว', 'ok', 1500); return; }
   if(!hasBT){
@@ -3209,12 +3389,12 @@ async function connectHub(i){
     }
     H.out = await io.getCharacteristic(UUID.OUTPUT_COMMAND);
     H.inp = await io.getCharacteristic(UUID.INPUT_COMMAND);
-    H.device = dev; H.ledReady = false; H.connected = true;
+    H.device = dev; H.ledReady = false; H.connected = true; H.connAt = Date.now();
     try{
       var ds = await server.getPrimaryService(UUID.DEVICE_SERVICE);
       var att = await ds.getCharacteristic(UUID.ATTACHED_IO);
       att.addEventListener('characteristicvaluechanged', function(e){ onAttached(H, e); });
-      await att.startNotifications();
+      await att.startNotifications(); H.attChar = att;
     }catch(e){ log('อ่านสถานะพอร์ตไม่ได้ (ยังสั่งมอเตอร์ได้ตามปกติ)', 'sim'); }
     try{
       var vals = await io.getCharacteristic(UUID.INPUT_VALUES);
@@ -3339,11 +3519,13 @@ function enableVolt(H, port, type, n){
   dlog('ส่ง', 'เปิดเซนเซอร์แรงดันไฟในฮับ พอร์ต ' + port + ' (ครั้งที่ ' + (n + 1) + ', หน่วย ' + u + ')');
   if(n < 2) setTimeout(function(){ enableVolt(H, port, type, n + 1); }, 1200);
 }
+window.__onAtt = function(H, ev){ return onAttached(H, ev); }; /* สำหรับทดสอบ */
 function onAttached(H, ev){
   var v = ev.target.value;
   if(v) dlog('รับ', 'พอร์ต/อุปกรณ์ (1527) → ' + hex(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)));
-  if(!v || v.byteLength < 4) return;
-  var port = v.getUint8(0), attached = v.getUint8(1) === 1, type = v.getUint8(3);
+  if(!v || v.byteLength < 2) return;
+  var port = v.getUint8(0), attached = v.getUint8(1) === 1, type = v.byteLength >= 4 ? v.getUint8(3) : 0;
+  if(attached && v.byteLength < 4) return;
   if(type === 0x14 && attached && H.inp){
     H.vPort = port;   // เซนเซอร์แรงดันไฟในฮับ: ขอให้ส่งค่าอัตโนมัติ (ฮับมักไม่ตอบคำสั่งแรก จึงส่งซ้ำจนกว่าจะมีค่า)
     enableVolt(H, port, type, 0); pollValue(H, 0);
@@ -3353,7 +3535,9 @@ function onAttached(H, ev){
     H.sensors[port] = { type: (attached && (type === 0x22 || type === 0x23)) ? type : 0, v:[(attached && type === 0x23) ? 10 : 0, 0], got:false, born:Date.now() };
     if(H.sensors[port].type) pollValue(H, 0);
     if(H.sensors[port].type && H.inp) enableSensor(H, port, type, 0);
+    if(!attached){ H.motorState[port] = 0; log((attached ? 'เสียบ' : 'ถอด') + 'อุปกรณ์ที่พอร์ต ' + portName(H, port), 'sim'); }
     renderPorts(); renderSensors();
+    try{ if(window.__vhSens) window.__vhSens(); if(window.renderScene) window.renderScene(); }catch(e){}
   }
 }
 function onValues(H, ev){
@@ -3392,6 +3576,22 @@ function onValues(H, ev){
   if(sensorWaiters.length) notifySensorWaiters();
   renderSensors();
 }
+/* v249: ให้ทุกฮับที่ต่ออยู่รายงานอุปกรณ์ที่เสียบใหม่อีกครั้ง (หลังต่อฮับเพิ่ม · และเมื่อพอร์ตว่างทั้งที่ต่ออยู่) */
+async function resyncPorts(except){
+  for(var k = 0; k < hubs.length; k++){
+    var o = hubs[k]; if(!o.connected || !o.attChar) continue;
+    if(o === except && (o.portInfo[1] || o.portInfo[2])) continue;
+    try{ await o.attChar.stopNotifications(); }catch(e){}
+    try{ await o.attChar.startNotifications(); dlog('ข้อมูล', 'ขอรายการอุปกรณ์ใหม่จาก' + hubWord(o)); }catch(e){}
+  }
+  setTimeout(function(){ try{ updateView(); renderScene(); }catch(e){} }, 600);
+}
+window.__resyncPorts = function(){ return resyncPorts(null); };
+var _rsAt = 0;
+setInterval(function(){
+  return; /* v255: ไม่ขอรายการอุปกรณ์ซ้ำ (ฮับส่งกลับมาแค่อุปกรณ์ภายใน) */
+  if(c.some(function(h){ return !h.portInfo[1] && !h.portInfo[2] && h.attChar && Date.now() - (h.connAt || 0) > 4000; })){ _rsAt = Date.now(); resyncPorts(null); }
+}, 2000);
 function onDisconnected(H){
   if(!H.connected) return;
   H.connected = false; H.out = H.inp = null; H.ledReady = false; H.name = '';
@@ -3416,6 +3616,8 @@ async function disconnectHub(i){
 /* ---------- คำสั่งที่ส่งไปยังฮับ (หรือจำลอง) ---------- */
 function clampPower(p){ p = Math.round(Number(p)); if(!isFinite(p)) p = 0; return Math.max(-100, Math.min(100, p)); }
 var trim = {1:100, 2:100};
+var trimL = {A:100, B:100, C:100, D:100};   /* v261: สมดุลรายพอร์ต A B C D (จากคำสั่ง balance) */
+function trimFor(H, port){ var L = portName(H, port); return (trimL[L] !== undefined && trimL[L] !== 100) ? trimL[L] : (trim[port] || 100); }
 try{ var _b0 = Number(store('wedo.bal')); if(isFinite(_b0)){ if(_b0 > 0) trim[2] = 100 - _b0; else if(_b0 < 0) trim[1] = 100 + _b0; } }catch(e){}
 function setTrim(a, b, mem){
   a = Math.max(30, Math.min(150, Number(a) || 100)); b = Math.max(30, Math.min(150, Number(b) || 100));
@@ -3438,20 +3640,43 @@ function pushMotor(H, port, power){
   }
   return go(power);
 }
-function simTag(list, H){ return list.length > 1 ? hubWord(H) + ' ' : ''; }
+function simTag(list, H){ return ''; }
+/* v248: ต่อได้ 2 ฮับ · ฮับตัวแรกที่ต่อ = พอร์ต A·B · ตัวที่สอง = พอร์ต C·D (ไม่ได้ต่อฮับจริง: ฮับจำลองตัวที่ 2 = C·D) */
+function connHubs(){ return hubs.filter(function(h){ return h.connected; }).sort(function(a, b){ return (a.connAt || 0) - (b.connAt || 0); }); }
+function abHub(){ var c = connHubs(); return c[0] || hubs[0]; }
+function cdHub(){ var c = connHubs(); return c[1] || null; }
+function cdTarget(){ var c = connHubs(); if(c[1]) return c[1]; if(!c.length && window.__vh && window.__vh.has2 && window.__vh.has2()) return hubs[1]; return null; }
+function portName(H, port){ var cd = cdTarget(); return (cd && H === cd ? ['', 'C', 'D'] : ['', 'A', 'B'])[port] || String(port); }
+async function motorAt(p, w){
+  var q = String(p == null ? 'A' : p).toUpperCase().replace(/[+\s\u00b7]/g, ''); q = {'1': 'A', '2': 'B', '0': 'AB', '12': 'AB'}[q] || q;
+  if(!/^[ABCD]{1,2}$/.test(q) || (q.length === 2 && q[0] === q[1])) throw new Error('พอร์ตมอเตอร์ใช้ A B C D (A B = ฮับ 1 · C D = ฮับ 2)');
+  var jobs = q.split('').map(function(L){ var cd = L === 'C' || L === 'D', H = cd ? cdTarget() : abHub(); if(!H) throw new Error('ยังไม่ได้ต่อฮับตัวที่ 2 (พอร์ต C·D) · กด “เชื่อมต่อฮับตัวที่ 2 (C·D)” ก่อน'); return [(L === 'A' || L === 'C') ? 1 : 2, H]; });
+  await Promise.all(jobs.map(function(j){ return sendMotor(j[0], w, [j[1]]); }));
+}
+var _two = null;
+window.__hubsApi = {connHubs: function(){ return connHubs(); }, abHub: function(){ return abHub(); }, cdHub: function(){ return cdHub(); }, cdTarget: function(){ return cdTarget(); }, motorAt: function(p, w){ return motorAt(p, w); }, hubs: function(){ return hubs; }, refresh: function(){ refreshConn(); }, word: function(h){ return hubWord(h); }};
+function syncPorts(){
+  if(typeof PORTS === 'undefined') return;
+  var two = true; if(two === _two) return; _two = two; /* v255: พอร์ต C D อยู่ในบล็อกตลอด */
+  PORTS.length = 3; PAIRS.length = 1; PORTS_OFF.length = 4;
+  if(two){ PORTS.push(['C', 'C'], ['D', 'D'], ['C+D', 'CD']); PAIRS.push(['C·D', 'CD']); PORTS_OFF.splice(3, 0, ['C', 'C'], ['D', 'D'], ['C+D', 'CD']); }
+  try{ if(S.sel && S.pop) drawPop(); }catch(e){}
+}
+setInterval(function(){ try{ syncPorts(); }catch(e){} }, 700);
 async function sendMotor(port, power, only){
   if(typeof SIM !== 'undefined') SIM.step();
   var rawP = clampPower(power); power = clampPower(power * (trim[port] || 100) / 100);
-  var list = only || selHubs();
+  var list = only || [abHub()];
   await Promise.all(list.map(async function(H){
+    var power = clampPower(rawP * trimFor(H, port) / 100);   /* v261: สมดุลรายพอร์ต */
     if(!H.connected && H.motorState[port] === power) return;   // โหมดจำลอง: ไม่ log ซ้ำ
     var nowM = Date.now(); H.mAt = H.mAt || {};
     if(H.connected && H.motorState[port] === power && nowM - (H.mAt[port] || 0) < 1000) return;   // ค่าเดิมซ้ำ ไม่ต้องส่งอีก (ไม่ให้คิวบลูทูธอืดจนคำสั่งหยุดมาช้า) ส่งซ้ำทุก 1 วินาทีเผื่อฮับหลุดคำสั่ง
-    H.motorState[port] = power; H.mAt[port] = nowM; renderPorts(); try{ if(window.__vh) window.__vh.m(port, power, rawP, trim[port] || 100); }catch(e){}
+    H.motorState[port] = power; H.mAt[port] = nowM; renderPorts(); try{ if(window.__vh){ var vb = H === abHub() ? 0 : (H === cdTarget() ? 2 : -1); if(vb >= 0) window.__vh.m(port + vb, power, rawP, trimFor(H, port)); } }catch(e){}
     if(H.connected){
       await pushMotor(H, port, power);
     }else{
-      log('[จำลอง] ' + simTag(list, H) + 'มอเตอร์พอร์ต ' + port + ' กำลัง ' + power, 'sim');
+      log('[จำลอง] มอเตอร์พอร์ต ' + portName(H, port) + ' กำลัง ' + power, 'sim');
     }
   }));
 }
@@ -3559,40 +3784,44 @@ import wedo_bridge as _b
 _API = {'together', 'motor', 'motors', 'stop', 'wait', 'led', 'beep', 'sound', 'use_hub', 'hub_only', 'say', 'distance', 'shoot', 'wait_distance', 'wait_tilt', 'tilt_x', 'tilt_y', 'tilt', 'balance', 'hl', 'joy_connected', 'joy_button', 'joy_x', 'joy_y', 'joy_trigger', 'wait_button', 'joy_rumble'}
 
 def _port(p):
-    if p not in (1, 2):
-        raise ValueError('พอร์ตมอเตอร์ต้องเป็น 1 หรือ 2')
-    return p
+    q = str(p).upper().replace('+', '').replace(' ', '').replace('\u00b7', '')
+    q = {'1': 'A', '2': 'B', '0': 'AB', '12': 'AB'}.get(q, q)
+    if not (1 <= len(q) <= 2 and all(c in 'ABCD' for c in q) and len(set(q)) == len(q)):
+        raise ValueError('พอร์ตมอเตอร์ใช้ "A" "B" "C" "D" หรือคู่ เช่น "AB" "CD" "AC"')
+    return q
 
 async def _tick():
     await _b.tick()
 
 async def motor(port, power=50, seconds=None):
-    _port(port)
+    port = _port(port)
     await _b.motor(port, power)
     if seconds is not None:
         await _b.wait(seconds)
         await _b.motor(port, 0)
 
-async def _kick(power1, power2):
+async def _kick(power1, power2, ports='AB'):
     """กระตุกเริ่ม: ส่งแรงเต็มสั้นๆ ให้มอเตอร์ทั้งสองตัวออกตัวพร้อมกัน แล้วค่อยลดลงเป็นแรงที่ตั้ง"""
-    await _b.motor(1, 100 if power1 > 0 else (-100 if power1 < 0 else 0))
-    await _b.motor(2, 100 if power2 > 0 else (-100 if power2 < 0 else 0))
+    await _b.motor(ports[0], 100 if power1 > 0 else (-100 if power1 < 0 else 0))
+    await _b.motor(ports[1], 100 if power2 > 0 else (-100 if power2 < 0 else 0))
     await _b.wait(0.15)
 
-async def motors(power1, power2, seconds=None, kick=False):
+async def motors(power1, power2, seconds=None, kick=False, ports="AB"):
+    ports = _port(ports)
+    if len(ports) != 2:
+        raise ValueError('ports ต้องเป็นมอเตอร์ 2 ตัว เช่น "AB" "CD" "AC" "BD"')
     if kick:
-        await _kick(power1, power2)
-    await _b.motor(1, power1)
-    await _b.motor(2, power2)
+        await _kick(power1, power2, ports)
+    await _b.motor(ports[0], power1)
+    await _b.motor(ports[1], power2)
     if seconds is not None:
         await _b.wait(seconds)
-        await _b.motor(1, 0)
-        await _b.motor(2, 0)
+        await _b.motor(ports[0], 0)
+        await _b.motor(ports[1], 0)
 
 async def stop(port=None):
     if port is None:
-        await _b.motor(1, 0)
-        await _b.motor(2, 0)
+        await _b.stopall()
     else:
         await _b.motor(_port(port), 0)
 
@@ -3629,23 +3858,29 @@ async def shoot():
     """ยิงปืนกลที่ติดบนหุ่น (ตามระดับที่ซื้อ: 1 / 2 / 3 นัด หรือรัว) ใช้ได้ในตัวจำลอง"""
     await _b.shoot()
 
-async def wait_distance(vals):
-    """รอจน Motion Sensor อ่านค่าได้ตรงกับเลขใดเลขหนึ่ง (ตื่นทันทีเมื่อฮับส่งค่า ไม่ต้องวนเช็ก)"""
-    await _b.wait_distance(",".join(str(int(v)) for v in vals))
+async def wait_distance(vals, port=None):
+    """รอจน Motion Sensor อ่านค่าได้ตรงกับเลขใดเลขหนึ่ง · port = "A" "B" "C" "D" (ไม่ใส่ = หาเอง)"""
+    if isinstance(vals, (int, float)):
+        vals = [vals]
+    await _b.wait_distance(",".join(str(int(v)) for v in vals), str(port or ""))
 
-async def wait_tilt(dirs):
-    """รอจน Tilt Sensor ไปทางใดทางหนึ่ง เช่น ("x+", "y-")"""
-    await _b.wait_tilt(",".join(str(d) for d in dirs))
+async def wait_tilt(dirs, port=None):
+    """รอจน Tilt Sensor ไปทางใดทางหนึ่ง เช่น ("x+", "y-") · port = "A" "B" "C" "D" (ไม่ใส่ = หาเอง)"""
+    if isinstance(dirs, str):
+        dirs = [dirs]
+    await _b.wait_tilt(",".join(str(d) for d in dirs), str(port or ""))
 
-async def tilt_x():
-    return await _b.tilt(0)
+async def tilt_x(port=None):
+    return await _b.tilt(0, str(port or ""))
 
-async def tilt_y():
-    return await _b.tilt(1)
+async def tilt_y(port=None):
+    return await _b.tilt(1, str(port or ""))
 
-async def tilt(limit=20):
+async def tilt(limit=20, port=None):
+    if isinstance(limit, str):
+        port, limit = limit, 20
     """ค่า Tilt Sensor แบบ LEGO: 0=ไม่เอียง 3=เอียงหลัง 5=เอียงขวา 7=เอียงซ้าย 9=เอียงหน้า"""
-    return int(await _b.tiltcode(limit))
+    return int(await _b.tiltcode(limit, str(port or "")))
 
 async def hl(r, i):
     await _b.hl(r, i)
@@ -3701,9 +3936,12 @@ def set_deg_actual(actual=360):
     global DEG_RATE
     DEG_RATE = max(50.0, 600.0 * float(actual) / 360.0)
 
-async def balance(port1=100, port2=100):
-    """ปรับสมดุล: ตัวเลขเป็น % ของแรงมอเตอร์ เช่น balance(100, 90) = พอร์ต 2 อ่อนลง 10%"""
-    await _b.trim(port1, port2)
+async def balance(port1=100, port2=100, ports="AB"):
+    """ปรับสมดุล: % ของแรงมอเตอร์ 2 ตัว เช่น balance(100, 90) = มอเตอร์ B อ่อนลง 10% · balance(100, 90, ports="CD")"""
+    ports = _port(ports)
+    if len(ports) != 2:
+        raise ValueError('ports ต้องเป็นมอเตอร์ 2 ตัว เช่น "AB" "CD" "AC"')
+    await _b.trim(port1, port2, ports)
 
 _keys = {}
 
@@ -3839,7 +4077,11 @@ var bridge = {
       lastYield = performance.now(); checkAbort();
     }
   },
-  trim: async function(a, b){ setTrim(a, b, true); log('ปรับสมดุลมอเตอร์ พอร์ต 1 = ' + trim[1] + '%, พอร์ต 2 = ' + trim[2] + '%', 'ok'); },
+  trim: async function(a, b, ports){
+    var q = String(ports || 'AB').toUpperCase(); a = Math.max(30, Math.min(150, Number(a) || 100)); b = Math.max(30, Math.min(150, Number(b) || 100));
+    if(q === 'AB') setTrim(a, b, true);
+    trimL[q.charAt(0)] = a; trimL[q.charAt(1)] = b;
+    log('ปรับสมดุลมอเตอร์ ' + q.charAt(0) + ' = ' + a + '%, ' + q.charAt(1) + ' = ' + b + '%', 'ok'); },
   hl: async function(r, i){ checkAbort(); hlSet(r, i); await sleep(220, abortCtl.signal); checkAbort(); },
   reg: function(k, label){ keyMap[k] = label; renderKeypad(); },
   idle: function(){
@@ -3848,19 +4090,21 @@ var bridge = {
       abortCtl.signal.addEventListener('abort', function(){ res(); });
     }).then(function(){ checkAbort(); });
   },
-  motor: async function(p, w){ checkAbort(); await sendMotor(p, w); },
+  motor: async function(p, w){ checkAbort(); await motorAt(p, w); },
+  stopall: async function(){ checkAbort(); await stopAllMotors(); },
   wait: async function(s){ checkAbort(); try{ if(window.__vh) window.__vh.wait(s); }catch(e){} await sleep(s * 1000, abortCtl.signal); checkAbort(); },
   led: async function(r,g,b){ checkAbort(); await sendLed(r,g,b); },
   sound: async function(name){ checkAbort(); var ms = playSfx(String(name)); await sleep(ms, abortCtl.signal); checkAbort(); },
   beep: async function(f, s){ checkAbort(); await sendBeep(f, s * 1000); await sleep(s * 1000, abortCtl.signal); checkAbort(); },
   say: async function(t){ checkAbort(); try{ if(window.__vh) window.__vh.say(t); }catch(e){} log(t, 'ok'); toast(String(t), '', 3500); },
-  use_hub: async function(x){ progTarget = normTarget(x); },
-  hub_only: async function(x){ tmpTarget = normTarget(x); },
+  use_hub: async function(x){ if(!window.__uhW){ window.__uhW = 1; log('use_hub() ไม่ต้องใช้แล้ว: สั่งมอเตอร์ด้วยพอร์ต A B (ฮับ 1) หรือ C D (ฮับ 2) ได้เลย', 'sim'); } },
+  hub_only: async function(x){},
   distance: async function(side){
     checkAbort();
-    var r = sensorOf(0x23, 'ระยะ');
+    var sp = portSel(side); if(sp) side = 'front';
+    var r = sensorAt(0x23, 'ระยะ', sp);
     if(!r){
-      if(window.__vh && window.__vh.on()) return sim.dist;
+      if(window.__vh && window.__vh.on()){ window.__vh.need('d', sp); return sim.dist; }
       var sd = {front:0, back:1, left:2, right:3, 'หน้า':0, 'หลัง':1, 'ซ้าย':2, 'ขวา':3}[String(side == null ? 'front' : side).toLowerCase()];
       if(sd === undefined) sd = (+side >= 0 && +side <= 3) ? +side : 0;
       var bs = window.__botSensors ? window.__botSensors() : [1, 1, 1, 1];
@@ -3875,35 +4119,45 @@ var bridge = {
     if(d < 0){ var nw = Date.now(); if(!(nw - (window.__ngT || 0) < 5000)){ window.__ngT = nw; toast('ยังไม่ได้ติดปืนกล ไปติดที่โรงประกอบหุ่นยนต์ (ปืนธรรมดาฟรี)', 'err', 3500); } return; }
     await sleep(d * 1000, abortCtl.signal); checkAbort();
   },
-  wait_distance: async function(csv){
-    var vals = String(csv).split(',').filter(Boolean).map(Number);
+  wait_distance: async function(csv, port){
+    var vals = String(csv).split(',').filter(Boolean).map(Number), sp = portSel(port);
     if(!vals.length) return;
-    var r = sensorOf(0x23, 'ระยะ'); if(!r) return waitSensor(function(){ return vals.indexOf((window.__vh && window.__vh.on()) ? sim.dist : SIM.distance()) >= 0; });
+    var r = sensorAt(0x23, 'ระยะ', sp); if(!r){ if(window.__vh && window.__vh.on()) window.__vh.need('d', sp); return waitSensor(function(){ return vals.indexOf((window.__vh && window.__vh.on()) ? sim.dist : SIM.distance()) >= 0; }); }
     return waitSensor(function(){ return vals.indexOf(r.H.sensors[r.p].v[0]) >= 0; });
   },
-  wait_tilt: async function(csv){
-    var dirs = String(csv).split(',').filter(Boolean);
+  wait_tilt: async function(csv, port){
+    var dirs = String(csv).split(',').filter(Boolean), sp = portSel(port);
     if(!dirs.length) return;
-    var r = sensorOf(0x22, 'เอียง'); if(!r) return waitSensor(function(){ return tiltHit([sim.tx, sim.ty], dirs); });
+    var r = sensorAt(0x22, 'เอียง', sp); if(!r){ if(window.__vh && window.__vh.on()) window.__vh.need('t', sp); return waitSensor(function(){ return tiltHit([sim.tx, sim.ty], dirs); }); }
     return waitSensor(function(){ return tiltHit(r.H.sensors[r.p].v, dirs); });
   },
-  tiltcode: async function(limit){
-    checkAbort(); limit = Number(limit) || 20;
-    var r = sensorOf(0x22, 'เอียง'), x, y;
-    if(!r){ x = sim.tx; y = sim.ty; }
+  tiltcode: async function(limit, port){
+    checkAbort(); limit = Number(limit) || 20; var sp = portSel(port);
+    var r = sensorAt(0x22, 'เอียง', sp), x, y;
+    if(!r){ if(window.__vh && window.__vh.on()) window.__vh.need('t', sp); x = sim.tx; y = sim.ty; }
     else { var s = r.H.sensors[r.p]; if(s.code !== undefined) return s.code; x = s.v[0]; y = s.v[1]; }
     if(Math.abs(x) < limit && Math.abs(y) < limit) return 0;
     if(Math.abs(y) >= Math.abs(x)) return y > 0 ? 9 : 3;
     return x > 0 ? 5 : 7;
   },
-  tilt: async function(axis){
-    checkAbort();
-    var r = sensorOf(0x22, 'เอียง'); if(!r) return axis === 0 ? sim.tx : sim.ty;
+  tilt: async function(axis, port){
+    checkAbort(); var sp = portSel(port);
+    var r = sensorAt(0x22, 'เอียง', sp); if(!r){ if(window.__vh && window.__vh.on()) window.__vh.need('t', sp); return axis === 0 ? sim.tx : sim.ty; }
     return r.H.sensors[r.p].v[axis];
   }
 };
 function normTarget(x){ x = String(x == null ? '' : x).toLowerCase(); return (x === '1' || x === '2') ? x : (x === 'both' || x === 'b' || x === '3') ? 'both' : null; }
 /* หาเซนเซอร์ในฮับที่เลือกอยู่ (ฮับที่ต่ออยู่เท่านั้น) คืน null ถ้าไม่ได้ต่อฮับที่เลือก (ใช้ค่าจำลอง) */
+/* v258: อ่านเซนเซอร์จากพอร์ตที่ระบุ (A B = ฮับ 1 · C D = ฮับ 2) */
+function portSel(x){ x = String(x == null ? '' : x).trim().toUpperCase(); return /^[ABCD]$/.test(x) ? x : ''; }
+function sensorAt(type, nm, port){
+  if(!port) return sensorOf(type, nm);
+  if(!hubs.some(function(h){ return h.connected; })) return null;
+  var H = (port === 'A' || port === 'B') ? abHub() : cdHub(), p = (port === 'A' || port === 'C') ? 1 : 2;
+  if(!H || !H.connected) throw new Error('ยังไม่ได้ต่อฮับของพอร์ต ' + port);
+  if(!H.sensors[p] || H.sensors[p].type !== type) throw new Error('ไม่พบเซนเซอร์' + nm + 'ที่พอร์ต ' + port);
+  return {H: H, p: p};
+}
 function sensorOf(type, nm){
   var list = selHubs().filter(function(H){ return H.connected; });
   if(!list.length) return null;
@@ -3933,10 +4187,10 @@ async function initPython(){
 }
 
 window.__wedoJoyApi = {bridge: bridge, sendMotor: sendMotor, fireKey: fireKey, sendBeep: sendBeep, toast: toast, running: function(){ return running; }};
-window.__wedoTest = {sm: function(p, w){ return sendMotor(p, w); }, bal: function(a, b){ return bridge.trim(a, b); }, run: function(v){ setRunning(v); }, trim: function(){ return JSON.stringify(trim); }, sim: function(){ return SIM; }, feed: function(port, type, bytes){ var H = hub; H.connected = true; if(!H.sensors[port] || H.sensors[port].type !== type) H.sensors[port] = {type: type, v: [type === 0x23 ? 10 : 0, 0], got: false, born: Date.now()}; var u = new Uint8Array([1, port].concat(bytes)); onValues(H, {target: {value: new DataView(u.buffer)}}); refreshConn(); }, tc: function(l){ return bridge.tiltcode(l); }, dc: function(){ return bridge.distance(); }, off: function(){ hub.connected = false; refreshConn(); }};
+window.__wedoTest = {bal3: function(a, b, q){ return bridge.trim(a, b, q); }, sm: function(p, w){ return sendMotor(p, w); }, bal: function(a, b){ return bridge.trim(a, b); }, run: function(v){ setRunning(v); }, trim: function(){ return JSON.stringify(trim); }, sim: function(){ return SIM; }, feed: function(port, type, bytes){ var H = hub; H.connected = true; if(!H.sensors[port] || H.sensors[port].type !== type) H.sensors[port] = {type: type, v: [type === 0x23 ? 10 : 0, 0], got: false, born: Date.now()}; var u = new Uint8Array([1, port].concat(bytes)); onValues(H, {target: {value: new DataView(u.buffer)}}); refreshConn(); }, tc: function(l){ return bridge.tiltcode(l); }, dc: function(){ return bridge.distance(); }, off: function(){ hub.connected = false; refreshConn(); }};
 function setRunning(v){
   running = v; try{ if(window.__vh) window.__vh.run(v); }catch(e){}
-  if(v){ trim[1] = 100; trim[2] = 100; }
+  if(v){ trim[1] = 100; trim[2] = 100; trimL = {A:100, B:100, C:100, D:100}; }
   $('btnRun').disabled = v || !py;
   $('btnStop').disabled = !v;
   if(v) setPyState('กำลังรัน…'); else setPyState(py ? 'พร้อมใช้งาน' : 'กำลังโหลดตัวแปลไพธอน…');
@@ -4024,7 +4278,10 @@ function updateRt(){
     el.hidden = !h;
   });
 }
-window.__sensInfo = function(){ var pd = findSensor(0x23), pt = findSensor(0x22), a = pd ? sensors[pd] : null, b = pt ? sensors[pt] : null, n = []; if(hub.connected && !pd) n.push('d'); if(hub.connected && !pt) n.push('t'); return {hub: !!hub.connected, d: a ? {port: pd, got: !!a.got, v: a.v[0], fail: !!a.fail, t: a.t || 0} : null, t: b ? {port: pt, got: !!b.got, code: b.code, x: b.v[0], y: b.v[1], fail: !!b.fail, t: b.t || 0} : null, missing: n}; };
+window.__portKind = function(p){ var H = p > 2 ? cdHub() : abHub(); if(!H || !H.connected) return null; if(p > 2) p -= 2; var t = H.sensors[p] && H.sensors[p].type; if(t === 0x23) return 'd'; if(t === 0x22) return 't'; if(H.portInfo[p] === IO_TYPE[1]) return 'm'; return ''; };
+window.__portVal = function(p){ var H = p > 2 ? cdHub() : abHub(); if(!H || !H.connected) return null; var s0 = H.sensors[p > 2 ? p - 2 : p]; return s0 ? {type: s0.type, v: s0.v, got: !!s0.got, code: s0.code} : null; };
+window.__hubOn = function(n){ var c = connHubs(); return !!c[n]; };
+window.__sensInfo = function(){ var cs = connHubs(), fd = function(ty){ for(var i = 0; i < cs.length; i++){ var q = findSensor(ty, cs[i]); if(q) return {H: cs[i], p: q, lp: q + i * 2}; } return null; }, xd = fd(0x23), xt = fd(0x22), pd = xd ? xd.lp : 0, pt = xt ? xt.lp : 0, a = xd ? xd.H.sensors[xd.p] : null, b = xt ? xt.H.sensors[xt.p] : null, n = []; if(hub.connected && !pd) n.push('d'); if(hub.connected && !pt) n.push('t'); return {hub: !!hub.connected, d: a ? {port: pd, got: !!a.got, v: a.v[0], fail: !!a.fail, t: a.t || 0} : null, t: b ? {port: pt, got: !!b.got, code: b.code, x: b.v[0], y: b.v[1], fail: !!b.fail, t: b.t || 0} : null, missing: n}; };
 function renderSensors(){
   if(sensRaf) return;
   sensRaf = requestAnimationFrame(function(){
@@ -4128,7 +4385,12 @@ function iconFor(t){ var i = ICON[t.t]; return typeof i === 'function' ? i(t) : 
 function PN(k, l, min, max, step, d, u){ return {k:k, l:l, t:'num', min:min, max:max, step:step, d:d, u:u || ''}; }
 function PO(k, l, o, d){ return {k:k, l:l, t:'opt', o:o, d:d}; }
 function PS(k, l, min, max, d){ return {k:k, l:l, t:'set', min:min, max:max, d:d}; }      /* ติ๊กหรือพิมพ์ได้หลายเลข */
+/* v259: มอเตอร์หลายตัวในบล็อกเดียว */
+function mportsOf(v){ return ['A', 'B', 'C', 'D'].filter(function(q){ return (v.ports || []).indexOf(q) >= 0; }); }
 function PX(k, l, o, d){ return {k:k, l:l, t:'mopt', o:o, d:d}; }                          /* ติ๊กได้หลายตัวเลือก */
+/* v253: ค่าเริ่มต้นของปุ่ม ⚪ ขาว / ⚫ ดำ สำหรับเดินตามเส้น */
+var LINE_W = [0, 1, 2, 3, 4], LINE_B = [5, 6, 7, 8, 9, 10];
+function lineName(a){ var k = (a || []).slice().sort(function(x, y){ return x - y; }).join(','); return k === LINE_W.join(',') ? '⚪ ขาว' : (k === LINE_B.join(',') ? '⚫ ดำ' : ''); }
 function setText(a){
   a = (a || []).slice().sort(function(x, y){ return x - y; });
   if(!a.length) return 'ไม่เลือก';
@@ -4149,6 +4411,13 @@ function rng(a, b){ var r = []; for(var k = a; k <= b; k++) r.push(k); return r;
 /* บล็อกที่บันทึกไว้แบบเก่า (ระยะ/ทิศเดียว) แปลงเป็นแบบหลายค่า */
 function legacyV(type, v){
   v = v || {};
+  if(v.port !== undefined && (v.port === 0 || v.port === 1 || v.port === 2 || v.port === '0' || v.port === '1' || v.port === '2')){ v = JSON.parse(JSON.stringify(v)); v.port = type === 'motor_off' && (v.port === 0 || v.port === '0') ? 'ALL' : portV(v.port); }
+  if(v.hub !== undefined){ v = JSON.parse(JSON.stringify(v)); delete v.hub; }
+  if((type === 'motor_this' || type === 'go' || type === 'turn') && v.m1 === undefined && v.pr !== undefined){ var v3 = JSON.parse(JSON.stringify(v)); v3.m1 = v.pr === 'CD' ? 'C' : 'A'; v3.m2 = v.pr === 'CD' ? 'D' : 'B'; delete v3.pr; v = v3; }
+  if((type === 'motor_on' || type === 'motor_off') && v.ports === undefined){
+    var q0 = v.port === undefined ? (type === 'motor_off' ? 'ALL' : 'A') : (v.port === 0 || v.port === '0' ? (type === 'motor_off' ? 'ALL' : 'AB') : portV(v.port));
+    var v2 = JSON.parse(JSON.stringify(v)); delete v2.port; v2.ports = q0 === 'ALL' ? ['A', 'B', 'C', 'D'] : String(q0).split(''); return v2;
+  }
   if((type === 'wait_near' || type === 'if_dist') && v.ds === undefined && (v.d !== undefined || v.mode !== undefined)){
     var d = v.d === undefined ? 4 : v.d, near = (v.mode === undefined ? 1 : v.mode) === 1;
     return {ds: near ? rng(0, type === 'wait_near' ? d : d - 1) : rng(d, 10)};
@@ -4162,35 +4431,43 @@ function tiltCond(dirs){
 }
 function PM(k, l, pre){ var p = PN(k, l, -100, 100, 10, 60, '%'); p.pre = pre; return p; }
 var FNAMES = [['A','A'],['B','B'],['C','C'],['D','D']];
-var PORTS = [['1',1], ['2',2], ['1+2',0]];
+var PORTS = [['A','A'], ['B','B'], ['A+B','AB']];   /* v248: C·D ขึ้นเมื่อมีฮับตัวที่ 2 (syncPorts) */
+var PAIRS = [['A·B','AB']];
+var PORTS_OFF = [['A','A'], ['B','B'], ['A+B','AB'], ['ทุกตัว','ALL']];
+function portV(p){ return {1:'A', 2:'B', 0:'AB', '1':'A', '2':'B', '0':'AB'}[p] || p; }
+function mA(v){ return (v && v.m1) || (v && v.pr === 'CD' ? 'C' : 'A'); }
+function mB(v){ return (v && v.m2) || (v && v.pr === 'CD' ? 'D' : 'B'); }
+function pairKw(v){ var q = mA(v) + mB(v); return q === 'AB' ? '' : ', ports="' + q + '"'; }
 function mcode(port, pw, sec){
-  var tail = sec === null ? '' : ', ' + sec;
-  return port === 0 ? 'motors(' + pw + ', ' + pw + tail + ')' : 'motor(' + port + ', ' + pw + tail + ')';
+  var tail = sec === null ? '' : ', ' + sec, q = portV(port);
+  if(q === 'AB' || q === 'CD') return 'motors(' + pw + ', ' + pw + tail + (q === 'CD' ? ', ports="CD"' : '') + ')';
+  return 'motor("' + q + '", ' + pw + tail + ')';
 }
 var JOYB = [['✕ (X)','X'],['○ (O)','O'],['□ (SQ)','SQ'],['△ (TRI)','TRI'],['L1','L1'],['R1','R1'],['L2','L2'],['R2','R2'],['↑ ขึ้น','UP'],['↓ ลง','DOWN'],['← ซ้าย','LEFT'],['→ ขวา','RIGHT'],['SHARE','SHARE'],['OPTIONS','OPTIONS']];
 var TILES = {
   start:{lab:'เริ่ม', col:C_START, p:[], code:function(){ return ''; }},
-  motor_this:{lab:'หมุนมอเตอร์', col:C_MOTOR, p:[PM('p1','มอเตอร์ 1 (− = ถอย)','1'), PM('p2','มอเตอร์ 2 (− = ถอย)','2'), PN('sec','นาน',0.5,30,0.5,2,'วิ'), PO('kick','กระตุกเริ่ม',[['ปิด',0],['เปิด',1]],0)],
+  motor_this:{lab:'หมุนมอเตอร์', col:C_MOTOR, p:[PM('p1','มอเตอร์ตัวที่ 1 (− = ถอย)','1'), PM('p2','มอเตอร์ตัวที่ 2 (− = ถอย)','2'), PN('sec','นาน',0.5,30,0.5,2,'วิ'), PO('kick','กระตุกเริ่ม',[['ปิด',0],['เปิด',1]],0)],
     code:function(v){
-      if(v.kick) return 'motors(' + v.p1 + ', ' + v.p2 + ', ' + v.sec + ', kick=True)';
-      if(v.p1 === v.p2) return 'motors(' + v.p1 + ', ' + v.p2 + ', ' + v.sec + ')';
-      if(v.p2 === 0) return 'motor(1, ' + v.p1 + ', ' + v.sec + ')';
-      if(v.p1 === 0) return 'motor(2, ' + v.p2 + ', ' + v.sec + ')';
-      return 'motors(' + v.p1 + ', ' + v.p2 + ', ' + v.sec + ')'; }},
-  motor_that:{lab:'หมุนทางซ้าย', col:C_MOTOR, p:[PO('port','พอร์ต',PORTS,1), PN('power','กำลัง',10,100,10,60,'%'), PN('sec','นาน',0.5,30,0.5,2,'วิ')],
+      var cd = v.pr === 'CD', kw = pairKw(v);
+      if(v.kick) return 'motors(' + v.p1 + ', ' + v.p2 + ', ' + v.sec + ', kick=True' + kw + ')';
+      if(v.p1 === v.p2) return 'motors(' + v.p1 + ', ' + v.p2 + ', ' + v.sec + kw + ')';
+      if(v.p2 === 0) return 'motor("' + mA(v) + '", ' + v.p1 + ', ' + v.sec + ')';
+      if(v.p1 === 0) return 'motor("' + mB(v) + '", ' + v.p2 + ', ' + v.sec + ')';
+      return 'motors(' + v.p1 + ', ' + v.p2 + ', ' + v.sec + kw + ')'; }},
+  motor_that:{lab:'หมุนทางซ้าย', col:C_MOTOR, p:[PO('port','พอร์ต',PORTS,'A'), PN('power','กำลัง',10,100,10,60,'%'), PN('sec','นาน',0.5,30,0.5,2,'วิ')],
     code:function(v){ return mcode(v.port, -v.power, v.sec); }},
-  motor_on:{lab:'เปิดมอเตอร์', col:C_MOTOR, p:[PO('port','พอร์ต',PORTS,1), PN('power','กำลัง',-100,100,10,60,'%')],
-    code:function(v){ return mcode(v.port, v.power, null); }},
-  motor_off:{lab:'หยุดมอเตอร์', col:C_MOTOR, p:[PO('port','พอร์ต',PORTS,0)],
-    code:function(v){ return v.port === 0 ? 'stop()' : 'stop(' + v.port + ')'; }},
+  motor_on:{lab:'เปิดมอเตอร์', col:C_MOTOR, p:[PX('ports','มอเตอร์ (ติ๊กได้หลายตัว)',[['A','A'],['B','B'],['C','C'],['D','D']],['A']), PN('power','กำลัง',-100,100,10,60,'%')],
+    code:function(v){ var ps = mportsOf(v); if(!ps.length) return '# ไม่ได้เลือกมอเตอร์'; if(ps.join('') === 'AB' || ps.join('') === 'CD') return 'motors(' + v.power + ', ' + v.power + (ps[0] === 'C' ? ', ports="CD"' : '') + ')'; var L = ps.map(function(q){ return 'motor("' + q + '", ' + v.power + ')'; }); return L.length === 1 ? L[0] : L; }},
+  motor_off:{lab:'หยุดมอเตอร์', col:C_MOTOR, p:[PX('ports','มอเตอร์ (ติ๊กได้หลายตัว)',[['A','A'],['B','B'],['C','C'],['D','D']],['A','B','C','D'])],
+    code:function(v){ var ps = mportsOf(v); if(!ps.length) return '# ไม่ได้เลือกมอเตอร์'; if(ps.length === 4) return 'stop()'; var L = ps.map(function(q){ return 'stop("' + q + '")'; }); return L.length === 1 ? L[0] : L; }},
   func:{lab:'ฟังก์ชัน', col:C_FUNC, p:[PO('name','ชื่อ',FNAMES,'A')], code:function(){ return ''; }},
   call:{lab:'เรียกฟังก์ชัน', col:C_FUNC, p:[PO('name','ชื่อ',FNAMES,'A')], code:function(v){ return 'fn_' + v.name + '()'; }},
   go:{lab:'เดินไปเรื่อยๆ', col:C_MOTOR, p:[PO('dir','ทิศ',[['เดินหน้า',1],['ถอยหลัง',-1]],1), PN('power','กำลัง',10,100,10,60,'%'), PO('kick','กระตุกเริ่ม',[['ปิด',0],['เปิด',1]],0)],
-    code:function(v){ return 'motors(' + (v.power * v.dir) + ', ' + (-v.power * v.dir) + (v.kick ? ', kick=True' : '') + ')'; }},
+    code:function(v){ return 'motors(' + (v.power * v.dir) + ', ' + (-v.power * v.dir) + (v.kick ? ', kick=True' : '') + pairKw(v) + ')'; }},
   turn:{lab:'เลี้ยว', col:C_MOTOR, p:[PO('dir','ทิศ',[['ซ้าย',1],['ขวา',-1]],1), PN('power','กำลัง',10,100,10,60,'%'), (function(q){ q.dec = 2; return q; })(PN('sec','นาน',0.1,10,0.1,0.4,'วิ'))],
-    code:function(v){ var q = v.power * v.dir; return 'motors(' + q + ', ' + q + ', ' + v.sec + ')'; }},
-  balance:{lab:'สมดุล', col:C_MOTOR, p:[PN('a','พอร์ต 1',50,120,5,100,'%'), PN('b','พอร์ต 2',50,120,5,90,'%')],
-    code:function(v){ return 'balance(' + v.a + ', ' + v.b + ')'; }},
+    code:function(v){ var q = v.power * v.dir; return 'motors(' + q + ', ' + q + ', ' + v.sec + pairKw(v) + ')'; }},
+  balance:{lab:'สมดุล', col:C_MOTOR, p:[(function(q){ q.pre = '1'; return q; })(PN('a','มอเตอร์ตัวที่ 1',50,120,5,100,'%')), (function(q){ q.pre = '2'; return q; })(PN('b','มอเตอร์ตัวที่ 2',50,120,5,90,'%'))],
+    code:function(v){ var q = mA(v) + mB(v); if(mA(v) === mB(v)) return 'raise ValueError("บล็อก สมดุล: มอเตอร์ตัวที่ 1 และตัวที่ 2 ต้องเป็นคนละพอร์ต")'; return 'balance(' + v.a + ', ' + v.b + (q === 'AB' ? '' : ', ports="' + q + '"') + ')'; }},
   led:{lab:'ไฟฮับ', col:C_SHOW, p:[PO('color','สี',LED_COLORS,'#00dd44')],
     code:function(v){ var c = String(v.color); return 'led(' + parseInt(c.slice(1,3),16) + ', ' + parseInt(c.slice(3,5),16) + ', ' + parseInt(c.slice(5,7),16) + ')'; }},
   beep:{lab:'เสียง', col:C_SHOW, p:[PO('f','โน้ต',[['โด',262],['มี',330],['ซอล',392],['โดสูง',523]],392), PN('sec','นาน',0.1,2,0.1,0.3,'วิ')],
@@ -4201,13 +4478,13 @@ var TILES = {
     code:function(v){ return 'wait(' + v.sec + ')'; }},
   wait_tilt:{lab:'รอจนเอียง', col:C_SENSE, p:[PX('dirs','ทาง (ติ๊กได้หลายทาง)',[['ซ้าย','x-'],['ขวา','x+'],['หน้า','y+'],['หลัง','y-']],['x+'])],
     code:function(v){ if(!(v.dirs || []).length) return '# ไม่ได้เลือกทิศ จึงข้ามการรอ'; return 'wait_tilt((' + v.dirs.map(function(d){ return '"' + d + '"'; }).join(', ') + (v.dirs.length === 1 ? ',' : '') + '))'; }},
-  wait_near:{lab:'รอจนเห็น', col:C_SENSE, p:[PS('ds','ระยะ 0 = ใกล้สุด 10 = ไกลสุด',0,10,[0,1,2,3,4])],
+  wait_near:{lab:'รอจนเห็น', col:C_SENSE, p:[PS('ds','ระยะที่เห็น',0,10,[0,1,2,3,4])],
     code:function(v){ if(!(v.ds || []).length) return '# ไม่ได้เลือกระยะ จึงข้ามการรอ'; return 'wait_distance((' + v.ds.join(', ') + (v.ds.length === 1 ? ',' : '') + '))'; }},
   loop:{lab:'วนซ้ำ', col:C_CTRL, p:[PN('n','จำนวน',2,30,1,3,' รอบ')], open:true, pair:true,
     code:function(v, depth){ return 'for ' + ['i','j','k','m'][Math.min(depth, 3)] + ' in range(' + v.n + '):'; }},
   forever:{lab:'วนตลอด', col:C_CTRL, p:[], open:true, pair:true, code:function(){ return 'while True:'; }},
   endloop:{lab:'จบวน', col:C_CTRL, p:[], close:true, code:function(){ return ''; }},
-  if_dist:{lab:'ถ้า Motion Sensor', col:C_FLOW, p:[PS('ds','ระยะ 0 = ใกล้สุด 10 = ไกลสุด',0,10,[0,1,2,3])], open:true, pair:'if',
+  if_dist:{lab:'ถ้า Motion Sensor', col:C_FLOW, p:[PS('ds','ระยะที่เห็น',0,10,[0,1,2,3])], open:true, pair:'if',
     code:function(v){ if(!(v.ds || []).length) return 'if False:'; return 'if distance() in (' + (v.ds || []).join(', ') + (v.ds && v.ds.length === 1 ? ',' : '') + '):'; }},
   if_tilt:{lab:'ถ้าเอียง', col:C_FLOW, p:[PX('dirs','ทาง (ติ๊กได้หลายทาง)',[['ซ้าย','x-'],['ขวา','x+'],['หน้า','y+'],['หลัง','y-']],['x+'])], open:true, pair:'if',
     code:function(v){ return 'if ' + tiltCond(v.dirs) + ':'; }},
@@ -4225,22 +4502,24 @@ var TILES = {
   else:{lab:'ไม่งั้น', col:C_FLOW, p:[], mid:true, code:function(){ return ''; }},
   endif:{lab:'จบถ้า', col:C_FLOW, p:[], close:true, code:function(){ return ''; }}
 };
-/* ทุกบล็อกที่สั่งฮับมีตัวเลือก "ฮับ" (ตามที่เลือก / ฮับ 1 / ฮับ 2 / ทั้งสอง) และมีบล็อก "เลือกฮับ" ตั้งทั้งโปรแกรม */
-var HUBOPTS = [['ตามที่เลือก','a'],['ฮับ 1','1'],['ฮับ 2','2'],['ทั้งสอง','both']];
-TILES.use_hub = {lab:'เลือกฮับ', col:C_CTRL, p:[PO('t','สั่งฮับ',[['ทั้งสอง','both'],['ฮับ 1','1'],['ฮับ 2','2'],['ตามที่เลือกบนหน้าจอ','a']],'both')],
-  code:function(v){ return 'use_hub("' + (v.t || 'both') + '")'; }};
-['motor_this','go','turn','motor_on','motor_off','balance','led','beep','wait_near','wait_tilt'].forEach(function(id){
-  var d = TILES[id], orig = d.code;
-  d.p = d.p.concat([PO('hub','ใช้กับ',HUBOPTS,'a')]);
+/* v248: บล็อกขับ 2 มอเตอร์เลือกคู่ A·B หรือ C·D (ตัวเลือกขึ้นเมื่อมีฮับตัวที่ 2) */
+var MSEL = [['A','A'],['B','B'],['C','C'],['D','D']];
+if(TILES.balance) TILES.balance.p = TILES.balance.p.concat([PO('m1', 'มอเตอร์ตัวที่ 1', MSEL, 'A'), PO('m2', 'มอเตอร์ตัวที่ 2', MSEL, 'B')]);
+['motor_this', 'go', 'turn'].forEach(function(id){ var d = TILES[id]; if(!d) return; d.p = d.p.concat([PO('m1', 'มอเตอร์ตัวที่ 1', MSEL, 'A'), PO('m2', 'มอเตอร์ตัวที่ 2', MSEL, 'B')]); var o2 = d.code; d.code = function(v, depth){ if(mA(v) === mB(v)) return 'raise ValueError("บล็อก ' + d.lab + ': มอเตอร์ตัวที่ 1 และตัวที่ 2 ต้องเป็นคนละพอร์ต")'; return o2(v, depth); }; });
+/* v258: บล็อก Motion/Tilt Sensor เลือกพอร์ตได้ */
+var SPORTS = [['อัตโนมัติ','AUTO'], ['A','A'], ['B','B'], ['C','C'], ['D','D']];
+['wait_near', 'if_dist', 'wait_tilt', 'if_tilt'].forEach(function(id){
+  var d = TILES[id]; if(!d) return; var orig = d.code;
+  d.p = d.p.concat([PO('sp', 'พอร์ตเซนเซอร์', SPORTS, 'AUTO')]);
   d.code = function(v, depth){
-    var r = orig(v, depth); if(!v.hub || v.hub === 'a') return r;
-    return ['hub_only("' + v.hub + '")'].concat(Array.isArray(r) ? r : [r], ['hub_only("")']);
+    var r = orig(v, depth), sp = v.sp; if(!sp || sp === 'AUTO' || typeof r !== 'string' || r.charAt(0) === '#') return r; var q = '"' + sp + '"';
+    return r.replace(/^wait_distance\((.*)\)$/, 'wait_distance($1, ' + q + ')').replace(/distance\(\)/g, 'distance(' + q + ')').replace(/^wait_tilt\((.*)\)$/, 'wait_tilt($1, ' + q + ')').replace(/tilt_([xy])\(\)/g, 'tilt_$1(' + q + ')');
   };
 });
 var TABS = [
   {id:'m', lab:'มอเตอร์', col:C_MOTOR, items:['motor_this','go','turn','motor_on','motor_off','balance']},
   {id:'s', lab:'ไฟ/เสียง', col:C_SHOW, items:['led','beep','sfx']},
-  {id:'f', lab:'ควบคุม', col:C_FLOW, items:['start','use_hub','wait','wait_near','wait_tilt','loop','forever','if_dist','if_tilt']},
+  {id:'f', lab:'ควบคุม', col:C_FLOW, items:['start','wait','wait_near','wait_tilt','loop','forever','if_dist','if_tilt']},
   {id:'j', lab:'🎮 จอย', col:C_SENSE, items:['joy_drive','if_joy','wait_joy','forever','loop','wait']},
   {id:'fn', lab:'ฟังก์ชัน', col:C_FUNC, items:['func','call']}
 ];
@@ -4254,7 +4533,53 @@ function makeGroup(key){
   if(d.pair) return [newTile(key), newTile('endloop')];
   return [newTile(key)];
 }
-function snap(){ return JSON.stringify({rows:S.rows, pos:S.pos}); }
+function snap(){ return JSON.stringify({rows:S.rows, pos:S.pos, links:linkPairs()}); }
+/* ---------- v233: เส้นเชื่อมแถว (row.next = แถวที่ต่อจากท้ายแถวนี้) ---------- */
+function linkPairs(){ var L = []; S.rows.forEach(function(r, a){ (r.next || []).forEach(function(t){ var b = S.rows.indexOf(t); if(b >= 0 && b !== a) L.push([a, b]); }); }); return L; }
+function applyLinks(L){ S.rows.forEach(function(r){ r.next = []; }); (L || []).forEach(function(p){ var a = S.rows[p[0]], b = S.rows[p[1]]; if(a && b && a !== b && !isHead(b[0].t) && !incomingOf(b)) a.next.push(b); }); }
+function incomingOf(row){ for(var k = 0; k < S.rows.length; k++){ if((S.rows[k].next || []).indexOf(row) >= 0) return S.rows[k]; } return null; }
+function pruneLinks(){ var seen = []; S.rows.forEach(function(r){ r.next = (r.next || []).filter(function(t){ if(t === r || S.rows.indexOf(t) < 0 || !t.length || isHead(t[0].t) || seen.indexOf(t) >= 0) return false; seen.push(t); return true; }); }); }
+function reaches(from, to){ var st = [from], vis = []; while(st.length){ var x = st.pop(); if(x === to) return true; if(vis.indexOf(x) >= 0) continue; vis.push(x); (x.next || []).forEach(function(n){ st.push(n); }); } return false; }
+function activeRows(){ var act = [], st = []; S.rows.forEach(function(r){ if(isHead(r[0].t)) st.push(r); }); while(st.length){ var x = st.pop(); if(act.indexOf(x) >= 0) continue; act.push(x); (x.next || []).forEach(function(n){ st.push(n); }); } return act; }
+function relink(oldR, newR){ newR.next = oldR.next || []; S.rows.forEach(function(r){ r.next = (r.next || []).map(function(t){ return t === oldR ? newR : t; }); }); }
+/* ลำดับบล็อกตามเส้น: ต่อเส้นเดียว = ต่อกันเป็นลำดับ · หลายเส้น = แยกทำพร้อมกัน (together) */
+function chainEntries(row, vis, bdefs, trace){
+  var out = []; vis = vis || [];
+  var r = row;
+  while(r && vis.indexOf(r) < 0){
+    vis.push(r); var ri = S.rows.indexOf(r);
+    r.forEach(function(t, i){ out.push({t:t, r:ri, i:i}); });
+    var nx = (r.next || []).filter(function(n){ return vis.indexOf(n) < 0; });
+    if(nx.length === 1){ r = nx[0]; continue; }
+    if(nx.length > 1){
+      var names = nx.map(function(n){ BRN++; var nm = 'branch_' + BRN, l = rowLinesE(chainEntries(n, vis, bdefs, trace), trace); if(!l.length) l = ['pass'];
+        bdefs.push('def ' + nm + '():\n' + l.map(function(x){ return '    ' + x; }).join('\n') + '\n'); return nm; });
+      out.push({par:names});
+    }
+    break;
+  }
+  return out;
+}
+var BRN = 0;
+function rowLinesE(ents, trace){
+  var out = [], stack = [];
+  function put(l){ var pre = ''; for(var k = 0; k < stack.length; k++) pre += '    '; out.push(pre + l); if(stack.length) stack[stack.length-1].has = true; }
+  var lastR = -1;
+  ents.forEach(function(e){
+    if(e.par){ put('together(' + e.par.join(', ') + ')'); return; }
+    var t = e.t, d = TILES[t.t]; if(!d) return;
+    if(isHead(t.t)){ if(trace && e.r !== lastR) put('hl(' + e.r + ', 0)'); lastR = e.r; return; }
+    lastR = e.r;
+    if(d.close){ if(stack.length){ if(!stack[stack.length-1].has) put('pass'); stack.pop(); if(stack.length) stack[stack.length-1].has = true; } return; }
+    if(d.mid){ if(stack.length){ if(!stack[stack.length-1].has) put('pass'); stack.pop(); put('else:'); stack.push({has:false}); } return; }
+    if(trace) put('hl(' + e.r + ', ' + e.i + ')');
+    var c = d.code(t.v, stack.length);
+    (Array.isArray(c) ? c : [c]).forEach(put);
+    if(d.open) stack.push({has:false});
+  });
+  while(stack.length){ if(!stack[stack.length-1].has) put('pass'); stack.pop(); }
+  return out;
+}
 function normalize(rows, pos){
   var R = [], P = [];
   (rows || []).forEach(function(r, k){
@@ -4277,7 +4602,7 @@ function normalize(rows, pos){
   if(!R.length){ R = [[newTile('start')]]; P = [{x:1.5, y:1.5}]; }
   return {rows:R, pos:P};
 }
-function restore(js){ var o = JSON.parse(js), n = normalize(o.rows, o.pos); S.rows = n.rows; S.pos = n.pos; }
+function restore(js){ var o = JSON.parse(js), n = normalize(o.rows, o.pos); S.rows = n.rows; S.pos = n.pos; applyLinks(o.links); }
 function fontPx(){ var st = $('wtStage'); return st ? (parseFloat(getComputedStyle(st).fontSize) || 13) : 13; }
 
 function groupEnd(row, i){
@@ -4293,7 +4618,7 @@ function groupEnd(row, i){
 
 function chainOrder(){
   var idx = [];
-  S.rows.forEach(function(r, k){ if(r[0].t === 'start' && r.length > 1) idx.push(k); });
+  S.rows.forEach(function(r, k){ if(r[0].t === 'start' && (r.length > 1 || (r.next && r.next.length))) idx.push(k); });
   idx.sort(function(a, b){ return (S.pos[a].y - S.pos[b].y) || (S.pos[a].x - S.pos[b].x); });
   return idx;
 }
@@ -4370,7 +4695,7 @@ var BLOCK_EXAMPLES = [
     [ T('motor_this',{port:2,power:-60,sec:5}), T('beep',{f:523,sec:0.3}) ] ]; }}
 ];
 function generateFromBlocks(trace){
-  var defs = [], seen = {}, called = {};
+  var defs = [], seen = {}, called = {}; BRN = 0; var BDEFS = []; pruneLinks();
   S.rows.forEach(function(r){ r.forEach(function(t){ if(t.t === 'call') called[t.v.name] = true; }); });
   var fidx = [];
   S.rows.forEach(function(r, k){ if(r[0].t === 'func') fidx.push(k); });
@@ -4378,12 +4703,13 @@ function generateFromBlocks(trace){
   fidx.forEach(function(k){
     if(S.rows[k].length < 2) return;
     var nm = S.rows[k][0].v.name; seen[nm] = true;
-    var l = rowLines(S.rows[k], trace ? k : undefined); if(!l.length) l = ['pass'];
+    var l = rowLinesE(chainEntries(S.rows[k], [], BDEFS, trace), trace); if(!l.length) l = ['pass'];
     defs.push('def fn_' + nm + '():\n' + l.map(function(x){ return '    ' + x; }).join('\n') + '\n');
   });
   Object.keys(called).forEach(function(nm){ if(!seen[nm]) defs.push('def fn_' + nm + '():\n    pass\n'); });
   var order = chainOrder();
-  var parts = order.map(function(k){ return rowLines(S.rows[k], trace ? k : undefined); });
+  var parts = order.map(function(k){ return rowLinesE(chainEntries(S.rows[k], [], BDEFS, trace), trace); });
+  defs = defs.concat(BDEFS);
   var head = defs.length ? defs.join('\n') + '\n' : '';
   if(!parts.length) return head;
   if(parts.length === 1) return head + parts[0].join('\n') + '\n';
@@ -4391,6 +4717,9 @@ function generateFromBlocks(trace){
   return head + pd.join('\n') + '\ntogether(' + parts.map(function(_, i){ return 'program_' + (i + 1); }).join(', ') + ')\n';
 }
 function saveBlocks(){ try{ store('wedo.tiles2', snap()); }catch(e){} }
+window.__blk = {S: function(){ return S; }, TABS: function(){ return TABS; }, PORTS: function(){ return PORTS; }, PAIRS: function(){ return PAIRS; }, T: T, newTile: newTile, normalize: normalize, changed: function(){ changed(); }, gen: function(){ return genCode; }};
+/* v255: ป้ายพอร์ตบนบล็อก Motion / Tilt Sensor อัปเดตเองตามที่เสียบจริงหรือในฮับจำลอง */
+setInterval(function(){ if(!window.__vhWhere) return; [].forEach.call(document.querySelectorAll('.pb.sp[data-sk]'), function(b){ var wh = window.__vhWhere(b.dataset.sk), fx = b.dataset.sp, t = fx || (wh.length ? wh.join('·') : '?'), bad = fx ? wh.indexOf(fx) < 0 : !wh.length; if(b.textContent !== t) b.textContent = t; if(b.classList.contains('none') !== bad) b.classList.toggle('none', bad); }); }, 400);
 window.__blocksIO = {get: snap, set: function(js){ try{ restore(js); hist = []; fut = []; S.sel = null; changed(); }catch(e){} }};
 
 function loadBlockExample(i){
@@ -4410,12 +4739,17 @@ function chipsHtml(t){
   var d = TILES[t.t], chips = '', badge = '';
   d.p.forEach(function(p){
     var v = t.v[p.k];
-    if(p.k === 'hub'){ if(v && v !== 'a') chips += '<span class="ch hubch">' + (v === 'both' ? 'ฮับ 1+2' : 'ฮับ ' + v) + '</span>'; return; }
+    if(p.k === 'pr'){ if(v === 'CD') chips += '<span class="ch hubch">C·D</span>'; return; }
+    if(p.k === 'sp') return;
+    if(p.k === 'm1'){ badge = '<span class="pb">' + mA(t.v) + '·' + mB(t.v) + '</span>'; return; }
+    if(p.k === 'm2') return;
+    if(p.k === 'ports'){ var mp = mportsOf(t.v); badge = '<span class="pb">' + (mp.length === 4 ? 'ABCD' : (mp.join('·') || '?')) + '</span>'; return; }
     if(p.k === 'port'){ var o = p.o.filter(function(x){ return x[1] === v; })[0]; badge = '<span class="pb">' + esc(o ? o[0] : v) + '</span>'; }
+    if(p.k === 'ds' || p.k === 'dirs'){ var sk = p.k === 'ds' ? 'd' : 't', wh = window.__vhWhere ? window.__vhWhere(sk) : [], fx = t.v.sp && t.v.sp !== 'AUTO' ? t.v.sp : ''; badge = '<span class="pb sp' + ((fx ? wh.indexOf(fx) >= 0 : wh.length) ? '' : ' none') + (fx ? ' fx' : '') + '" data-sk="' + sk + '"' + (fx ? ' data-sp="' + fx + '"' : '') + ' title="พอร์ต' + (sk === 'd' ? ' Motion Sensor' : ' Tilt Sensor') + '">' + (fx ? fx : (wh.length ? wh.join('·') : '?')) + '</span>'; }
     else if(p.k === 'color') chips += '<span class="ch sw" style="background:' + v + '"></span>';
-    else if(p.t === 'set') chips += '<span class="ch">' + esc(p.k === 'ds' ? 'ระยะ ' : '') + esc(setText(v)) + '</span>';
+    else if(p.t === 'set'){ if(p.k === 'ds'){ var lo9 = (v || []).filter(function(x){ return +x < 10; }), h10 = (v || []).some(function(x){ return +x === 10; }); chips += '<span class="ch">' + esc((lo9.length ? 'เห็น ' + setText(lo9) : '') + (lo9.length && h10 ? ' · ' : '') + (h10 ? '10 ไม่เห็น' : '') || 'ไม่เลือก') + '</span>'; } else chips += '<span class="ch">' + esc(setText(v)) + '</span>'; }
     else if(p.t === 'mopt') chips += '<span class="ch">' + esc((v || []).map(function(x){ var o = p.o.filter(function(q){ return q[1] === x; })[0]; return o ? o[0] : x; }).join(', ') || 'ไม่เลือก') + '</span>';
-    else if(p.t === 'num') chips += '<span class="ch' + (p.min < 0 ? (v < 0 ? ' neg' : ' pos') : '') + '">' + (p.pre ? p.pre + ': ' : '') + sgn(p, v) + esc(p.u) + '</span>';
+    else if(p.t === 'num') chips += '<span class="ch' + (p.min < 0 ? (v < 0 ? ' neg' : ' pos') : '') + '">' + (p.pre ? ((p.pre === '1' || p.pre === '2') ? ({1: mA(t.v), 2: mB(t.v)})[p.pre] : p.pre) + ': ' : '') + sgn(p, v) + esc(p.u) + '</span>';
     else{ var o2 = p.o.filter(function(x){ return x[1] === v; })[0]; chips += '<span class="ch">' + esc(o2 ? o2[0] : v) + '</span>'; }
   });
   return {chips:chips, badge:badge};
@@ -4450,6 +4784,65 @@ function drawSeq(row, r, from, inner){
   return [h, i];
 }
 
+/* วาดเส้นเชื่อมแบบมุมฉาก (ท้ายแถว → หัวแถวถัดไป) · สีต่างกันเมื่อแยกหลายสาย */
+var WCOL = ['#E0107E', '#2FA04E', '#3D8BFF', '#FF8A2A', '#7B4BDB'];
+function hpos(el, st){ var a = el.getBoundingClientRect(), b = st.getBoundingClientRect(); return {x:a.left + a.width / 2 - b.left, y:a.top + a.height / 2 - b.top}; }
+function wpath(p, q, k){
+  k = k || 0; var g = 14 + k * 8, x1 = p.x + g, x2 = q.x - 14 - k * 4;
+  if(x2 >= x1 && Math.abs(q.y - p.y) < 2) return 'M' + p.x + ' ' + p.y + 'H' + q.x;
+  if(x2 >= x1) return 'M' + p.x + ' ' + p.y + 'H' + ((x1 + x2) / 2) + 'V' + q.y + 'H' + q.x;
+  var my = q.y > p.y ? Math.min(q.y - 26, p.y + 60) : q.y + 26; if(q.y > p.y && my < p.y + 20) my = (p.y + q.y) / 2; my += k * 8;
+  return 'M' + p.x + ' ' + p.y + 'H' + x1 + 'V' + my + 'H' + x2 + 'V' + q.y + 'H' + q.x;
+}
+function drawWires(tmp){
+  var st = $('wtStage'), sv = $('wtWires'); if(!st || !sv) return;
+  sv.setAttribute('width', st.scrollWidth); sv.setAttribute('height', st.scrollHeight);
+  var h = '';
+  S.rows.forEach(function(r, a){
+    var nx = r.next || []; if(!nx.length) return;
+    var oe = st.querySelector('[data-wout="' + a + '"]'); if(!oe) return; var p = hpos(oe, st);
+    nx.forEach(function(t, k){ var b = S.rows.indexOf(t), ie = st.querySelector('[data-win="' + b + '"]'); if(!ie) return; var q = hpos(ie, st), d = wpath(p, q, nx.length > 1 ? k : 0), c = nx.length > 1 ? WCOL[k % WCOL.length] : WCOL[0];
+      h += '<path class="wh" d="' + d + '" data-wire="' + a + ',' + b + '"/><path class="wl" d="' + d + '" stroke="' + c + '"/>'; });
+  });
+  if(tmp) h += '<path class="wl tmp" d="M' + tmp.p.x + ' ' + tmp.p.y + 'L' + tmp.q.x + ' ' + tmp.q.y + '"/>';
+  sv.innerHTML = h;
+}
+function wireMove(ev){
+  var st = $('wtStage'), oe = st && st.querySelector('[data-wout="' + PT.r + '"]'); if(!oe) return;
+  var b = st.getBoundingClientRect(); PT.moved = true;
+  drawWires({p:hpos(oe, st), q:{x:ev.clientX - b.left, y:ev.clientY - b.top}});
+  st.querySelectorAll('.chain.wtgt').forEach(function(e){ e.classList.remove('wtgt'); });
+  var el = document.elementFromPoint(ev.clientX, ev.clientY), ch = el && el.closest && el.closest('#wtStage .chain'); if(ch && +ch.dataset.chain !== PT.r) ch.classList.add('wtgt');
+}
+function tryLink(src, dst, quiet){
+  if(!src || !dst || src === dst) return false;
+  if(isHead(dst[0].t)){ if(!quiet) toast('ต่อเส้นเข้าแถวที่มีบล็อก “เริ่ม” หรือ “ฟังก์ชัน” ไม่ได้', 'err', 2200); return false; }
+  if(incomingOf(dst)){ if(!quiet) toast('แถวนี้มีเส้นต่อเข้ามาแล้ว (แตะเส้นเดิมเพื่อตัดก่อน)', 'err', 2400); return false; }
+  if(reaches(dst, src)){ if(!quiet) toast('ต่อแบบนี้จะวนกลับมาที่เดิม ใช้บล็อก “วนซ้ำ” แทน', 'err', 2400); return false; }
+  src.next = (src.next || []).concat([dst]); return true;
+}
+function wireEnd(ev, p){
+  var st = $('wtStage'); if(st) st.querySelectorAll('.chain.wtgt').forEach(function(e){ e.classList.remove('wtgt'); });
+  var el = document.elementFromPoint(ev.clientX, ev.clientY), ch = el && el.closest && el.closest('#wtStage .chain');
+  if(!ch){ drawWires(); if(!p.moved) toast('ลากจุดวงกลมนี้ไปปล่อยบนแถวบล็อกที่อยากให้ทำต่อ', '', 2400); return; }
+  var src = S.rows[p.r], dst = S.rows[+ch.dataset.chain];
+  hist.push(snap()); if(hist.length > 80) hist.shift(); fut = [];
+  if(tryLink(src, dst)){ changed(); toast((src.next.length > 1 ? 'แยกสายแล้ว: ทุกสายทำงานพร้อมกัน' : 'ต่อเส้นแล้ว: ทำต่อจากท้ายแถวนั้น'), 'ok', 1800); }
+  else { hist.pop(); drawWires(); }
+}
+/* วางแถวใหม่ใกล้จุดท้ายแถวที่ยังไม่มีเส้น → ต่อให้อัตโนมัติ */
+function autoLink(row){
+  if(!row || !row.length || isHead(row[0].t) || incomingOf(row)) return false;
+  var st = $('wtStage'), ri = S.rows.indexOf(row), ie = st && st.querySelector('[data-win="' + ri + '"]'); if(!ie) return false;
+  var q = hpos(ie, st), f = fontPx(), best = null, bd = 12 * f, act = activeRows(); /* แถวใหม่ที่วางถัดลงมาใต้ปลายแถว (ไม่ไกลเกิน ~10 ตัวอักษร) */
+  S.rows.forEach(function(r, a){
+    if(r === row || (r.next || []).length || act.indexOf(r) < 0) return;
+    var oe = st.querySelector('[data-wout="' + a + '"]'); if(!oe) return; var p = hpos(oe, st), dd = Math.hypot(p.x - q.x, p.y - q.y); if(q.y < p.y + 1.5 * f) return;
+    if(dd < bd){ bd = dd; best = r; }
+  });
+  if(best && tryLink(best, row, true)){ changed(); toast('ต่อเส้นให้อัตโนมัติแล้ว', 'ok', 1400); return true; }
+  return false;
+}
 function sizeStage(){
   var st = $('wtStage'), sc = $('wtScroll'); if(!st || !sc || !sc.clientWidth) return;
   var mr = 0, mb = 0;
@@ -4472,9 +4865,10 @@ function layoutStack(){
 }
 function drawTiles(scrollSel){
   var st = $('wtStage'); if(!st) return;
-  st.innerHTML = S.rows.map(function(row, r){
-    var p = S.pos[r], loose = !isHead(row[0].t);
-    return '<div class="chain' + (loose ? ' loose' : '') + '" data-chain="' + r + '" style="left:' + p.x + 'em;top:' + p.y + 'em"><div class="seq">' + drawSeq(row, r, 0, false)[0] + '</div>' +
+  var ACT = activeRows();
+  st.innerHTML = '<svg class="wires" id="wtWires" aria-hidden="true"></svg>' + S.rows.map(function(row, r){
+    var p = S.pos[r], loose = ACT.indexOf(row) < 0, head = isHead(row[0].t), inc = !head && incomingOf(row);
+    return '<div class="chain' + (loose ? ' loose' : '') + (inc ? ' linked' : '') + '" data-chain="' + r + '" style="left:' + p.x + 'em;top:' + p.y + 'em"><div class="seq">' + (head ? '' : '<span class="win' + (inc ? ' on' : '') + '" data-win="' + r + '" aria-hidden="true"></span>') + drawSeq(row, r, 0, false)[0] + '<span class="wout' + ((row.next || []).length ? ' on' : '') + '" data-wout="' + r + '" role="button" aria-label="ลากเส้นจากท้ายแถวนี้ไปต่อแถวอื่น" title="ลากไปต่อแถวอื่น"></span></div>' +
       (loose ? '<div class="lz">ยังไม่ต่อกับ “เริ่ม” จึงไม่ทำงาน</div>' : '') + '</div>';
   }).join('') + '<div class="snapmark" id="snapMark" hidden></div>';
   $('wtTabs').innerHTML = TABS.map(function(tb){
@@ -4486,7 +4880,7 @@ function drawTiles(scrollSel){
     var d = TILES[k], t = newTile(k);
     return '<div class="pl' + (isHead(k) ? ' hatp' : '') + '" data-add="' + k + '" style="--c:' + d.col + '" role="button" tabindex="0" aria-label="เพิ่มบล็อก ' + esc(d.lab) + '">' + iconFor(t) + '<span>' + esc(d.lab) + '</span></div>';
   }).join('');
-  sizeStage(); paintHl();
+  sizeStage(); paintHl(); drawWires();
   if(scrollSel){ var el = st.querySelector('.tl.sel'); if(el){ try{ el.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){} } }
 }
 
@@ -4501,6 +4895,7 @@ function drawPop(){
   var d = TILES[t.t];
   var h = '<div class="pt" style="--c:' + d.col + '">' + esc(d.lab) + '</div>';
   d.p.forEach(function(p){
+    if(p.k === 'pr' && PAIRS.length < 2 && (t.v.pr || 'AB') === 'AB') return;
     h += '<div class="pr"><span class="pl2">' + esc(p.l) + '</span>';
     if(p.t === 'num'){
       var fb = function(d, st, lab){ return '<button type="button" class="pbtn' + (d > 0 ? ' plus' : '') + (st ? ' fine' : '') + '" data-pk="' + p.k + '" data-d="' + d + '"' + (st ? ' data-st="' + st + '"' : '') + ' aria-label="' + (d > 0 ? 'เพิ่ม ' : 'ลด ') + esc(p.l) + (st ? ' ' + st : '') + '">' + lab + '</button>'; };
@@ -4508,8 +4903,8 @@ function drawPop(){
       else h += '<span class="pn"><button type="button" class="pbtn" data-pk="' + p.k + '" data-d="-1" aria-label="ลด ' + esc(p.l) + '">−</button>' + numIn(p, t.v[p.k]) + '<button type="button" class="pbtn plus" data-pk="' + p.k + '" data-d="1" aria-label="เพิ่ม ' + esc(p.l) + '">+</button></span>';
     }else if(p.t === 'set'){
       var cur = t.v[p.k] || [];
-      h += '<span class="pw tk">' + rng(p.min, p.max).map(function(n){ return '<button type="button" class="tkb' + (cur.indexOf(n) >= 0 ? ' on' : '') + '" data-pk="' + p.k + '" data-tog="' + n + '" aria-pressed="' + (cur.indexOf(n) >= 0) + '">' + n + '</button>'; }).join('') + '</span>' +
-        '<span class="tkrow"><input class="pnin tkin" type="text" inputmode="text" value="' + esc(cur.join(', ')) + '" data-pk="' + p.k + '" data-setin="1" placeholder="พิมพ์ เช่น 2, 4-6, 9" aria-label="พิมพ์เลขหลายค่า"><button type="button" class="tkq" data-pk="' + p.k + '" data-all="1">ทั้งหมด</button><button type="button" class="tkq" data-pk="' + p.k + '" data-none="1">ล้าง</button></span>';
+      h += '<span class="pw tk' + (p.k === 'ds' ? ' dsk' : '') + '">' + (p.k === 'ds' ? '<span class="tksep">👀 เห็นของ (0 = ชิด · 9 = ไกลสุดที่เห็น)</span>' : '') + rng(p.min, p.max).map(function(n){ var ten = p.k === 'ds' && n === 10; return (ten ? '<span class="tksep">🚫 ไม่เห็นอะไร</span>' : '') + '<button type="button" class="tkb' + ('') + (cur.indexOf(n) >= 0 ? ' on' : '') + '" data-pk="' + p.k + '" data-tog="' + n + '" aria-pressed="' + (cur.indexOf(n) >= 0) + '">' + n + '</button>'; }).join('') + '</span>' +
+        '';
     }else if(p.t === 'mopt'){
       var cm = t.v[p.k] || [];
       h += '<span class="pw tk">' + p.o.map(function(o){ var on = cm.indexOf(o[1]) >= 0; return '<button type="button" class="tkb wide' + (on ? ' on' : '') + '" data-pk="' + p.k + '" data-togo="' + esc(String(o[1])) + '" aria-pressed="' + on + '">' + esc(o[0]) + '</button>'; }).join('') + '</span>';
@@ -4554,15 +4949,15 @@ var HELP = {
     ex:[[['motor_this',{p1:60,p2:60,sec:2}], ['wait',{sec:1}], ['led',{}]]]},
   motor_this:{s:'หมุนมอเตอร์ตามเวลา แล้วหยุดเอง', d:'ตั้งแรงของมอเตอร์ 1 และ 2 แยกกัน (เลือก “กระตุกเริ่ม” ถ้า 2 ตัวออกตัวไม่พร้อมกัน จะส่งแรงเต็มสั้นๆ 0.15 วินาทีก่อน) ค่า + คือหมุนทางหนึ่ง ค่า − คือหมุนกลับทิศ ตั้งเวลาเป็นวินาที ครบเวลามอเตอร์หยุดเอง แล้วไปทำบล็อกถัดไป ถ้ารถวางมอเตอร์หันกระจกเงากัน ให้ตั้งตัวหนึ่ง + อีกตัว − รถจึงจะเดินตรง',
     ex:[[['motor_this',{p1:60,p2:-60,sec:2}]]]},
-  motor_on:{s:'เปิดมอเตอร์ให้หมุนต่อเนื่อง', d:'สั่งมอเตอร์ให้หมุนไปเรื่อยๆ ไม่หยุดเอง ต้องต่อ “หยุดมอเตอร์” เอง ใช้เมื่อไม่รู้ว่าจะหมุนนานแค่ไหน เช่น เดินจนเจอสิ่งของ ค่า − คือกลับทิศ',
+  motor_on:{s:'เปิดมอเตอร์ให้หมุนต่อเนื่อง', d:'ติ๊กเลือกมอเตอร์ได้หลายตัว (A B C D) ทุกตัวที่ติ๊กจะหมุนด้วยกำลังเดียวกันไปเรื่อยๆ ไม่หยุดเอง ต้องต่อ “หยุดมอเตอร์” เอง', d:'สั่งมอเตอร์ให้หมุนไปเรื่อยๆ ไม่หยุดเอง ต้องต่อ “หยุดมอเตอร์” เอง ใช้เมื่อไม่รู้ว่าจะหมุนนานแค่ไหน เช่น เดินจนเจอสิ่งของ ค่า − คือกลับทิศ',
     ex:[[['motor_on',{port:0,power:60}], ['wait',{sec:2}], ['motor_off',{port:0}]]]},
-  motor_off:{s:'หยุดมอเตอร์', d:'สั่งมอเตอร์หยุดหมุน เลือกได้ว่าพอร์ต 1, 2 หรือทั้งสองตัว ใช้คู่กับ “เปิดมอเตอร์”',
+  motor_off:{s:'หยุดมอเตอร์', d:'ติ๊กเลือกมอเตอร์ที่จะหยุดได้หลายตัว (A B C D) ติ๊กครบทั้ง 4 ตัว = หยุดทั้งหมด ใช้คู่กับ “เปิดมอเตอร์”',
     ex:[[['motor_on',{port:1,power:60}], ['wait',{sec:1}], ['motor_off',{port:1}]]]},
   go:{s:'เดินหน้า/ถอยหลังไปเรื่อยๆ ไม่หยุดเอง', d:'สั่งให้หุ่นเดินหน้าหรือถอยหลังต่อเนื่อง ไม่กำหนดระยะทางหรือเวลา และไม่หยุดเอง ต้องต่อบล็อก “หยุดมอเตอร์” เอง มักต่อกับ “รอจนเห็น” (เดินจนเจอสิ่งของ) หรือ “รอ” (เดินตามเวลา) มอเตอร์ 2 ตัวสวนทางกันให้เองเพื่อให้เดินตรง',
     ex:[[['go',{dir:1,power:60}], ['wait_near',{mode:1,d:4}], ['motor_off',{port:0}]]]},
   turn:{s:'หมุนตัวเลี้ยวซ้ายหรือขวา', d:'หุ่นหมุนตัวอยู่กับที่ เลือกทิศ ซ้ายหรือขวา กำลัง และเวลาเป็นวินาที ครบเวลาแล้วหยุดเอง ยิ่งนานยิ่งเลี้ยวมาก (กำลัง 60 นาน 0.4 วินาที ประมาณเลี้ยวมุมฉากในตัวจำลอง ต้องปรับตามหุ่นจริงอีกที) ใช้คู่กับ “เดินไปเรื่อยๆ” เพื่อเดินเป็นรูปต่างๆ',
     ex:[[['go',{dir:1,power:60}], ['wait',{sec:1}], ['turn',{dir:1,power:60,sec:0.4}], ['go',{dir:1,power:60}], ['wait',{sec:1}], ['motor_off',{port:0}]]]},
-  balance:{s:'ปรับให้หุ่นเดินตรง', d:'ถ้าหุ่นเดินเบี้ยว แสดงว่ามอเตอร์ตัวหนึ่งแรงกว่า ใส่เปอร์เซ็นต์ที่น้อยกว่า 100 ให้ตัวที่แรงกว่า เช่น 100 / 92 คือมอเตอร์ 2 แรงลดลง 8% ใส่ไว้ต้นโปรแกรมครั้งเดียว ใช้กับทุกคำสั่งมอเตอร์หลังจากนั้น',
+  balance:{s:'ปรับให้หุ่นเดินตรง', d:'ถ้าหุ่นเดินเบี้ยว แสดงว่ามอเตอร์ตัวหนึ่งแรงกว่า เลือกมอเตอร์ตัวที่ 1 และ 2 (A B C D) แล้วใส่เปอร์เซ็นต์ที่น้อยกว่า 100 ให้ตัวที่แรงกว่า เช่น 100 กับ 90 ใส่ไว้ตอนต้นโปรแกรม มีผลกับทุกคำสั่งมอเตอร์ของพอร์ตนั้นจนจบโปรแกรม',
     ex:[[['balance',{a:100,b:92}], ['go',{dir:1,power:60}], ['wait',{sec:2}], ['motor_off',{port:0}]]]},
   led:{s:'เปลี่ยนสีไฟบนฮับ', d:'เลือกสีที่ต้องการ ไฟบนฮับจะเปลี่ยนเป็นสีนั้นทันที และค้างอยู่จนกว่าจะเปลี่ยนสีใหม่',
     ex:[[['led',{color:'#ff0000'}], ['wait',{sec:1}], ['led',{color:'#00dd44'}]]]},
@@ -4574,7 +4969,7 @@ var HELP = {
     ex:[[['sfx',{s:'car'}], ['sfx',{s:'dog'}], ['sfx',{s:'plane'}]]]},
   wait:{s:'หยุดรอตามเวลา', d:'ให้โปรแกรมหยุดรอตามเวลาที่ตั้ง ก่อนทำบล็อกถัดไป ใช้เว้นจังหวะ เช่น ให้มอเตอร์เดินต่ออีกสักพัก',
     ex:[[['motor_on',{port:0,power:60}], ['wait',{sec:3}], ['motor_off',{port:0}]]]},
-  wait_near:{s:'รอจนเซนเซอร์เห็นสิ่งของ', d:'ต้องเสียบ Motion Sensor โปรแกรมจะหยุดรอจนค่าระยะที่อ่านได้ตรงกับเลขที่ติ๊กไว้ (0 = ใกล้สุด 10 = ไกลสุด) ติ๊กได้หลายเลข หรือพิมพ์เช่น 2, 4-6, 9 แล้วค่อยไปบล็อกถัดไป',
+  wait_near:{s:'รอจนเซนเซอร์เห็นสิ่งของ', d:'ต้องเสียบ Motion Sensor ติ๊กเลขระยะที่ต้องการ: ช่องแรก 0-9 = เห็นของ (0 = ชิด 9 = ไกลสุดที่เห็น) ช่องที่สอง 10 = ไม่เห็นอะไร ติ๊กได้หลายเลข โปรแกรมจะรอจนเซนเซอร์อ่านได้เลขใดเลขหนึ่งที่ติ๊กไว้ แล้วไปบล็อกถัดไป',
     ex:[[['motor_on',{port:0,power:60}], ['wait_near',{mode:1,d:4}], ['motor_off',{port:0}]]]},
   wait_tilt:{s:'รอจน Tilt Sensor', d:'ต้องเสียบ Tilt Sensor โปรแกรมจะหยุดรอจนเอียงไปทางใดทางหนึ่งที่ติ๊กไว้ (ซ้าย ขวา หน้า หลัง ติ๊กได้หลายทาง) แล้วค่อยไปบล็อกถัดไป',
     ex:[[['wait_tilt',{dir:'x+'}], ['beep',{f:523,sec:0.3}]]]},
@@ -4582,7 +4977,7 @@ var HELP = {
     ex:[[['loop',{n:3}], ['led',{color:'#00dd44'}], ['beep',{f:392,sec:0.2}], ['wait',{sec:0.5}], ['endloop']]]},
   forever:{s:'ทำซ้ำไม่รู้จบ', d:'บล็อกที่อยู่ในกรอบทำซ้ำไปเรื่อยๆ จนกดปุ่ม “หยุดทั้งหมด” เหมาะกับงานที่ต้องตรวจเซนเซอร์ตลอดเวลา',
     ex:[[['forever'], ['led',{color:'#ff0000'}], ['wait',{sec:0.5}], ['led',{color:'#00dd44'}], ['wait',{sec:0.5}], ['endloop']]]},
-  if_dist:{s:'ถ้าเซนเซอร์เห็นของ ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ถ้าค่าระยะจากเซนเซอร์ตรงกับเลขที่ติ๊กไว้ (ติ๊กได้หลายเลข หรือพิมพ์เช่น 2, 4-6, 9) ให้ทำบล็อกในกรอบแรก ถ้าไม่ตรงให้ทำกรอบ “ไม่งั้น”',
+  if_dist:{s:'ถ้าเซนเซอร์เห็นของ ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ติ๊กเลขระยะ: ช่องแรก 0-9 = เห็นของ (0 = ชิด 9 = ไกลสุดที่เห็น) ช่องที่สอง 10 = ไม่เห็นอะไร ถ้าเซนเซอร์อ่านได้เลขที่ติ๊กไว้ให้ทำกรอบแรก ไม่งั้นทำกรอบ “ไม่งั้น” ใส่ไว้ในวนตลอดเพื่อเช็กซ้ำเรื่อยๆ', d:'ถ้าค่าระยะจากเซนเซอร์ตรงกับเลขที่ติ๊กไว้ (ติ๊กได้หลายเลข หรือพิมพ์เช่น 2, 4-6, 9) ให้ทำบล็อกในกรอบแรก ถ้าไม่ตรงให้ทำกรอบ “ไม่งั้น”',
     ex:[[['forever'], ['if_dist',{mode:1,d:4}], ['led',{color:'#ff0000'}], ['else'], ['led',{color:'#00dd44'}], ['endif'], ['wait',{sec:0.1}], ['endloop']]]},
   if_tilt:{s:'ถ้าเอียง ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ถ้า Tilt Sensor ไปทางใดทางหนึ่งที่ติ๊กไว้ (ติ๊กได้หลายทาง) ให้ทำบล็อกในกรอบแรก ถ้าไม่ใช่ให้ทำกรอบ “ไม่งั้น”',
     ex:[[['forever'], ['if_tilt',{dir:'x+'}], ['led',{color:'#ff8c00'}], ['else'], ['led',{color:'#00dd44'}], ['endif'], ['wait',{sec:0.1}], ['endloop']]]},
@@ -4629,7 +5024,7 @@ function validSel(){
   var s = S.sel; if(s && !(S.rows[s.r] && S.rows[s.r][s.i])){ S.sel = null; S.pop = false; }
   if(!S.rows.length){ S.rows = [[newTile('start')]]; S.pos = [{x:1.5, y:1.5}]; }
 }
-function changed(scrollSel){ validSel(); drawTiles(scrollSel); drawPop(); refreshGenerated(); saveBlocks(); }
+function changed(scrollSel){ validSel(); pruneLinks(); drawTiles(scrollSel); drawPop(); refreshGenerated(); saveBlocks(); }
 function mut(fn){ hist.push(snap()); if(hist.length > 80) hist.shift(); fut = []; fn(); changed(); }
 
 function addTile(key){
@@ -4709,7 +5104,7 @@ function startDrag(ev){
     var row = S.rows[PT.r], rect = PT.el.getBoundingClientRect();
     offX = PT.x - rect.left; offY = PT.y - rect.top;
     var end = groupEnd(row, PT.i); group = row.splice(PT.i, end - PT.i);
-    if(!row.length){ S.rows.splice(PT.r, 1); S.pos.splice(PT.r, 1); }
+    if(!row.length){ group.__old = row; S.rows.splice(PT.r, 1); S.pos.splice(PT.r, 1); }
   }
   S.sel = null; S.pop = false;
   drag = {group:group, pre:pre, offX:offX, offY:offY, f:f, snap:null};
@@ -4761,10 +5156,12 @@ function endDrag(ev){
   }else{
     var sr = $('wtStage').getBoundingClientRect(), f = d.f;
     S.rows.push(d.group); S.pos.push({x:Math.max(0.3, (gx - sr.left) / f), y:Math.max(0.3, (gy - sr.top) / f)});
+    if(d.group.__old){ relink(d.group.__old, d.group); delete d.group.__old; var newRow = null; } else var newRow = d.group;
     S.sel = {r:S.rows.length - 1, i:0};
   }
   S.pop = false;
   changed();
+  if(typeof newRow !== 'undefined' && newRow) autoLink(newRow);
 }
 function cancelDrag(){
   var d = drag; drag = null;
@@ -4779,6 +5176,8 @@ function tapTile(r, i){
 }
 function onDown(ev){
   if(ev.button !== undefined && ev.button !== 0) return;
+  var wo = ev.target.closest && ev.target.closest('.wout'); if(wo){ PT = {kind:'wire', r:Number(wo.dataset.wout), x:ev.clientX, y:ev.clientY}; ev.preventDefault(); return; }
+  var wp = ev.target.closest && ev.target.closest('[data-wire]'); if(wp){ var ab = wp.dataset.wire.split(','), A0 = S.rows[+ab[0]], B0 = S.rows[+ab[1]]; if(A0 && B0){ mut(function(){ A0.next = (A0.next || []).filter(function(x){ return x !== B0; }); }); toast('ตัดเส้นแล้ว (กดย้อนกลับได้)', '', 1800); } return; }
   var pal = ev.target.closest('.pl[data-add]');
   if(pal){ PT = {kind:'pal', key:pal.dataset.add, x:ev.clientX, y:ev.clientY, type:ev.pointerType}; return; }
   var el = ev.target.closest('#wtStage .tl'); if(!el) return;
@@ -4787,6 +5186,7 @@ function onDown(ev){
 function onMove(ev){
   if(drag){ ev.preventDefault(); moveDrag(ev); return; }
   if(!PT) return;
+  if(PT.kind === 'wire'){ ev.preventDefault(); wireMove(ev); return; }
   var dx = ev.clientX - PT.x, dy = ev.clientY - PT.y, dist = Math.hypot(dx, dy), go = false;
   if(PT.kind === 'pal' && PT.type !== 'mouse') go = dy < -10 && Math.abs(dy) > Math.abs(dx);
   else go = dist > (PT.type === 'mouse' ? 6 : 9);
@@ -4799,6 +5199,7 @@ function onMove(ev){
 function onUp(ev){
   if(drag){ endDrag(ev); PT = null; return; }
   var p = PT; PT = null; if(!p) return;
+  if(p.kind === 'wire'){ wireEnd(ev, p); return; }
   justDragged = true; setTimeout(function(){ justDragged = false; }, 120);
   if(p.kind === 'pal'){ addTile(p.key); return; }
   tapTile(p.r, p.i);
@@ -4818,7 +5219,7 @@ function setupBlocks(){
   if(saved && saved.rows){ n = normalize(saved.rows, saved.pos); }
   else if(old && old.length){ n = normalize(old, null); }
   else{ n = normalize(BLOCK_EXAMPLES[0].rows().map(function(r){ return [newTile('start')].concat(r); }), null); }
-  S.rows = n.rows; S.pos = n.pos;
+  S.rows = n.rows; S.pos = n.pos; applyLinks(saved && saved.links);
   if(window.innerHeight < 430) S.palOpen = false;
   var tz = Number(store('wedo.tz')); if(isFinite(tz) && tz >= 0.7 && tz <= 1.6) zoom = tz;
   ws = {
@@ -4831,7 +5232,7 @@ function setupBlocks(){
     cleanUp:function(){
       mut(function(){
         var R = [], P = [];
-        S.rows.forEach(function(r, k){ if(r.length > 1){ R.push(r); P.push(S.pos[k]); } });
+        var ACT2 = activeRows(); S.rows.forEach(function(r, k){ if(r.length > 1 || ACT2.indexOf(r) >= 0){ R.push(r); P.push(S.pos[k]); } });
         if(!R.length){ R = [[newTile('start')]]; P = [{x:1.5, y:1.5}]; }
         S.rows = R; S.pos = P; S.sel = null; S.pop = false;
       });
@@ -4866,6 +5267,7 @@ function setupBlocks(){
       if(b.dataset.tog !== undefined){ var n = Number(b.dataset.tog), a = (t.v[p.k] || []).slice(), ix = a.indexOf(n); if(ix >= 0) a.splice(ix, 1); else a.push(n); t.v[p.k] = a.sort(function(x, y){ return x - y; }); return; }
       if(b.dataset.togo !== undefined){ var a2 = (t.v[p.k] || []).slice(), o1 = p.o.filter(function(x){ return String(x[1]) === b.dataset.togo; })[0]; if(o1){ var ix2 = a2.indexOf(o1[1]); if(ix2 >= 0) a2.splice(ix2, 1); else a2.push(o1[1]); t.v[p.k] = a2; } return; }
       if(b.dataset.all){ t.v[p.k] = rng(p.min, p.max); return; }
+      if(b.dataset.lc){ t.v[p.k] = b.dataset.lc === 'w' ? LINE_W.slice() : LINE_B.slice(); return; }
       if(b.dataset.none){ t.v[p.k] = []; return; }
       if(b.dataset.d){
         var nv = Math.round((Number(t.v[p.k]) + Number(b.dataset.d) * Number(b.dataset.st || p.step)) * 100) / 100;
@@ -5156,6 +5558,7 @@ function sceneDevice(kind, p, cx, power){
 }
 function renderScene(){
   var el = $('scene'); if(!el) return;
+  if(window.__vhScene){ try{ var h2 = cdHub(); window.__vhScene(el, {1: abHub().motorState[1] || 0, 2: abHub().motorState[2] || 0, 3: h2 ? h2.motorState[1] || 0 : 0, 4: h2 ? h2.motorState[2] || 0 : 0}); return; }catch(e){} }
   var k = [null, sceneKind(1), sceneKind(2)];
   var sig = [hub.connected, k[1], k[2], motorState[1], motorState[2], SCENE.swap].join('|');
   if(sig !== SCENE.sig){
@@ -7565,7 +7968,8 @@ document.addEventListener('click', function(ev){
 (function(){
   var side = document.querySelector('main > .side'); if(!side) return;
   var $ = function(id){ return document.getElementById(id); };
-  var S = {m:{1:0, 2:0}, raw:{1:0, 2:0}, tr:{1:100, 2:100}, led:[0,0,0], beepUntil:0, beepF:0, wait:null, say:'', run:false, feed:[]};
+  function PL(p){ return {1: 'A', 2: 'B', 3: 'C', 4: 'D'}[p] || p; } /* v234: ฮับตัวแรก = พอร์ต A·B */
+  var S = {m:{1:0, 2:0, 3:0, 4:0}, raw:{1:0, 2:0, 3:0, 4:0}, tr:{1:100, 2:100, 3:100, 4:100}, led:[0,0,0], beepUntil:0, beepF:0, wait:null, say:'', run:false, feed:[]};
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function gear(p){ return '<svg class="vg" id="vg'+p+'" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="13"/><path d="M32 5v10M32 49v10M5 32h10M49 32h10M13 13l7 7M44 44l7 7M51 13l-7 7M20 44l-7 7"/></g><circle cx="32" cy="32" r="5" fill="currentColor"/></svg>'; }
 
@@ -7584,6 +7988,7 @@ document.addEventListener('click', function(ev){
     var o = ''; vs.slice().sort(function(a, b){ return b - a; }).forEach(function(v){ us.forEach(function(u){ o += stud(x + u * w + v * dx, y - v * dy, r); }); }); return o;
   }
   function oct(cx, cy, r){ var a = []; for(var k = 0; k < 8; k++){ var t = Math.PI / 8 + k * Math.PI / 4; a.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return pts(a); }
+  /* v242: มอเตอร์กลับเป็นแบบเดิม (มองหน้าแกน ดูง่าย) */
   function motorSvg(p, cx, cy){
     return '<g class="vm" id="vM' + p + '">' +
       '<rect class="mbody" x="' + (cx - 44) + '" y="' + (cy - 31) + '" width="58" height="42" rx="9" fill="#fff" stroke="' + INK + '" stroke-width="2.6"/>' +
@@ -7592,39 +7997,153 @@ document.addEventListener('click', function(ev){
       [[-12, -12], [12, -12], [-12, 12], [12, 12]].map(function(o){ return '<circle cx="' + (cx + o[0]) + '" cy="' + (cy + o[1]) + '" r="3.6" fill="#C9CCD4" stroke="' + INK + '" stroke-width="1.6"/>'; }).join('') +
       '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="#7B7F88" stroke="' + INK + '" stroke-width="2"/>' +
       '<g transform="translate(' + cx + ',' + cy + ')"><g class="vg" id="vg' + p + '"><circle r="7.5" fill="#E4372B" stroke="' + INK + '" stroke-width="1.8"/><path d="M-4.3 0h8.6M0 -4.3v8.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></g>' +
-      '<text x="' + (cx + 30) + '" y="' + (cy - 6) + '" class="vl" id="vMl' + p + '">พอร์ต ' + p + '</text>' +
+      '<text x="' + (cx + 30) + '" y="' + (cy - 6) + '" class="vl" id="vMl' + p + '">พอร์ต ' + PL(p) + '</text>' +
       '<text x="' + (cx + 30) + '" y="' + (cy + 15) + '" class="vv" id="vMt' + p + '">0</text><text x="' + (cx + 30) + '" y="' + (cy + 29) + '" class="vl vn2" id="vMn' + p + '"></text></g>';
+  }
+  /* v241: Tilt Sensor มองจากด้านบน: ก้อน 2x4 ฝาขาว ขอบเทา ปุ่มนูนตัน */
+  function tiltTop(cx, cy){
+    var o = '<g class="vtil"><rect x="' + (cx - 28) + '" y="' + (cy - 13) + '" width="56" height="32" rx="4" fill="#AEB3BC" stroke="' + INK + '" stroke-width="2"/>' +
+      '<rect x="' + (cx - 30) + '" y="' + (cy - 16) + '" width="56" height="32" rx="4" fill="#F7F7F3" stroke="' + INK + '" stroke-width="2.2"/>';
+    [cx - 22, cx - 9, cx + 4, cx + 17].forEach(function(x){ [cy - 7.5, cy + 7.5].forEach(function(y){ o += '<circle cx="' + x + '" cy="' + y + '" r="5.2" fill="#FFFFFF" stroke="#9FA4AB" stroke-width="1.5"/><ellipse cx="' + (x - 1.3) + '" cy="' + (y - 1.5) + '" rx="2.2" ry="1.5" fill="#ECEDE8"/>'; }); });
+    return o + '</g>';
   }
   /* ฮับ: เปลือกขาว + ฐานเทา + ปุ่มเขียว + ช่องไฟ + บล็อกพอร์ตมีรู 3 รู + ช่องเสียบสาย 2 ช่องที่ข้างขวา */
   var HX = 20, HY = 56, HW = 104, DX = 34, DY = 32;
-  function hubSvg(){
-    var o = '<g class="vhub">';
-    o += bx3(HX, 92, HW, 28, DX, DY, '#B8BCC4', '#CBCED5', '#A3A7B0', 3);
-    o += bx3(HX, HY, HW, 36, DX, DY, '#fff', '#fff', '#EEF0F4', 12);
-    o += studGrid(HX, HY, HW, DX, DY, [0.34, 0.48, 0.62, 0.76, 0.9], [0.27, 0.73], 5.2);
-    var P = function(u, v){ return [HX + u * HW + v * DX, HY - v * DY]; };
-    o += poly([P(0.05, 0.28), P(0.2, 0.28), P(0.2, 0.72), P(0.05, 0.72)], '#4CD27A', 1.8);
-    o += '<rect id="vLed" x="' + (HX + 6) + '" y="73" width="38" height="11" rx="5" fill="#D7DBE2" stroke="' + INK + '" stroke-width="2"/>';
-    o += bx3(HX + 52, 100, 46, 22, 10, 8, '#CDD0D6', '#DDE0E5', '#B3B7BF', 3);
-    [66, 80, 94].forEach(function(x){ o += '<circle cx="' + (HX + x - 10) + '" cy="112" r="5.4" fill="#5E626C" stroke="' + INK + '" stroke-width="1.6"/>'; });
-    o += '<g transform="translate(' + (HX + HW + 44) + ' 24)" class="vbeep" id="vBeep"><text font-size="18" text-anchor="middle">🔊</text></g>';
-    o += '<text x="' + (HX + 56) + '" y="142" text-anchor="middle" class="vl" id="vHubT">ฮับ</text></g>';
+  /* v240: ฮับมองจากด้านบน (ตามรูปฮับจริง) · หัวเครื่องโค้งทางซ้าย มีร่องตัวยู แถบไฟใส + ปุ่มเขียว
+     · ปุ่มนูน 4 แถว · คานเทคนิคสีเทายื่นสองข้าง · ท้ายเครื่องมีช่องเสียบ A (บน) B (ล่าง) เสียบสายแพสีดำหัวใส */
+  var PA = {1: [160, 58], 2: [160, 92]};
+  function hubSvg(n){
+    n = n || 0; var sf = n ? '2' : '', o = '<g class="vhub">', X0 = 22, X1 = 162, Y0 = 35, Y1 = 115;
+    o += '<rect x="' + (X0 + 4) + '" y="' + (Y0 + 6) + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '" rx="16" fill="#2B1237" opacity=".13"/>';
+    /* คานเทคนิคสีเทายื่นบน-ล่าง */
+    [[Y0 - 11, Y0 + 2], [Y1 - 2, Y1 + 11]].forEach(function(b){
+      o += '<rect x="66" y="' + b[0] + '" width="78" height="' + (b[1] - b[0]) + '" rx="3" fill="#C3C8D0" stroke="' + INK + '" stroke-width="2"/>';
+      [76, 94, 112, 130].forEach(function(x){ var y = (b[0] + b[1]) / 2 + (b[0] < Y0 ? -1 : 1); o += '<circle cx="' + x + '" cy="' + y + '" r="4.4" fill="#D4D8DE" stroke="#7F8691" stroke-width="1.4"/><circle cx="' + x + '" cy="' + y + '" r="2.2" fill="#A9AFB8"/>'; }); });
+    /* ตัวเครื่องสีขาว (หัวโค้งทางซ้าย) */
+    o += '<path d="M' + (X0 + 20) + ' ' + Y0 + 'H' + (X1 - 6) + 'Q' + X1 + ' ' + Y0 + ' ' + X1 + ' ' + (Y0 + 6) + 'V' + (Y1 - 6) + 'Q' + X1 + ' ' + Y1 + ' ' + (X1 - 6) + ' ' + Y1 + 'H' + (X0 + 20) + 'Q' + X0 + ' ' + Y1 + ' ' + X0 + ' ' + (Y1 - 20) + 'V' + (Y0 + 20) + 'Q' + X0 + ' ' + Y0 + ' ' + (X0 + 20) + ' ' + Y0 + 'Z" fill="#FBFBF8" stroke="' + INK + '" stroke-width="2.4"/>';
+    o += '<path d="M' + (X0 + 5) + ' ' + (Y0 + 22) + 'Q' + (X0 + 5) + ' ' + (Y0 + 5) + ' ' + (X0 + 22) + ' ' + (Y0 + 5) + '" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    /* ร่องตัวยู + แถบไฟใส (สีตาม led()) + ปุ่มเขียวสี่เหลี่ยม */
+    o += '<path id="vLedGlow' + sf + '" d="M' + X0 + ' 54H58Q68 54 68 64V86Q68 96 58 96H' + X0 + '" fill="#F1F2F0" stroke="#B9BDC3" stroke-width="1.8"/>';
+    o += '<rect id="vLed' + sf + '" x="' + (X0 + 2) + '" y="61" width="24" height="28" rx="3" fill="#D7DBE2" stroke="#8F96A0" stroke-width="1.4" opacity=".95"/>';
+    o += '<rect x="47" y="63" width="18" height="24" rx="3" fill="#C9CED5" stroke="#8F96A0" stroke-width="1.4"/>';
+    o += '<rect id="vLedBtn' + sf + '" x="49" y="66" width="14" height="18" rx="2" fill="#2FA76A" stroke="#1E7A4A" stroke-width="1.4"/><circle cx="56" cy="75" r="4" fill="none" stroke="#1E7A4A" stroke-width="1.2"/>';
+    /* ปุ่มนูนกลวง (มองจากบน) */
+    function st(x, y){ return '<circle cx="' + x + '" cy="' + y + '" r="6.6" fill="#FFFFFF" stroke="#9FA4AB" stroke-width="1.6"/><circle cx="' + x + '" cy="' + y + '" r="3.9" fill="#ECECE6" stroke="#C3C6CA" stroke-width="1.2"/>'; }
+    [[34, 44], [55, 44], [34, 106], [55, 106]].forEach(function(q){ o += st(q[0], q[1]); });
+    [80, 99, 118, 137].forEach(function(x){ [46, 65, 85, 104].forEach(function(y){ o += st(x, y); }); });
+    /* ช่องเสียบท้ายเครื่อง */
+    [1, 2].forEach(function(p){ var q = PA[p];
+      o += '<g class="vport" data-vport="' + (p + n * 2) + '"><rect x="' + (q[0] - 14) + '" y="' + (q[1] - 13) + '" width="20" height="26" rx="3" fill="#F4F4F1" stroke="#A9AEB5" stroke-width="1.6"/>' +
+        '<path d="M' + (q[0] - 10) + ' ' + (q[1] - 6) + 'l3 3 3 -3M' + (q[0] - 10) + ' ' + (q[1] + 3) + 'l3 3 3 -3" fill="none" stroke="#A9AEB5" stroke-width="1.2"/>' +
+        '<rect x="' + (q[0] - 2) + '" y="' + (q[1] - 9) + '" width="5" height="18" rx="1.5" fill="#3A3E46"/></g>'; });
+    if(!n) o += '<g transform="translate(' + (X0 + 8) + ' 22)" class="vbeep" id="vBeep"><text font-size="16" text-anchor="middle">🔊</text></g>';
+    o += '<text x="' + ((X0 + X1) / 2) + '" y="140" text-anchor="middle" class="vl" id="vHubT' + sf + '">ฮับ</text></g>';
     return o;
   }
-  function slot(t, s){ return [HX + HW + t * DX, HY - t * DY + s * 36]; }
-  function cableSvg(cy1, cy2, cx){
-    var a = slot(0.74, 0.5), b = slot(0.3, 0.52), x1 = cx - 25;
-    function plug(q){ return '<polygon points="' + pts([[q[0] - 2, q[1] - 6], [q[0] + 9, q[1] - 9], [q[0] + 9, q[1] + 3], [q[0] - 2, q[1] + 6]]) + '" fill="#EAF6FF" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>'; }
-    function end(y){ return '<rect x="' + (x1 - 8) + '" y="' + (y - 7) + '" width="10" height="14" rx="2.5" fill="#EAF6FF" stroke="' + INK + '" stroke-width="2.2"/>'; }
-    return '<path d="M' + (a[0] + 8) + ' ' + (a[1] - 3) + 'C' + (a[0] + 50) + ' ' + (a[1] - 14) + ' ' + (x1 - 40) + ' ' + cy1 + ' ' + (x1 - 6) + ' ' + cy1 + '" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M' + (b[0] + 8) + ' ' + (b[1] - 3) + 'C' + (b[0] + 60) + ' ' + (b[1] + 12) + ' ' + (x1 - 50) + ' ' + cy2 + ' ' + (x1 - 6) + ' ' + cy2 + '" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
-      plug(a) + plug(b) + end(cy1) + end(cy2) +
-      '<circle cx="' + (a[0] + 4) + '" cy="' + (a[1] - 16) + '" r="8" fill="#FFD21F" stroke="' + INK + '" stroke-width="2"/><text x="' + (a[0] + 4) + '" y="' + (a[1] - 12.2) + '" text-anchor="middle" class="vn">1</text>' +
-      '<circle cx="' + (b[0] + 12) + '" cy="' + (b[1] + 14) + '" r="8" fill="#FFD21F" stroke="' + INK + '" stroke-width="2"/><text x="' + (b[0] + 12) + '" y="' + (b[1] + 17.8) + '" text-anchor="middle" class="vn">2</text>';
+  /* หัวเสียบใส + สายแพสีดำ */
+  function clearPlug(x, y, dir){
+    var w = 16, h = 22, x0 = dir > 0 ? x : x - w;
+    return '<rect x="' + x0 + '" y="' + (y - h / 2) + '" width="' + w + '" height="' + h + '" rx="2.5" fill="#E8F3FA" fill-opacity=".75" stroke="' + INK + '" stroke-width="1.8"/>' +
+      [-6, -2, 2, 6].map(function(d){ return '<rect x="' + (x0 + 3) + '" y="' + (y + d - 1) + '" width="' + (w - 6) + '" height="2" fill="#2E2F35" opacity=".75"/>'; }).join('') +
+      '<rect x="' + (x0 + (dir > 0 ? w - 4 : 1)) + '" y="' + (y - h / 2 - 2) + '" width="3" height="' + (h + 4) + '" rx="1" fill="#DCEBF5" stroke="' + INK + '" stroke-width="1.2"/>';
   }
-  function devSvg(){ var cx = 268; return '<svg viewBox="0 0 392 150" role="img" aria-label="ภาพฮับ WeDo 2.0 และมอเตอร์สองตัว">' + hubSvg() + cableSvg(38, 108, cx) + motorSvg(1, cx, 38) + motorSvg(2, cx, 108) + '</svg>'; }
+  function ribbon(d){ return '<path d="' + d + '" fill="none" stroke="#1F2026" stroke-width="10" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#3B3D45" stroke-width="6.4" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#5A5D66" stroke-width="1.2" stroke-linecap="round"/>'; }
+  function cableSvg(cy1, cy2, cx, onA, onB, n){ if(onA === undefined){ onA = onB = true; } var LA = n ? 'C' : 'A', LB = n ? 'D' : 'B';
+    var x1 = cx - 26, o = '';
+    [[1, onA, cy1], [2, onB, cy2]].forEach(function(c){ if(!c[1]) return; var q = PA[c[0]], sx = q[0] + 14, y = c[2];
+      o += ribbon('M' + sx + ' ' + q[1] + 'C' + (sx + 34) + ' ' + q[1] + ' ' + (x1 - 40) + ' ' + y + ' ' + (x1 + 8) + ' ' + y);
+      o += clearPlug(q[0] - 2, q[1], 1); });
+    o += '<circle cx="' + (PA[1][0] + 2) + '" cy="' + (PA[1][1] - 21) + '" r="8" fill="#FFD21F" stroke="' + INK + '" stroke-width="2"/><text x="' + (PA[1][0] + 2) + '" y="' + (PA[1][1] - 17.2) + '" text-anchor="middle" class="vn">' + LA + '</text>';
+    o += '<circle cx="' + (PA[2][0] + 2) + '" cy="' + (PA[2][1] + 21) + '" r="8" fill="#FFD21F" stroke="' + INK + '" stroke-width="2"/><text x="' + (PA[2][0] + 2) + '" y="' + (PA[2][1] + 24.8) + '" text-anchor="middle" class="vn">' + LB + '</text>';
+    return o;
+  }
+  /* v235: อุปกรณ์ที่เสียบแต่ละพอร์ต: 'm' มอเตอร์ · 'd' Motion Sensor · 't' Tilt Sensor · '' ว่าง
+     โหมดจำลอง = ผู้เล่นลากอุปกรณ์มาเสียบเอง · ต่อฮับจริง = แสดงตามที่ฮับอ่านได้เท่านั้น */
+  var PLUG = {1: '', 2: '', 3: '', 4: ''}; try{ var pj = JSON.parse(localStorage.getItem('wedo.vplug') || 'null'); if(pj){ [1, 2, 3, 4].forEach(function(p){ PLUG[p] = pj[p] || ''; }); } }catch(e){}
+  /* v248: ฮับจำลองตัวที่ 2 (พอร์ต C·D) · ต่อฮับจริง = ขึ้นเมื่อต่อฮับจริงตัวที่ 2 เท่านั้น */
+  var SIM2 = false; try{ SIM2 = localStorage.getItem('wedo.vhub2') === '1'; }catch(e){}
+  function has2(){ return true; } /* v255: แสดง 2 ฮับ (A·B + C·D) ตลอด */
+  function ports(){ return has2() ? [1, 2, 3, 4] : [1, 2]; }
+  function savePlug(){ try{ localStorage.setItem('wedo.vplug', JSON.stringify(PLUG)); }catch(e){} }
+  function kind(p){ if(live()){ var k = window.__portKind ? window.__portKind(p) : null; return k || ''; }  return PLUG[p] || ''; }
+  var DEVN = {m: 'มอเตอร์', d: 'Motion Sensor', t: 'Tilt Sensor'};
+  /* v240: Motion Sensor มองจากด้านบน (ตามรูปของจริง): ก้อน 2x3 สีขาว ฐานเทา หัวโค้งมี "ตา" สีดำ 2 ดวง · สายแพต่อติดตัวเซนเซอร์ด้านหลัง */
+  function motionTop(cx, cy){
+    var x0 = cx - 30, x1 = cx + 26, y0 = cy - 20, y1 = cy + 20, o = '<g class="vmot">';
+    o += '<rect x="' + (x0 + 2) + '" y="' + (y0 + 3) + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" rx="7" fill="#AEB3BC" stroke="' + INK + '" stroke-width="2"/>';
+    o += '<path d="M' + (x0 + 6) + ' ' + y0 + 'H' + (x1 - 14) + 'Q' + x1 + ' ' + y0 + ' ' + x1 + ' ' + (y0 + 12) + 'V' + (y1 - 12) + 'Q' + x1 + ' ' + y1 + ' ' + (x1 - 14) + ' ' + y1 + 'H' + (x0 + 6) + 'Q' + x0 + ' ' + y1 + ' ' + x0 + ' ' + (y1 - 6) + 'V' + (y0 + 6) + 'Q' + x0 + ' ' + y0 + ' ' + (x0 + 6) + ' ' + y0 + 'Z" fill="#FBFBF8" stroke="' + INK + '" stroke-width="2.2"/>';
+    o += '<path d="M' + (x1 - 15) + ' ' + (y0 + 2) + 'Q' + (x1 - 9) + ' ' + cy + ' ' + (x1 - 15) + ' ' + (y1 - 2) + '" fill="none" stroke="#D9DCE0" stroke-width="1.6"/>';
+    [-9.5, 9.5].forEach(function(d){ var ey = cy + d;
+      o += '<path d="M' + (x1 - 10) + ' ' + (ey - 7) + 'Q' + (x1 + 3) + ' ' + ey + ' ' + (x1 - 10) + ' ' + (ey + 7) + 'Z" fill="#E9EAE6" stroke="#B5B9BF" stroke-width="1.2"/>';
+      o += '<ellipse cx="' + (x1 - 3) + '" cy="' + ey + '" rx="3.4" ry="5.2" fill="#23252B" stroke="' + INK + '" stroke-width="1.2"/><ellipse cx="' + (x1 - 3.6) + '" cy="' + (ey - 1.8) + '" rx="1" ry="1.5" fill="#fff" opacity=".8"/>'; });
+    [x0 + 10, x0 + 24, x0 + 38].forEach(function(x){ [cy - 9.5, cy + 9.5].forEach(function(y){ o += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#FFFFFF" stroke="#9FA4AB" stroke-width="1.6"/><ellipse cx="' + (x - 1.4) + '" cy="' + (y - 1.6) + '" rx="2.4" ry="1.6" fill="#F1F2EE"/>'; }); });
+    return o + '</g>';
+  }
+  function senDev(p, k, cx, cy){
+    if(k === 't') return tiltTop(cx, cy) + '<text x="' + (cx + 38) + '" y="' + (cy - 6) + '" class="vl">พอร์ต ' + PL(p) + '</text><text x="' + (cx + 38) + '" y="' + (cy + 12) + '" class="vl vn2">' + DEVN[k] + '</text>';
+    if(k === 'd') return motionTop(cx, cy) + '<text x="' + (cx + 38) + '" y="' + (cy - 6) + '" class="vl">พอร์ต ' + PL(p) + '</text><text x="' + (cx + 38) + '" y="' + (cy + 12) + '" class="vl vn2">' + DEVN[k] + '</text>';
+    return '<g class="vsd" transform="translate(' + (cx - 52) + ' ' + (cy - 26) + ') scale(.95)">' + senSvg(k).replace('<svg class="vsi" viewBox="0 0 80 48" aria-hidden="true">', '').replace('</svg>', '') + '</g>' +
+      '<text x="' + (cx + 30) + '" y="' + (cy - 6) + '" class="vl">พอร์ต ' + PL(p) + '</text><text x="' + (cx + 30) + '" y="' + (cy + 12) + '" class="vl vn2">' + DEVN[k] + '</text>';
+  }
+  function emptyDev(p, cx, cy){
+    return '<rect x="' + (cx - 52) + '" y="' + (cy - 26) + '" width="128" height="50" rx="12" fill="#fff" fill-opacity=".6" stroke="#8D7BA0" stroke-width="2.4" stroke-dasharray="7 5"/>' +
+      '<text x="' + (cx + 12) + '" y="' + (cy - 4) + '" text-anchor="middle" class="vl">พอร์ต ' + PL(p) + ' · ว่าง</text><text x="' + (cx + 12) + '" y="' + (cy + 13) + '" text-anchor="middle" class="vl vn2">' + (FORCE_REAL && !(window.__portKind && window.__portKind(p) !== null) ? 'รอเชื่อมต่อฮับ' : live() ? 'ไม่มีอุปกรณ์เสียบอยู่' : 'ลากอุปกรณ์มาเสียบ') + '</text>';
+  }
+  /* v255: ตารางพอร์ต 4 ช่อง (ฮับ 1 = A B · ฮับ 2 = C D) เล็กกะทัดรัด ค่าเรียลไทม์ */
+  function hubOn(n){ return window.__hubOn ? window.__hubOn(n) : false; }
+  function miniIcon(p, k){
+    if(k === 'm') return '<svg class="vci" viewBox="0 0 60 60" aria-hidden="true"><polygon points="' + oct(30, 30, 24) + '" fill="#A9ADB5" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="30" r="12" fill="#7B7F88" stroke="' + INK + '" stroke-width="2.4"/><g transform="translate(30,30)"><g class="vg" id="vg' + p + '"><circle r="8.5" fill="#E4372B" stroke="' + INK + '" stroke-width="2"/><path d="M-5 0h10M0 -5v10" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></g></g></svg>';
+    if(k === 'd') return '<svg class="vci" viewBox="0 0 64 50" aria-hidden="true">' + motionTop(32, 25) + '</svg>';
+    if(k === 't') return '<svg class="vci" viewBox="0 0 64 50" aria-hidden="true">' + tiltTop(32, 24) + '</svg>';
+    return '<svg class="vci" viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="12" width="44" height="36" rx="8" fill="none" stroke="#B9A7C9" stroke-width="3" stroke-dasharray="6 5"/></svg>';
+  }
+  function devGrid(){
+    var lv = live(), h = '<div class="vgrid' + (lv ? ' lv' : '') + '">';
+    [0, 1].forEach(function(n){
+      var on = lv ? hubOn(n) : true, st = lv ? (on ? 'ต่ออยู่' : 'ยังไม่ต่อ') : 'จำลอง';
+      h += '<div class="vgh' + (on ? ' on' : '') + '"><svg class="vgl" viewBox="0 0 12 12" aria-hidden="true"><circle id="vLed' + (n ? '2' : '') + '" cx="6" cy="6" r="5" fill="#D7DBE2" stroke="' + INK + '" stroke-width="1.4"/></svg><b>ฮับ ' + (n + 1) + '</b><span>' + (n ? 'C·D' : 'A·B') + '</span><i>' + st + '</i></div>';
+    });
+    [1, 2, 3, 4].forEach(function(p){
+      var k = kind(p), hubOk = !lv || hubOn(p > 2 ? 1 : 0);
+      h += '<div class="vcell vport k-' + (k || 'e') + (hubOk ? '' : ' off') + '" data-vport="' + p + '"' + (k === 'm' ? ' id="vM' + p + '"' : '') + '>' +
+        '<div class="vch"><b class="vpl">' + PL(p) + '</b><span class="vcn">' + (k ? DEVN[k].replace(' Sensor', '') : 'ว่าง') + '</span>' +
+        (k && !lv ? '<button type="button" class="vux" data-vun="' + p + '" aria-label="ถอดอุปกรณ์พอร์ต ' + PL(p) + '">✕</button>' : '') + '</div>' +
+        miniIcon(p, k) + '<div class="vcv" id="vCv' + p + '">' + (k ? '' : (hubOk ? (lv ? 'ไม่มีอุปกรณ์' : 'ลากมาเสียบ') : 'รอต่อฮับ')) + '</div>' +
+        (!lv && k === 'd' ? '<div class="vcc"><button type="button" data-dd="-1" aria-label="ใกล้เข้า">−</button><button type="button" data-dd="1" aria-label="ไกลออก">+</button></div>' : '') +
+        (!lv && k === 't' ? '<div class="vcc"><button type="button" data-tc="1" aria-label="เปลี่ยนทิศเอียง">↻ เอียง</button></div>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function cellVals(){
+    var lv = live();
+    [1, 2, 3, 4].forEach(function(p){
+      var k = kind(p), e = $('vCv' + p); if(!e || !k) return; var t = '';
+      if(k === 'm'){ var v = S.m[p] || 0; t = v === 0 ? 'หยุด' : (v > 0 ? '⟳ ' : '⟲ ') + Math.abs(v); }
+      else if(k === 'd'){ var dv = null; if(lv){ var q = window.__portVal ? window.__portVal(p) : null; if(q && q.got) dv = q.v[0]; } else dv = +$('vDist').value; t = dv === null ? 'รอค่า…' : (dv >= 10 ? '10 ไม่เห็น' : 'ระยะ ' + dv); }
+      else if(k === 't'){ var tc = null; if(lv){ var q2 = window.__portVal ? window.__portVal(p) : null; if(q2 && q2.got) tc = q2.code !== undefined ? q2.code : tiltVal(q2.v[0], q2.v[1])[0]; } else tc = tiltVal(+$('vTx').value, +$('vTy').value)[0]; t = tc === null ? 'รอค่า…' : 'เอียง ' + tc + ' ' + ({0: '·', 3: '↓', 5: '→', 7: '←', 9: '↑'}[tc] || ''); }
+      if(e.textContent !== t) e.textContent = t;
+    });
+  }
+  window.__vhWhere = function(k){ return [1, 2, 3, 4].filter(function(p){ return kind(p) === k; }).map(PL); };
+  function devSvg(){ return devGrid(); }
+  function devSvgOld(){
+    var two = has2(), cx = 252, Y = {1: 38, 2: 108, 3: 38, 4: 108}, lab = ports().map(function(p){ return 'พอร์ต ' + PL(p) + ' ' + (DEVN[kind(p)] || 'ว่าง'); }).join(' ');
+    var o = '<svg class="' + (two ? 'two' : 'one') + '" viewBox="0 0 392 ' + (two ? 304 : 150) + '" role="img" aria-label="ภาพฮับ WeDo 2.0 ' + (two ? '2 ตัว ' : '') + lab + '">';
+    if(two) o += '<path d="M8 152H384" stroke="#C9B7DA" stroke-width="2" stroke-dasharray="6 6"/>';
+    o += hubSvg(0) + cableSvg(38, 108, cx, !!kind(1), !!kind(2), 0);
+    if(two) o += '<g transform="translate(0 154)">' + hubSvg(1) + cableSvg(38, 108, cx, !!kind(3), !!kind(4), 1) + '</g>';
+    ports().forEach(function(p){ var k = kind(p); if(p === 3) o += '<g transform="translate(0 154)">';
+      o += '<g class="vport" data-vport="' + p + '">' + '<rect x="' + (cx - 60) + '" y="' + (Y[p] - 34) + '" width="190" height="66" fill="transparent"/>' +
+        (k === 'm' ? motorSvg(p, cx, Y[p]) : k ? senDev(p, k, cx, Y[p]) : emptyDev(p, cx, Y[p])) +
+        (k && !live() ? '<g class="vun" data-vun="' + p + '" role="button" aria-label="ถอดอุปกรณ์พอร์ต ' + PL(p) + '"><circle cx="' + (cx - 56) + '" cy="' + (Y[p] - 22) + '" r="8" fill="#fff" stroke="#2B1237" stroke-width="2"/><path d="M' + (cx - 59.5) + ' ' + (Y[p] - 25.5) + 'l7 7M' + (cx - 52.5) + ' ' + (Y[p] - 25.5) + 'l-7 7" stroke="#E4372B" stroke-width="2.4" stroke-linecap="round"/></g>' : '') + '</g>';
+      if(p === 4) o += '</g>';
+    });
+    return o + '</svg>';
+  }
   /* ไอคอนเซนเซอร์: ก้อนขาวมุมเฉียง มีสายเสียบ */
   function senSvg(kind){
+    /* v243: ไอคอนเซนเซอร์ในแผงค่า ใช้ภาพเดียวกับในฮับจำลอง (มองจากด้านบน + สายแพ) */
+    if(kind === 't' || kind === 'd') return '<svg class="vsi" viewBox="0 0 84 48" aria-hidden="true">' + ribbon('M2 24H34') + (kind === 't' ? tiltTop(48, 22) : motionTop(48, 24)) + '</svg>';
     var o = '<svg class="vsi" viewBox="0 0 80 48" aria-hidden="true">';
     o += '<path d="M52 33C66 33 62 22 74 22" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>';
     o += bx3(4, 28, 40, 12, 10, 8, '#B8BCC4', '#CBCED5', '#A3A7B0', 2);
@@ -7637,7 +8156,11 @@ document.addEventListener('click', function(ev){
   var box = document.createElement('section'); box.id = 'vHub'; box.className = 'card'; box.setAttribute('aria-label', 'ฮับจำลอง');
   box.innerHTML =
     '<div class="vhh"><b>🤖 ฮับจำลอง</b><span class="vst" id="vSt">⏹ ไม่ได้รันโปรแกรม</span></div>' +
-    '<div class="vdev">' + devSvg() + '</div>' +
+    '<div class="vpal" id="vPal"><span><span id="vPalT">ลากไปเสียบที่พอร์ต A หรือ B:</span></span><button type="button" data-vdev="m">⚙️ มอเตอร์</button><button type="button" data-vdev="d">📏 Motion Sensor</button><button type="button" data-vdev="t">📐 Tilt Sensor</button></div>' +
+    '<div class="vdev" id="vDev">' + '</div>' +
+    '<button type="button" class="vadd2" id="vAdd2"></button>' +
+    '<div class="vconn" id="vConnRow"><span class="vconnT">🔗 ฮับจริง (บลูทูธ)</span><button type="button" class="vresync" id="vResync" hidden title="ให้ฮับที่ต่ออยู่ส่งรายการอุปกรณ์ที่เสียบมาใหม่">🔄 อ่านอุปกรณ์ใหม่</button></div>' +
+    '<p class="vnone" id="vNone">ยังไม่มีเซนเซอร์เสียบอยู่ · เสียบ Motion Sensor หรือ Tilt Sensor แล้วค่าจะขึ้นตรงนี้</p>' +
     '<div class="vsen">' +
       '<div class="vs" id="vSD"><small class="vsh">'+senSvg('d')+'<span>Motion Sensor <i>(เซนเซอร์วัดระยะ)</i></span></small><div class="vdbar" id="vDBar"></div><div class="vread" id="vDRead"></div><div class="vlv" id="vDLive"></div><label><input type="range" id="vDist" min="0" max="10" step="1" value="10" aria-label="ค่า Motion Sensor"><output id="vDistO">10</output></label></div>' +
       '<div class="vs" id="vST"><small class="vsh">'+senSvg('t')+'<span>Tilt Sensor <i>(วัดการเอียงของฮับ)</i></span></small><div class="vtp" id="vTP" role="group" aria-label="เลือกทิศที่เอียง">'+
@@ -7650,17 +8173,77 @@ document.addEventListener('click', function(ev){
     a.addEventListener('input', function(){ if(b){ b.value = a.value; b.dispatchEvent(new Event('input', {bubbles:true})); } o.textContent = a.value; draw(); });
   }
   hook('vDist', 'sDist');
+  /* v244: การ์ด "อุปกรณ์ของฉัน" (ฮับจริงที่ต่อบลูทูธ) ใช้ภาพเดียวกับฮับจำลอง · แสดงตามที่ฮับจริงอ่านได้เท่านั้น */
+  var scSig = null;
+  window.__vhScene = function(el, ms){
+    FORCE_REAL = true; var kk = [kind(1), kind(2), kind(3), kind(4)], con = !!(window.__portKind && window.__portKind(1) !== null), con2 = !!(window.__portKind && window.__portKind(3) !== null); FORCE_REAL = false;
+    var l = S.led, sig = [kk.join(','), con, con2, ms[1], ms[2], ms[3], ms[4], l.join(',')].join('|');
+    if(sig === scSig && el.firstChild) return; scSig = sig;
+    FORCE_REAL = true; var svg = devSvg(); FORCE_REAL = false;
+    svg = svg.replace(/ id="/g, ' data-sid="');
+    el.innerHTML = svg + '<p class="scst">' + (con ? '🟢 ต่อฮับแล้ว ' + (con2 ? '2 ตัว (A·B และ C·D)' : '1 ตัว (A·B)') + ' · แสดงอุปกรณ์ที่เสียบจริง' : '⚪ ยังไม่ได้ต่อฮับ · กดปุ่ม “เชื่อมต่อฮับ”') + '</p>';
+    [1, 2, 3, 4].forEach(function(p){ var v = ms[p] || 0, m = el.querySelector('[data-sid="vM' + p + '"]'); if(m){ m.classList.toggle('on', v !== 0); m.classList.toggle('rev', v < 0); }
+      var t = el.querySelector('[data-sid="vCv' + p + '"]'); if(t && kk[p - 1] === 'm') t.textContent = v === 0 ? 'หยุด' : (v > 0 ? '⟳ ' : '⟲ ') + Math.abs(v);
+      var lb = el.querySelector('[data-sid="vMl' + p + '"]'); if(lb) lb.textContent = 'พอร์ต ' + PL(p) + ' · ' + (v === 0 ? 'หยุด' : v > 0 ? 'หมุนขวา' : 'หมุนซ้าย'); });
+    var on = (l[0] || l[1] || l[2]), col = 'rgb(' + l.join(',') + ')';
+    ['', '2'].forEach(function(sf){
+    var a = el.querySelector('[data-sid="vLed' + sf + '"]'); if(a && on){ a.style.fill = col; a.style.filter = 'drop-shadow(0 0 6px ' + col + ')'; }
+    var b = el.querySelector('[data-sid="vLedBtn' + sf + '"]'); if(b && on) b.style.fill = col;
+    var g = el.querySelector('[data-sid="vLedGlow' + sf + '"]'); if(g && on){ g.style.fill = 'rgba(' + l.join(',') + ',.22)'; g.style.filter = 'drop-shadow(0 0 8px ' + col + ')'; }
+    });
+    [['vHubT', 'ฮับ 1 · A·B'], ['vHubT2', 'ฮับ 2 · C·D']].forEach(function(q){ var x = el.querySelector('[data-sid="' + q[0] + '"]'); if(x) x.textContent = con2 ? q[1] : 'ฮับ'; });
+  };
+  try{ if(window.renderScene) window.renderScene(); }catch(e){}
+  setTimeout(function(){ try{ if(window.renderScene) window.renderScene(); }catch(e){} }, 600);
+  /* v235: ลากอุปกรณ์ไปเสียบพอร์ต (หรือแตะอุปกรณ์ แล้วแตะพอร์ต) · แตะ ✕ = ถอด */
+  var pick = null, dg = null;
+  function markPick(){ [].forEach.call(box.querySelectorAll('[data-vdev]'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.vdev === pick)); }); box.classList.toggle('vpicking', !!pick); }
+  function plugAt(p, k){ PLUG[p] = k; savePlug(); add('🔌 เสียบ ' + DEVN[k] + ' ที่พอร์ต ' + PL(p)); pick = null; markPick(); draw(); }
+  $('vResync').addEventListener('click', function(){ if(window.__resyncPorts) window.__resyncPorts(); add('🔄 ขอรายการอุปกรณ์จากฮับจริงใหม่'); });
+  $('vAdd2').addEventListener('click', function(){ if(live()) return; SIM2 = !SIM2; try{ localStorage.setItem('wedo.vhub2', SIM2 ? '1' : '0'); }catch(e){} if(!SIM2){ S.m[3] = S.m[4] = 0; } add(SIM2 ? '🔗 ต่อฮับจำลองตัวที่ 2 แล้ว · พอร์ต C·D' : '⛔ ถอดฮับจำลองตัวที่ 2 แล้ว'); });
+  box.addEventListener('pointerdown', function(e){
+    if(e.target.closest('[data-dd],[data-tc]')) return;
+    var un = e.target.closest('[data-vun]'); if(un) e.stopPropagation(); if(un){ var pu = +un.dataset.vun; add('🔌 ถอด ' + (DEVN[PLUG[pu]] || 'อุปกรณ์') + ' ออกจากพอร์ต ' + PL(pu)); PLUG[pu] = ''; S.m[pu] = 0; savePlug(); draw(); e.preventDefault(); return; }
+    var b = e.target.closest('[data-vdev]'); if(b && !live()){ dg = {k: b.dataset.vdev, x: e.clientX, y: e.clientY, el: null}; e.preventDefault(); return; }
+    var pt = e.target.closest('[data-vport]'); if(!pt || live()) return; var pp = +pt.dataset.vport;
+    if(pick){ plugAt(pp, pick); return; }
+    if(PLUG[pp]){ dg = {k: PLUG[pp], from: pp, x: e.clientX, y: e.clientY, el: null}; e.preventDefault(); } /* v236: จับอุปกรณ์ที่เสียบอยู่ ลากออก = ถอด · ลากไปอีกพอร์ต = ย้าย */
+  });
+  window.addEventListener('pointermove', function(e){
+    if(!dg) return;
+    if(!dg.el && Math.hypot(e.clientX - dg.x, e.clientY - dg.y) > 6){ if(dg.from){ PLUG[dg.from] = ''; savePlug(); draw(); } dg.el = document.createElement('div'); dg.el.className = 'vghost'; dg.el.textContent = {m: '⚙️ มอเตอร์', d: '📏 Motion Sensor', t: '📐 Tilt Sensor'}[dg.k]; document.body.appendChild(dg.el); }
+    if(dg.el){ dg.el.style.left = (e.clientX + 8) + 'px'; dg.el.style.top = (e.clientY + 8) + 'px';
+      [].forEach.call(box.querySelectorAll('[data-vport]'), function(g){ g.classList.remove('over'); });
+      var t = document.elementFromPoint(e.clientX, e.clientY), g = t && t.closest && t.closest('[data-vport]'); if(g) g.classList.add('over'); }
+  });
+  window.addEventListener('pointerup', function(e){
+    if(!dg) return; var d0 = dg; dg = null;
+    [].forEach.call(box.querySelectorAll('[data-vport]'), function(g){ g.classList.remove('over'); });
+    if(!d0.el && d0.from) return;
+    if(!d0.el){ pick = pick === d0.k ? null : d0.k; markPick(); if(pick) add('👉 แตะพอร์ต' + (has2() ? 'ที่ต้องการ' : ' A หรือ B') + ' เพื่อเสียบ ' + DEVN[pick]); return; }
+    d0.el.remove(); var t = document.elementFromPoint(e.clientX, e.clientY), g = t && t.closest && t.closest('[data-vport]');
+    if(g){ if(d0.from && +g.dataset.vport !== d0.from) add('🔌 ย้าย ' + DEVN[d0.k] + ' จากพอร์ต ' + PL(d0.from) + ' ไปพอร์ต ' + PL(+g.dataset.vport)); plugAt(+g.dataset.vport, d0.k); }
+    else if(d0.from){ S.m[d0.from] = 0; add('🔌 ถอด ' + DEVN[d0.k] + ' ออกจากพอร์ต ' + PL(d0.from) + ' · พอร์ต ' + PL(d0.from) + ' ว่างแล้ว'); }
+    else add('ปล่อยนอกพอร์ต · ลากไปวางบนพอร์ต A หรือ B');
+  });
   var TV = {0:[0,0], 9:[0,30], 3:[0,-30], 5:[30,0], 7:[-30,0]};
   function setTilt(x, y){
     $('vTx').value = x; $('vTy').value = y;
     [['sTx', x], ['sTy', y]].forEach(function(q){ var b = $(q[0]); if(b){ b.value = q[1]; b.dispatchEvent(new Event('input', {bubbles:true})); } });
     draw();
   }
+  /* v256: ปุ่มปรับค่าเซนเซอร์จำลองในช่องพอร์ต */
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('[data-dd],[data-tc]'); if(!b || live()) return;
+    if(b.dataset.dd){ var a = $('vDist'), n = Math.max(0, Math.min(10, (+a.value || 0) + (+b.dataset.dd))); a.value = n; a.dispatchEvent(new Event('input')); return; }
+    var cyc = [0, 9, 5, 3, 7], cur = tiltVal(+$('vTx').value, +$('vTy').value)[0], nx = cyc[(cyc.indexOf(cur) + 1) % cyc.length], tv = TV[nx]; setTilt(tv[0], tv[1]); add('📐 เอียง ' + nx);
+  });
   $('vTP').addEventListener('click', function(e){ var bt = e.target.closest('button[data-t]'); if(!bt || live()) return; var v = TV[bt.dataset.t]; setTilt(v[0], v[1]); });
   function add(t){ S.feed.unshift({t: t, at: Date.now()}); if(S.feed.length > 6) S.feed.length = 6; draw(); }
   function pw(p){ return String(S.m[p]); }
   function dirTxt(p){ var v = S.m[p]; return v === 0 ? 'หยุด' : (v > 0 ? 'หมุนขวา' : 'หมุนซ้าย'); }
-  function live(){ var s = $('simSensors'); return s && s.hidden; }
+  var FORCE_REAL = false; /* v244: วาดภาพฮับจริง (บลูทูธ) ในการ์ด "อุปกรณ์ของฉัน" */
+  function live(){ if(FORCE_REAL) return true; var s = $('simSensors'); return s && s.hidden; }
   /* ค่าสดจากฮับจริง (ถ้าต่ออยู่): Tilt = รหัสที่ฮับส่ง 0/3/5/7/9, Motion = 0-10 */
   var TT = {0:'ไม่เอียง', 3:'เอียงหลัง', 5:'เอียงขวา', 7:'เอียงซ้าย', 9:'เอียงหน้า', 10:'ไม่ทราบทิศ'};
   function info(){ try{ return window.__sensInfo ? window.__sensInfo() : null; }catch(e){ return null; } }
@@ -7668,21 +8251,37 @@ document.addEventListener('click', function(ev){
   function curDist(){ var I = live() ? info() : null; if(I && I.d && I.d.got) return I.d.v; return +$('vDist').value; }
   function liveTxt(k){
     if(!live()) return ''; var I = info(); if(!I) return ''; var x = I[k];
-    if(!x) return '⚠ ไม่พบ ' + (k === 't' ? 'Tilt Sensor' : 'Motion Sensor') + ' · ต่อเข้าพอร์ต 1 หรือ 2';
+    if(!x) return '⚠ ไม่พบ ' + (k === 't' ? 'Tilt Sensor' : 'Motion Sensor') + ' · ต่อเข้าพอร์ต A หรือ B';
     if(!x.got) return x.fail ? '⚠ ฮับยังไม่ส่งค่า ลองถอดแล้วเสียบเซนเซอร์ใหม่' : '⏳ รอค่าจากเซนเซอร์จริง…';
     var age = (Date.now() - x.t) / 1000;
-    return '<span class="vdot' + (age < 0.8 ? ' on' : '') + '"></span>สดจากเซนเซอร์จริง · พอร์ต ' + x.port + ' · ' + (age < 1.5 ? 'เมื่อสักครู่' : 'ไม่เปลี่ยนมา ' + age.toFixed(0) + ' วิ');
+    return '<span class="vdot' + (age < 0.8 ? ' on' : '') + '"></span>สดจากเซนเซอร์จริง · พอร์ต ' + PL(x.port) + ' · ' + (age < 1.5 ? 'เมื่อสักครู่' : 'ไม่เปลี่ยนมา ' + age.toFixed(0) + ' วิ');
   }
   function tiltVal(x, y){ var T = 20; if(Math.abs(x) < T && Math.abs(y) < T) return [0, 'ไม่เอียง']; if(Math.abs(y) >= Math.abs(x)) return y > 0 ? [9, 'เอียงหน้า'] : [3, 'เอียงหลัง']; return x > 0 ? [5, 'เอียงขวา'] : [7, 'เอียงซ้าย']; }
+  var devKey = null;
   function draw(){
-    [1,2].forEach(function(p){
+    var lv = live(), two = has2(), key = [kind(1), kind(2), kind(3), kind(4), lv, two].join('|');
+    if(key !== devKey){ devKey = key; var dv = $('vDev'); if(dv) dv.innerHTML = devSvg(); }
+    var pal = $('vPal'); if(pal) pal.hidden = lv;
+    var pt0 = $('vPalT'); if(pt0) pt0.textContent = two ? 'ลากไปเสียบที่พอร์ต A B C หรือ D:' : 'ลากไปเสียบที่พอร์ต A หรือ B:';
+    var rs = $('vResync'); if(rs) rs.hidden = true;
+    var a2 = $('vAdd2'); if(a2){ a2.hidden = true; a2.textContent = SIM2 ? '✕ เอาฮับจำลองตัวที่ 2 (C·D) ออก' : '＋ เพิ่มฮับจำลองตัวที่ 2 (พอร์ต C·D)'; a2.classList.toggle('rm', SIM2); }
+    var hasD = ports().some(function(p){ return kind(p) === 'd'; }), hasT = ports().some(function(p){ return kind(p) === 't'; });
+    var sd = $('vSD'), stt = $('vST'), vn = $('vNone'); if(sd) sd.hidden = !hasD; if(stt) stt.hidden = !hasT; if(vn) vn.hidden = hasD || hasT;
+    cellVals();
+    [1, 2, 3, 4].forEach(function(p){
       var v = S.m[p], g = $('vg'+p), t = $('vMt'+p);
       var mn = $('vMn'+p); if(mn) mn.textContent = (S.raw[p] !== v) ? 'โค้ด ' + S.raw[p] + ' ×' + S.tr[p] + '%' : '';
-      var lb = $('vMl'+p); if(lb) lb.textContent = 'พอร์ต ' + p + ' · ' + dirTxt(p);
+      var lb = $('vMl'+p); if(lb) lb.textContent = 'พอร์ต ' + PL(p) + ' · ' + dirTxt(p);
       if(t) t.textContent = pw(p);
       var m = $('vM'+p); if(m) m.classList.toggle('on', v !== 0);
     });
-    var l = S.led, e = $('vLed'); if(e){ var on = (l[0] || l[1] || l[2]); e.style.fill = on ? 'rgb('+l[0]+','+l[1]+','+l[2]+')' : '#D7DBE2'; e.style.filter = on ? 'drop-shadow(0 0 5px rgb('+l[0]+','+l[1]+','+l[2]+'))' : ''; }
+    /* v242: ไฟฮับ: แถบไฟใส + ปุ่ม + ร่องรอบปุ่ม เปลี่ยนสีตาม led() และมีแสงฟุ้ง */
+    var l = S.led, on = (l[0] || l[1] || l[2]), col = 'rgb(' + l[0] + ',' + l[1] + ',' + l[2] + ')';
+    ['', '2'].forEach(function(sf){ var e = $('vLed' + sf), eb = $('vLedBtn' + sf), eg = $('vLedGlow' + sf);
+    if(e){ e.style.fill = on ? col : '#D7DBE2'; e.style.filter = on ? 'drop-shadow(0 0 6px ' + col + ')' : ''; }
+    if(eb){ eb.style.fill = on ? col : '#2FA76A'; eb.style.stroke = on ? 'rgba(0,0,0,.35)' : ''; eb.style.filter = on ? 'brightness(1.15)' : ''; }
+    if(eg){ eg.style.fill = on ? 'rgba(' + l[0] + ',' + l[1] + ',' + l[2] + ',.22)' : '#F1F2F0'; eg.style.filter = on ? 'drop-shadow(0 0 8px ' + col + ')' : ''; }
+    });
     var d = curDist(), bar = $('vDBar'); if(live()){ var dsl = $('vDist'); if(dsl && +dsl.value !== d){ dsl.value = d; var dso = $('vDistO'); if(dso) dso.textContent = d; } } if(bar){ var h = ''; for(var i = 0; i < 10; i++) h += '<i class="'+(i >= d ? 'f' : '')+'"></i>'; bar.innerHTML = h; }
     var dr = $('vDRead'); if(dr) dr.innerHTML = 'distance() = <b>' + d + '</b> <i>' + (d >= 10 ? 'ไม่เห็นสิ่งของ' : (d <= 2 ? 'ใกล้มาก' : 'เห็นสิ่งของ')) + '</i>';
     var tvc = curTilt(), tr = $('vTRead'); if(tr){ tr.innerHTML = 'tilt() = <b>' + tvc[0] + '</b> <i>' + tvc[1] + '</i>'; }
@@ -7690,16 +8289,17 @@ document.addEventListener('click', function(ev){
     var lean = {5: 'rotate(20deg)', 7: 'rotate(-20deg)', 9: 'perspective(70px) rotateX(38deg)', 3: 'perspective(70px) rotateX(-38deg)'}[tvc[0]] || ''; var lsv = document.querySelector('#vST .vsh svg'); if(lsv) lsv.style.transform = lean;
     var tv2 = tvc[0]; [].forEach.call(document.querySelectorAll('#vTP button'), function(x){ x.classList.toggle('on', +x.dataset.t === tv2); x.disabled = live(); });
     var bb = $('vBub'); if(bb){ var cl = function(n){ return Math.max(-1, Math.min(1, n / 45)) * 40; }; bb.style.transform = 'translate('+cl(+$('vTx').value)+'px,'+cl(+$('vTy').value)+'px)'; }
-    var st = $('vSt'); if(st){ st.textContent = S.run ? '▶ โปรแกรมกำลังรัน' : (S.m[1] || S.m[2] ? '⚠ มอเตอร์ยังหมุนอยู่' : '⏹ ไม่ได้รันโปรแกรม'); st.className = 'vst' + (S.run ? ' on' : ''); }
-    var ht = $('vHubT'); if(ht) ht.textContent = live() ? 'ฮับจริง (ต่ออยู่)' : 'ฮับ (จำลอง)';
+    var st = $('vSt'); if(st){ st.textContent = S.run ? '▶ โปรแกรมกำลังรัน' : (S.m[1] || S.m[2] || S.m[3] || S.m[4] ? '⚠ มอเตอร์ยังหมุนอยู่' : '⏹ ไม่ได้รันโปรแกรม'); st.className = 'vst' + (S.run ? ' on' : ''); }
+    var ht = $('vHubT'); if(ht) ht.textContent = (two ? 'ฮับ 1 · A·B' : 'ฮับ') + (live() ? ' (ต่ออยู่)' : ' (จำลอง)');
+    var ht2 = $('vHubT2'); if(ht2) ht2.textContent = 'ฮับ 2 · C·D' + (live() ? ' (ต่ออยู่)' : ' (จำลอง)');
     var f = $('vFeed'); if(f) f.innerHTML = S.feed.length ? S.feed.map(function(x, i){ return '<div class="'+(i === 0 && S.run ? 'now' : '')+'">'+esc(x.t)+'</div>'; }).join('') : '<div class="e">กด ▶ รันโค้ด แล้วจะเห็นว่าอะไรทำงานอยู่</div>';
     var dis = live(); ['vDist','vTx','vTy'].forEach(function(id){ var x = $(id); if(x) x.disabled = dis; });
   }
   /* หมุนแกนมอเตอร์แบบเรียลไทม์: ความเร็วหมุน = ค่ากำลังจริง (100 = 2.5 รอบ/วินาที) ตามค่าที่เปลี่ยนทันที */
-  var ang = {1: 0, 2: 0}, spd = {1: 0, 2: 0}, lastT = 0;
+  var ang = {1: 0, 2: 0, 3: 0, 4: 0}, spd = {1: 0, 2: 0, 3: 0, 4: 0}, lastT = 0;
   function spin(t){
     var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
-    [1, 2].forEach(function(p){
+    [1, 2, 3, 4].forEach(function(p){
       var tg = S.m[p] * 9; spd[p] += (tg - spd[p]) * Math.min(1, dt * 16); if(tg === 0 && Math.abs(spd[p]) < 1) spd[p] = 0;
       ang[p] = (ang[p] + spd[p] * dt) % 360;
       var g = $('vg' + p); if(g) g.setAttribute('transform', 'rotate(' + ang[p].toFixed(1) + ')');
@@ -7716,9 +8316,12 @@ document.addEventListener('click', function(ev){
   var wasLive = null;
   window.__vhSens = function(){ if(live()) draw(); };
   window.__vh = {
-    on: function(){ var r = document.documentElement; return !r.classList.contains('arena') && !r.classList.contains('blocksmode'); },
-    m: function(p, v, raw, tr){ S.m[p] = v; S.raw[p] = (raw === undefined ? v : raw); S.tr[p] = tr || 100; add(v === 0 ? '⏹ มอเตอร์พอร์ต ' + p + ' หยุด (0)' : '⚙ มอเตอร์พอร์ต ' + p + ' = ' + v + (S.raw[p] !== v ? ' (โค้ด ' + S.raw[p] + ' × สมดุล ' + S.tr[p] + '%)' : '')); },
-    led: function(r, g, b){ S.led = [r, g, b]; add('💡 ไฟฮับ RGB(' + r + ', ' + g + ', ' + b + ')'); },
+    on: function(){ var r = document.documentElement; return !r.classList.contains('arena') && !!box.offsetParent; },
+    need: function(k, sp){ if(live()) return; if(sp){ var pi = {A: 1, B: 2, C: 3, D: 4}[sp]; if(kind(pi) === k) return; throw new Error('ยังไม่ได้เสียบ ' + DEVN[k] + ' ที่พอร์ต ' + sp + ' ของฮับจำลอง · ลากไปเสียบที่พอร์ต ' + sp + ' ก่อน'); } if(ports().some(function(p){ return kind(p) === k; })) return; throw new Error('ยังไม่ได้เสียบ ' + DEVN[k] + ' ที่ฮับจำลอง · ลากไปเสียบที่พอร์ต ' + (has2() ? 'A B C หรือ D' : 'A หรือ B') + ' ก่อน'); },
+    has2: has2, sim2: function(v){ SIM2 = !!v; try{ localStorage.setItem('wedo.vhub2', SIM2 ? '1' : '0'); }catch(e){} draw(); },
+    plug: function(p, k){ if(live()) return; PLUG[p] = k || ''; savePlug(); draw(); }, kind: kind,
+    m: function(p, v, raw, tr){ if(kind(p) !== 'm'){ S.m[p] = 0; if(v !== 0) add('⚠ สั่งมอเตอร์พอร์ต ' + PL(p) + ' แต่พอร์ตนี้ยังไม่ได้เสียบมอเตอร์'); return; } S.m[p] = v; S.raw[p] = (raw === undefined ? v : raw); S.tr[p] = tr || 100; add(v === 0 ? '⏹ มอเตอร์พอร์ต ' + PL(p) + ' หยุด (0)' : '⚙ มอเตอร์พอร์ต ' + PL(p) + ' = ' + v + (S.raw[p] !== v ? ' (โค้ด ' + S.raw[p] + ' × สมดุล ' + S.tr[p] + '%)' : '')); },
+    led: function(r, g, b){ S.led = [r, g, b]; try{ if(window.renderScene) window.renderScene(); }catch(e){} add('💡 ไฟฮับ RGB(' + r + ', ' + g + ', ' + b + ')'); },
     beep: function(f, ms){ S.beepUntil = Date.now() + ms; add('🔊 เสียง ' + f + ' Hz นาน ' + (ms / 1000) + ' วินาที'); },
     wait: function(s){ S.wait = {until: Date.now() + s * 1000, total: s}; add('⏳ รอ ' + s + ' วินาที'); var f = $('vFeed'); if(f && f.firstElementChild) f.firstElementChild.dataset.w = '1'; },
     say: function(t){ add('💬 พูด: ' + t); },
@@ -10314,7 +10917,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v230';
+  var VER = 'v261';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -10904,11 +11507,13 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var conn = document.querySelector('.conn'), card = document.querySelector('section.card.prog');
     /* ----- แถวที่ 1 (หัวหน้า): ตรวจปัญหา · ห้องสมุดโค้ด · คู่มือ Python · จอย · ฮับ · ภาษา · ลำโพง · สมาชิก · Home ----- */
     var lang = conn.querySelector('.langBtn'), bgm = conn.querySelector('.bgmBtn');
-    var hub = document.createElement('button'); hub.type = 'button'; hub.id = 'btnHub'; hub.className = 'hubbtn'; hub.setAttribute('aria-haspopup', 'true'); hub.setAttribute('aria-expanded', 'false'); hub.textContent = 'ฮับ ▾'; hub.title = 'ฮับ 1 · ฮับ 2 · เลือกฮับที่จะสั่ง';
-    var pop = document.createElement('div'); pop.id = 'hubPop'; pop.hidden = true; pop.setAttribute('role', 'menu');
-    pop.innerHTML = '<b>เลือกฮับ</b>';
-    ['btnConn3', 'btnConn4', 'btnTarget'].forEach(function(id){ var b = $(id); if(b) pop.appendChild(b); });
-    var hw = document.createElement('span'); hw.className = 'hubwrap'; hw.appendChild(hub); hw.appendChild(pop);
+    /* v233: ไม่มีปุ่มเลือกฮับ 1/ฮับ 2 แล้ว · แสดงป้ายพอร์ตแทน: ฮับตัวเดียว พอร์ต A·B */
+    ['btnConn3', 'btnConn4', 'btnTarget'].forEach(function(id){ var b = $(id); if(b) b.hidden = true; });
+    var hw = document.createElement('span'); hw.className = 'hubchips'; hw.id = 'hubChips'; hw.setAttribute('role', 'status'); hw.setAttribute('aria-live', 'polite');
+    function chips(){ var c = []; try{ c = window.__hubsApi ? window.__hubsApi.connHubs() : []; }catch(e){}
+      var h = '<span class="hc' + (c[0] ? ' on' : '') + '" title="' + (c[0] ? 'ฮับตัวที่ 1 ต่อแล้ว: พอร์ต A และ B' : 'ยังไม่ได้ต่อฮับ (ฮับตัวที่ 1 = พอร์ต A·B)') + '">A·B</span>' + (c[1] ? '<span class="hc on cd" title="ฮับตัวที่ 2 ต่อแล้ว: พอร์ต C และ D">C·D</span>' : ''); /* v248: 2 ฮับ */
+      if(hw.innerHTML !== h) hw.innerHTML = h; }
+    chips(); setInterval(chips, 700);
     var order = [$('btnDiag'), $('btnLib3'), $('btnManual'), $('btnDrive3'), hw, lang, bgm, $('btnUser'), $('btnLobby')];
     /* แถวที่ 1 อยู่บนสุดของกรอบโปรแกรม (ใช้ความกว้างเต็มแถว ไม่ชนโลโก้ และยังเห็นบนมือถือแนวนอน) */
     var row1 = document.createElement('div'); row1.id = 'row1'; row1.className = 'row1';
@@ -10924,9 +11529,6 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       row1.classList.toggle('inHead', wide);
     }
     place(); window.addEventListener('resize', place); setInterval(place, 500);
-    hub.addEventListener('click', function(e){ e.stopPropagation(); pop.hidden = !pop.hidden; hub.setAttribute('aria-expanded', String(!pop.hidden)); });
-    document.addEventListener('click', function(e){ if(!pop.hidden && !hw.contains(e.target)) { pop.hidden = true; hub.setAttribute('aria-expanded', 'false'); } });
-    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !pop.hidden){ pop.hidden = true; hub.setAttribute('aria-expanded', 'false'); } });
     /* ป้ายเสียงอ่านหน้าจอของปุ่มที่เหลือแต่ไอคอน */
     [['btnRun', 'เริ่มโปรแกรม'], ['btnStop', 'หยุดทั้งหมด'], ['btnDrive3', 'หน้าบังคับ (จอย)'], ['btnLobby', 'กลับหน้าหลัก']].forEach(function(p){ var b = $(p[0]); if(b){ b.setAttribute('aria-label', p[1]); b.title = p[1]; } });
     /* ----- ปุ่มเชื่อมต่อฮับ: ย้ายไปมุมขวาล่างของหน้า (แทนถังขยะ) ----- */
@@ -10972,12 +11574,15 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var ph = isPhone();
     root.classList.toggle('phoneUI', ph);
     /* หน้าต่าง "โค้ดไพธอนที่ได้" เปิดไว้เสมอเมื่อเข้าหน้าบนโทรศัพท์ (ยังกดปุ่ม <> ซ่อนได้) */
-    if(ph && !forced){ forced = true; if(!root.classList.contains('showsim')) root.classList.add('showcode'); }
+    /* v234: ไม่บังคับเปิดโค้ดไพธอนบนโทรศัพท์แล้ว (หน้าบล็อกแสดงฮับจำลองแทน) */
     var dock = $('connDock'); if(!dock) return;
     var blocks = root.classList.contains('blocksmode') || ($('paneBlocks') && !$('paneBlocks').hidden);
     /* โหมดบล็อก (ทุกจอ): ไอคอนอยู่ล่างสุดของคอลัมน์เครื่องมือขวา แทนที่ถังขยะเดิม ไม่ทับหน้าต่างโค้ดไพธอน */
     var tgt = blocks ? document.querySelector('#paneBlocks .bside') : (!ph ? document.querySelector('section.card.prog') : (($('btnRun') && $('btnRun').offsetParent) ? $('btnRun').parentElement : $('runTop')));
-    dock.classList.toggle('ic', true); /* v206: ไอคอนฮับ WeDo ทุกจอทุกโหมด */
+    /* v249: ปุ่มจับคู่/ตัดการเชื่อมต่อฮับ (บลูทูธ) อยู่ท้ายฮับจำลอง (ทั้งจูเนียร์และซีเนียร์) แทนมุมขวาล่าง */
+    var vh = $('vHub'), vc = $('vConnRow'), inVh = !!(vh && vh.offsetParent && vc);
+    if(inVh) tgt = vc;
+    dock.classList.toggle('ic', !inVh); dock.classList.toggle('invh', inVh);
     if(tgt && dock.parentNode !== tgt) tgt.appendChild(dock);
     var d = $('btnDisconnect'); if(d){ var m = (d.textContent || '').match(/(\d+)/); var n = m ? m[1] : ''; if(d.getAttribute('data-n') !== n) d.setAttribute('data-n', n); }
     var c = $('btnConnect'); if(c && !c.getAttribute('aria-label')){ c.setAttribute('aria-label', 'เชื่อมต่อฮับ'); c.title = 'เชื่อมต่อฮับ'; }
@@ -11045,7 +11650,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
    รองรับ: ตัวแปร · + - * / // % ** · == != < > <= >= · and or not · if/elif/else · while · for ... in range(...)/list
            def/return · break/continue/pass · global · list · print · import random / time / from sumo import *
    คำสั่งหุ่น: forward backward spin_left spin_right motors stop wait turn_left turn_right turn_around
-              see_front see_back see_left see_right
+              see_front see_back see_left see_right edge
    ทำงานทีละขั้นตามเวลาของสนามจำลอง (คำสั่งที่ต้องรอ เช่น wait / turn_left จะหยุดรอโดยไม่ทำให้หน้าจอค้าง) */
 (function(){
   function PyErr(line, msg){ this.line = line; this.msg = msg; }
@@ -11226,6 +11831,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       turn_right: bf('turn_right', function(a, kw, L){ var d = a.length ? num(a[0], L, 'องศาล้อ') : 570, s0 = spd(a.length > 1 ? a[1] : kw.speed !== undefined ? kw.speed : 60, L); return {gen: wheelG(d, s0, -s0, L)}; }),
       turn_around: bf('turn_around', function(){ return {gen: turnG(180, 1)}; }),
       see_front: bf('see_front', function(){ return api.see('front'); }),
+      edge: bf('edge', function(){ return api.edge ? !!api.edge() : false; }),
       see_back: bf('see_back', function(){ return api.see('back'); }),
       see_left: bf('see_left', function(){ return api.see('left'); }),
       see_right: bf('see_right', function(){ return api.see('right'); }),
@@ -11388,6 +11994,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       motors: function(l, rr){ r.cl = {thr: (l + rr) / 200, rot: (l - rr) / 200}; },
       heading: function(){ return r.th; },
       enc: function(){ return [r.encL || 0, r.encR || 0]; },
+      edge: function(){ var f = Math.hypot(r.x + Math.cos(r.th) * 37, r.y + Math.sin(r.th) * 37); return f > RR - 26; }, /* v231: เซนเซอร์ขอบเวที */
       see: function(d){
         if(d !== 'front'){ if(!r.sideWarn){ r.sideWarn = 1; if((G.edit || G.embed) && r === G.A) edLog('⚠️ see_' + d + '() ใช้ไม่ได้แล้ว: หุ่นซูโม่มีอัลตราโซนิกด้านหน้าตัวเดียว ใช้ see_front()', 'warn'); } return false; }
         var u = r.cfg && r.cfg.u && r.cfg.u[0]; if(!u || !u.on) return false; var o = r === G.A ? G.B : G.A; if(!o || !moving(o)) return false;
@@ -11562,13 +12169,18 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function startBot(lv, o){
-    o = o || {}; if(!o.src && !o.srcs && !need()) return; lv = Math.max(1, Math.min(3, lv | 0 || 2));
-    var me = sumoCfg(), bc = botCfg(lv);
+    o = o || {}; lv = Math.max(1, Math.min(3, lv | 0 || 2));
+    /* v232: ยังประกอบหุ่น/เขียนโค้ดไม่ครบ → เข้า "โหมดดูก่อน" ได้ ใช้หุ่นและโค้ดตัวอย่าง ไม่ได้โทเค็น */
+    var pv = !!o.preview || (!o.src && !o.srcs && !(built() && codeOk()));
+    if(pv){ o.srcs = {g: LIB[0].c, r: LIB[1].c, y: LIB[2].c, o: LIB[0].c}; o.hunt = false; }
+    var me = pv && !built() ? botCfg(2) : sumoCfg(), bc = botCfg(lv);
     var g = {lv: lv, lim: 180, net: null, A: mkRobot(me, 0, 'คุณ'), B: mkRobot(bc, 1, 'บอท' + ['มือใหม่', 'กลาง', 'เก่ง'][lv - 1]), ai: {t: 0, thr: 0, rot: 0}};
-    g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt;
+    g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv;
     g.B.p.spd *= [.78, .92, 1][lv - 1]; g.B.p.turn *= [.75, .9, 1][lv - 1];
     open(g);
     var ov0 = $('smOv'); ov0.classList.toggle('smEmbed', g.embed); fitEmbed();
+    var pb = $('smPrev'); if(!pb){ pb = document.createElement('div'); pb.id = 'smPrev'; pb.setAttribute('role', 'note'); ov0.appendChild(pb); }
+    pb.hidden = !pv; if(pv) pb.innerHTML = '👀 <b>โหมดดูก่อน</b> · ใช้หุ่น' + (built() ? 'ของคุณ' : 'ตัวอย่าง') + 'กับโค้ดตัวอย่าง · ไม่ได้โทเค็น · ประกอบหุ่นซูโม่และเขียนโค้ดเองเพื่อแข่งจริง';
   }
   /* v209: ทดลองรันในหน้าเขียนโค้ด = แข่งจริงกับบอท แสดงในช่องขวาของหน้าเขียนโค้ด */
   function fitEmbed(){ var o = $('smOv'); if(!o || !G || !G.embed) return; var st = document.querySelector('#scOv .scStage'); if(!st) return; var r = st.getBoundingClientRect(); o.style.left = r.left + 'px'; o.style.top = r.top + 'px'; o.style.width = r.width + 'px'; o.style.height = r.height + 'px'; }
@@ -11676,7 +12288,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var res = G.my > G.op ? 1 : G.my < G.op ? -1 : 0;
     if(G.net){ NETX.finish(res); return; }
     /* v211: ชนะบอทได้ 5 โทเค็นทุกครั้ง (ทดลองแข่งในหน้าเขียนโค้ดไม่ได้โทเค็น) */
-    var paid = 0; if(res > 0 && !G.embed){ var tk = 2; /* v228: ชนะบอทได้ 2 โทเค็น (รวมล่าโทเค็น) */ try{ I().addTokens(tk); if(window.__starsUi) window.__starsUi(); paid = tk; }catch(e){} }
+    var paid = 0; if(res > 0 && !G.embed && !G.preview){ var tk = 2; /* v228: ชนะบอทได้ 2 โทเค็น (รวมล่าโทเค็น) */ try{ I().addTokens(tk); if(window.__starsUi) window.__starsUi(); paid = tk; }catch(e){} }
     endUi(res, '', paid);
   }
   /* res มุมมองของฝ่าย A (ฝั่งซ้าย/เจ้าของ) */
@@ -11901,13 +12513,13 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   window.__smoOnline = {invite: invite, _M: function(){ return M; }};
 
   /* ---------- v214: หน้าเขียนโค้ดหุ่นซูโม่ · โค้ดด้านซ้าย · ด้านขวาสลับ สนาม / ห้องสมุดโค้ด (ห้องสมุดคัดลอกไม่ได้ ต้องพิมพ์เอง) ---------- */
+  /* v231: ห้องสมุดโค้ดซูโม่ = 3 อัลกอริทึมตัวอย่างเต็มโปรแกรม (ดูได้ คัดลอกไม่ได้ เด็กต้องพิมพ์เอง) */
   var LIB = [
-    {t: 'เดินตรงไปข้างหน้าตามระยะ (องศาล้อ)', d: 'move(องศาล้อ, ความเร็ว) · ล้อหมุน 360 องศา = 1 รอบ · หุ่นเดินแล้วหยุดเองเมื่อครบ', c: 'from sumo import *\n\nmove(720, 80)      # ล้อหมุน 720 องศา (2 รอบ) ความเร็ว 80\nmove(360, -60)     # ถอยหลัง 1 รอบล้อ (ความเร็วติดลบ = ถอย)'},
-    {t: 'หมุนซ้าย · หมุนขวา (องศาล้อ)', d: 'turn_left(องศาล้อ) · turn_right(องศาล้อ) · ล้อสองข้างหมุนสวนกัน หุ่นหมุนอยู่กับที่ · ล้อหมุนราว 570 องศา หุ่นจะหันประมาณ 90°', c: 'from sumo import *\n\nturn_right(570)        # หันขวาประมาณ 90°\nturn_left(1140)        # หันซ้ายประมาณ 180°\nturn_right(285, 40)    # หันขวาประมาณ 45° แบบช้า (ความเร็ว 40)'},
-    {t: 'เอียงซ้าย · เอียงขวา (ตามระยะองศาล้อ)', d: 'move_tank(องศาล้อ, ล้อซ้าย, ล้อขวา) · ล้อสองข้างหมุนไม่เท่ากัน หุ่นจะเดินเอียงไปทางล้อที่ช้ากว่า หยุดเมื่อล้อที่เร็วกว่าหมุนครบ', c: 'from sumo import *\n\nmove_tank(720, 40, 100)   # เอียงซ้าย (ล้อซ้ายช้ากว่า)\nmove_tank(720, 100, 40)   # เอียงขวา (ล้อขวาช้ากว่า)'},
-    {t: 'หมุนอยู่กับที่ จนอัลตราโซนิกเจอ แล้วพุ่งชน', d: 'spin_right(ความเร็ว) หมุนไปเรื่อย ๆ ไม่ต้องกำหนดเวลา · see_front() = True เมื่ออัลตราโซนิกด้านหน้าเห็นคู่แข่ง (ระยะและความแม่นตามอัลตราโซนิกที่ซื้อ) · เจอแล้ว forward(100) พุ่งตรงเต็มแรง', c: 'from sumo import *\n\nwhile not see_front():   # ยังไม่เห็นคู่แข่ง\n    spin_right(40)        # หมุนอยู่กับที่ไปเรื่อย ๆ\nforward(100)              # เจอแล้ว พุ่งตรงด้วยความเร็ว 100'}
+    {t: "อัลกอริทึม 1 · เดินตรง แล้วหมุนขวา/ซ้าย แล้วล่าคู่แข่ง", d: "ออกตัวด้วยการเดินตรงตามระยะ แล้วหมุนขวาหรือซ้าย จากนั้นเข้าสู่การล่า: เห็นคู่แข่งพุ่งความเร็ว 100 · ไม่เห็นหรือพุ่งแล้วหลุดระยะให้หมุนหาต่อ · ถึงขอบเวทีถอยกลับ ห้ามตก", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 720        # ระยะเดินตรง (องศาล้อ · 360 = ล้อ 1 รอบ)\nTURN = 570        # หมุน (องศาล้อ · 570 = หุ่นหันประมาณ 90°)\nSPEED = 80        # ความเร็วเดินออกตัว (0-100)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove(DIST, SPEED)       # 1) เดินตรงไป\nturn_right(TURN, 60)    # 2) หมุนขวา (อยากหมุนซ้าย เปลี่ยนเป็น turn_left)\nhunt()                  # 3) เริ่มล่าคู่แข่ง"},
+    {t: "อัลกอริทึม 2 · เอียง 45° พุ่ง 1 รอบล้อ ส่ายซ้าย-ขวา แล้วล่าคู่แข่ง", d: "เอียงขวา (หรือซ้าย) 45° แล้วพุ่งไป 1 รอบล้อ ส่ายหาไปซ้ายและขวาข้างละ 45° จากนั้นหมุนหาคู่แข่ง เจอให้พุ่ง ไม่เจอให้หมุนต่อ", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nT45 = 285         # เอียง 45° (องศาล้อ · 285 = หุ่นหันประมาณ 45°)\nDIST = 360        # ระยะพุ่ง (องศาล้อ · 360 = ล้อ 1 รอบ)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nturn_right(T45, 60)     # 1) เอียงขวา 45° (เอียงซ้าย ใช้ turn_left)\nmove(DIST, 100)         # 2) พุ่งไปข้างหน้า 1 รอบล้อ\nturn_left(T45 * 2, 60)  # 3) ส่ายหาไปทางซ้าย 45°\nturn_right(T45 * 2, 60) # 4) ส่ายหาไปทางขวา 45°\nhunt()                  # 5) หมุนหาคู่แข่ง เจอแล้วพุ่ง"},
+    {t: "อัลกอริทึม 3 · เดินโค้งเลาะขอบ (โค้งกว้าง/โค้งแคบ) แล้วล่าคู่แข่ง", d: "ปรับความเร็วล้อซ้าย-ขวาให้ต่างกันเพื่อเดินโค้ง: ต่างกันน้อย = โค้งกว้าง · ต่างกันมาก = โค้งแคบ · ใส่ระยะโค้งเป็นองศาล้อ เสร็จแล้วหมุนหาคู่แข่ง", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 900        # ระยะโค้ง (องศาล้อ)\nLEFT = 80         # ความเร็วล้อซ้าย\nRIGHT = 45        # ความเร็วล้อขวา\n#   โค้งกว้าง: ล้อสองข้างต่างกันน้อย เช่น LEFT = 80, RIGHT = 65\n#   โค้งแคบ:  ล้อสองข้างต่างกันมาก เช่น LEFT = 80, RIGHT = 20\n#   โค้งขวา: LEFT มากกว่า RIGHT · โค้งซ้าย: RIGHT มากกว่า LEFT\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove_tank(DIST, LEFT, RIGHT)   # 1) เดินโค้งเลาะขอบ\nhunt()                         # 2) หมุนหาคู่แข่ง เจอแล้วพุ่ง"}
   ];
-  var API_HTML = '<ul class="scApi"><li><code>move(องศาล้อ, ความเร็ว)</code> เดินตามระยะ แล้วหยุด (360 = ล้อ 1 รอบ)</li><li><code>move_tank(องศาล้อ, ล้อซ้าย, ล้อขวา)</code> เอียงซ้าย/ขวาตามระยะ</li><li><code>turn_left(องศาล้อ)</code> · <code>turn_right(องศาล้อ)</code> หมุนอยู่กับที่ตามองศาล้อ (≈570 = 90°)</li><li><code>motors(ซ้าย, ขวา)</code> · <code>forward(ความเร็ว)</code> · <code>backward(ความเร็ว)</code> · <code>spin_left(ความเร็ว)</code> · <code>spin_right(ความเร็ว)</code> วิ่งไปเรื่อย ๆ</li><li><code>stop()</code> หยุด · <code>wait(วินาที)</code> รอ</li><li><code>see_front()</code> อัลตราโซนิกด้านหน้าเห็นคู่แข่งที่เคลื่อนไหวไหม</li><li>ความเร็ว -100 ถึง 100 · ใช้ได้: ตัวแปร if/elif/else while for def print</li></ul>';
+  var API_HTML = '<ul class="scApi"><li><code>move(องศาล้อ, ความเร็ว)</code> เดินตามระยะ แล้วหยุด (360 = ล้อ 1 รอบ)</li><li><code>move_tank(องศาล้อ, ล้อซ้าย, ล้อขวา)</code> เอียงซ้าย/ขวาตามระยะ</li><li><code>turn_left(องศาล้อ)</code> · <code>turn_right(องศาล้อ)</code> หมุนอยู่กับที่ตามองศาล้อ (≈570 = 90°)</li><li><code>motors(ซ้าย, ขวา)</code> · <code>forward(ความเร็ว)</code> · <code>backward(ความเร็ว)</code> · <code>spin_left(ความเร็ว)</code> · <code>spin_right(ความเร็ว)</code> วิ่งไปเรื่อย ๆ</li><li><code>stop()</code> หยุด · <code>wait(วินาที)</code> รอ</li><li><code>see_front()</code> อัลตราโซนิกด้านหน้าเห็นคู่แข่งที่เคลื่อนไหวไหม</li><li><code>edge()</code> เซนเซอร์ขอบเวที (ติดมากับหุ่นทุกตัว) = True เมื่อด้านหน้าหุ่นใกล้ขอบ ใช้กันพุ่งตก</li><li>ความเร็ว -100 ถึง 100 · ใช้ได้: ตัวแปร if/elif/else while for def print</li></ul>';
   var ED = {run: false, lv: 2, cur: 'g', buf: {g: '', r: '', y: '', o: ''}, view: 'field'};
   var BOOK = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4.5h6.5c1 0 1.5.6 1.5 1.5v13.5c0-1-.6-1.5-1.5-1.5H4z" fill="#fff" stroke="#2B1237" stroke-width="2" stroke-linejoin="round"/><path d="M20 4.5h-6.5c-1 0-1.5.6-1.5 1.5v13.5c0-1 .6-1.5 1.5-1.5H20z" fill="#FFD23F" stroke="#2B1237" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 8h3M6.5 11h3M14.5 8h3M14.5 11h3" stroke="#2B1237" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var FIELD = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#F4DDA8" stroke="#2B1237" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="7" y="10" width="4" height="4" rx="1" fill="#FF5FA8" stroke="#2B1237" stroke-width="1"/><rect x="13" y="10" width="4" height="4" rx="1" fill="#3D8BFF" stroke="#2B1237" stroke-width="1"/></svg>';
@@ -12020,7 +12632,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       e.addEventListener('click', function(ev){
         if(ev.target === e){ menu(''); return; }
         var b = ev.target.closest('[data-smm]'); if(!b) return; var a = b.dataset.smm;
-        if(a === 'close') menu(''); else if(a === 'bot'){ menu(''); startBot(S.lv); } else if(a === 'build'){ menu(''); goBuild(); } else if(a === 'code'){ menu(''); openEditor(); }
+        if(a === 'close') menu(''); else if(a === 'bot'){ menu(''); startBot(S.lv); } else if(a === 'preview'){ menu(''); startBot(S.lv, {preview: true}); } else if(a === 'build'){ menu(''); goBuild(); } else if(a === 'code'){ menu(''); openEditor(); }
       });
       e.addEventListener('change', function(ev){ var t = ev.target; if(t.name === 'smvs') S.vs = t.value; else if(t.name === 'smlv') S.lv = +t.value; else if(t.name === 'smctl') S.ctl = t.value; draw0(); var f = document.querySelector('#smMenu input[name="' + t.name + '"]:checked'); if(f) f.focus(); }); }
     e.innerHTML = h || ''; e.hidden = !h;
@@ -12028,8 +12640,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function rad(n, v, cur, t){ return '<label><input type="radio" name="' + n + '" value="' + v + '"' + (String(cur) === String(v) ? ' checked' : '') + '><span>' + t + '</span></label>'; }
   function draw0(){
     var ok = built(), pan;
-    if(!ok) pan = '<p class="spNote">ต้องประกอบ <b>หุ่นยนต์ซูโม่</b> ให้ครบก่อน (ตัวถัง · คานงัด · บอร์ด · มอเตอร์ 2 · ล้อหลัง 2) · คานงัดธรรมดาใช้ฟรี</p><button type="button" class="fbInvAll" data-smm="build">🔧 ไปประกอบหุ่นซูโม่</button>';
-    else if(S.vs === 'bot' && !codeOk()) pan = '<p class="spNote">ต้องเขียนโค้ด Python ให้หุ่นซูโม่ก่อน ตอนแข่งหุ่นจะทำงานตามโค้ดนี้</p><button type="button" class="fbInvAll" data-smm="code">🐍 ไปเขียนโค้ด</button>';
+    if(!ok) pan = '<p class="spNote">ต้องประกอบ <b>หุ่นยนต์ซูโม่</b> ให้ครบก่อน (ตัวถัง · คานงัด · บอร์ด · มอเตอร์ 2 · ล้อหลัง 2) · คานงัดธรรมดาใช้ฟรี</p><button type="button" class="fbInvAll" data-smm="build">🔧 ไปประกอบหุ่นซูโม่</button><button type="button" class="fbInvAll smPv" data-smm="preview">👀 เข้าดูสนามก่อน (ไม่ได้โทเค็น)</button>';
+    else if(S.vs === 'bot' && !codeOk()) pan = '<p class="spNote">ต้องเขียนโค้ด Python ให้หุ่นซูโม่ก่อน ตอนแข่งหุ่นจะทำงานตามโค้ดนี้</p><button type="button" class="fbInvAll" data-smm="code">🐍 ไปเขียนโค้ด</button><button type="button" class="fbInvAll smPv" data-smm="preview">👀 เข้าดูสนามก่อน (ไม่ได้โทเค็น)</button>';
     else if(S.vs === 'bot') pan = '<div class="fbOpt" role="radiogroup" aria-label="ความเก่งของบอท"><b>บอท:</b>' + rad('smlv', 1, S.lv, '🟢 มือใหม่') + rad('smlv', 2, S.lv, '🟡 กลาง') + rad('smlv', 3, S.lv, '🔴 เก่ง') + '</div><p class="spNote">บอทใช้กติกาเดียวกับคุณ: มีโปรแกรม 4 แบบ เลือกเองทุกยก และหาคุณด้วยอัลตราโซนิกด้านหน้าเท่านั้น</p><button type="button" class="fbInvAll" data-smm="bot">▶ เริ่มแข่งกับบอท</button>';
     else pan = '<div class="fbOpt" role="radiogroup" aria-label="วิธีบังคับ"><b>วิธีบังคับ (ทั้งสองคนใช้แบบเดียวกัน):</b>' + rad('smctl', 'code', S.ctl, '🐍 โค้ด Python อัตโนมัติ') + rad('smctl', 'joy', S.ctl, '🎮 จอยบังคับเอง') + '</div><p class="spNote">เชิญเพื่อนที่ออนไลน์ 1 คนมาแข่งซูโม่ · ชนะได้ 1 โทเค็น</p><button type="button" class="fbInvAll" data-frlist="sm" data-mode="solo" aria-expanded="false">📨 เชิญเพื่อน</button><div class="frList" hidden></div>';
     menu('<div class="rcard raCard"><div class="raHd"><h3>⚫ สนามซูโม่ · 1 : 1</h3><button type="button" class="spX" data-smm="close" aria-label="ปิด">✕</button></div>' + rules(180, S.vs === 'bot' ? '' : S.ctl) +
@@ -12063,19 +12675,18 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     o.innerHTML = '<b>' + tx + '</b><span>' + sub + '</span>'; o.hidden = false; o.className = 'on';
     setTimeout(function(){ o.className = ''; o.hidden = true; cb(); }, 1500);
   }
+  /* v232: ตรวจแบบเงียบ ๆ ว่าพร้อมลงสนามไหน · ไม่พร้อมสักสนาม → เข้าซูโม่ "โหมดดูก่อน" (ไม่ได้โทเค็น ไม่นับว่าใช้รอบล่าแล้ว) */
+  function mainOk(gun){ try{ var c = window.__avatar.bankOf('c'), I = window.__avatarInternals; return !!(c && c.ch && I.progress(c) >= I.total(c) && (!gun || c.gn)); }catch(e){ return false; } }
+  function ready(g){ if(g === 'fb') return mainOk(false); if(g === 'rsa') return mainOk(true); try{ return window.__sumo.built() && window.__sumo.codeOk(); }catch(e){ return false; } }
   function go(){
-    var p = GAMES[Math.floor(Math.random() * GAMES.length)], hard = Math.random() < .5; /* ปานกลาง หรือ เก่ง */
-    /* ตรวจหุ่นก่อน (แต่ละสนามใช้หุ่นต่างกัน) */
-    if(p.g === 'fb' && window.__needRobot && !window.__needRobot({what: 'ล่าโทเค็น'})) return false;
-    if(p.g === 'rsa' && window.__needRobot && !window.__needRobot({gun: true, what: 'ล่าโทเค็น'})) return false;
-    if(p.g === 'sm' && window.__sumoBuilt && !window.__sumoBuilt()){ if(window.__needRobot) window.__needRobot({kind: 's', what: 'ล่าโทเค็น (ซูโม่)'}); return false; }
-    if(p.g === 'sm' && window.__sumo && window.__sumo.codeOk && !window.__sumo.codeOk()){ window.__sumo.need(); return false; } /* ต้องมีโค้ดซูโม่ก่อน */
-    splash('ล่าโทเค็น', p.n, function(){
+    var p = GAMES[Math.floor(Math.random() * GAMES.length)], hard = Math.random() < .5, pv = false; /* ปานกลาง หรือ เก่ง */
+    if(!ready(p.g)){ var ok = GAMES.filter(function(x){ return ready(x.g); }); if(ok.length) p = ok[Math.floor(Math.random() * ok.length)]; else { p = GAMES[2]; pv = true; } }
+    splash('ล่าโทเค็น', p.n + (pv ? ' · โหมดดูก่อน' : ''), function(){
       if(p.g === 'fb'){ window.__hunt = {g: 'fb', t: Date.now()}; try{ window.__specialAPI.enter(hard ? 'fm3' : 'fm2'); }catch(e){ window.__hunt = null; } }
       else if(p.g === 'rsa'){ if(window.__ext) window.__ext.open('arena', {hunt: hard ? 2 : 1}); }
-      else if(window.__sumo) window.__sumo.startBot(hard ? 3 : 2, {hunt: true});
+      else if(window.__sumo) window.__sumo.startBot(hard ? 3 : 2, pv ? {preview: true} : {hunt: true});
     });
-    return true;
+    return !pv;
   }
   /* ออกจากฟุตบอลโดยไม่ชนะ = จบการล่าครั้งนั้น */
   window.addEventListener('hashchange', function(){ if(location.hash !== '#arena' && window.__hunt) window.__hunt = null; });
@@ -12182,6 +12793,41 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   window.__winShowClose = close;
 })();
 
+/* ===== v234: หน้าบล็อก — ช่องขวาเป็น "ฮับจำลอง" แทนโค้ดไพธอน · อยากดูโค้ดไพธอน กดปุ่ม </> ด้านขวา ===== */
+(function(){
+  var $ = function(id){ return document.getElementById(id); }, root = document.documentElement;
+  var pane = null, home = null, homeNext = null;
+  function blocks(){ var pb = $('paneBlocks'); return root.classList.contains('blocksmode') || !!(pb && !pb.hidden && pb.offsetParent); }
+  function mk(){
+    if(pane) return pane; var gp = $('genPane'); if(!gp) return null;
+    pane = document.createElement('div'); pane.className = 'vhpane'; pane.id = 'vhPane'; pane.setAttribute('aria-label', 'ฮับจำลอง');
+    gp.parentNode.insertBefore(pane, gp);
+    /* v235: ปุ่มแท็บชัดๆ ด้านบนช่องขวา: ฮับจำลอง | บล็อก Python */
+    function tabs(){ var t = document.createElement('div'); t.className = 'vhtabs'; t.setAttribute('role', 'tablist'); t.setAttribute('aria-label', 'ช่องขวาของหน้าบล็อก');
+      t.innerHTML = '<button type="button" role="tab" data-vt="hub">🤖 ฮับจำลอง</button><button type="button" role="tab" data-vt="py">🐍 บล็อก Python</button>';
+      t.addEventListener('click', function(e){ var b = e.target.closest('[data-vt]'); if(!b) return; var want = b.dataset.vt === 'py';
+        if(root.classList.contains('showcode') !== want){ var cb = document.querySelector('.bstrip button[data-b="code"]'); if(cb) cb.click(); else root.classList.toggle('showcode', want); }
+        if(want) root.classList.remove('showsim'); mark(); });
+      return t; }
+    pane.appendChild(tabs()); gp.insertBefore(tabs(), gp.firstChild);
+    /* ครั้งแรกที่ใช้เวอร์ชันนี้: ซ่อนโค้ดไพธอนไว้ก่อน ให้เห็นฮับจำลองแทน */
+    try{ if(localStorage.getItem('wedo.vhdock') !== '1'){ localStorage.setItem('wedo.vhdock', '1'); root.classList.remove('showcode'); try{ localStorage.setItem('wedo.showcode2', '0'); }catch(e){} } }catch(e){}
+    return pane;
+  }
+  function mark(){ var py = root.classList.contains('showcode'); [].forEach.call(document.querySelectorAll('.vhtabs [data-vt]'), function(b){ var on = (b.dataset.vt === 'py') === py; b.setAttribute('aria-selected', String(on)); b.classList.toggle('on', on); }); }
+  function tick(){ mark();
+    var vh = $('vHub'); if(!vh) return; if(!mk()) return;
+    if(!home){ home = vh.parentNode; homeNext = vh.nextSibling; }
+    if(blocks()){ var bot = document.getElementById('vhBottom'), wb = document.querySelector('#wtRoot .wt-bot');
+      var sec0 = $('paneBlocks') && $('paneBlocks').closest('section'); if(!bot && sec0){ bot = document.createElement('div'); bot.id = 'vhBottom'; } if(bot && sec0 && bot.previousElementSibling !== sec0) sec0.after(bot);
+      root.classList.add('vhbot');
+      if(bot){ if(vh.parentNode !== bot) bot.appendChild(vh); } else if(vh.parentNode !== pane) pane.appendChild(vh); }
+    else if((root.classList.remove('vhbot'), vh.parentNode === pane || (vh.parentNode && vh.parentNode.id === 'vhBottom'))){ if(homeNext && homeNext.parentNode === home) home.insertBefore(vh, homeNext); else home.appendChild(vh); }
+    var b = document.querySelector('.bstrip button[data-b="code"]'); if(b && !b.dataset.vh){ b.dataset.vh = '1'; b.title = 'สลับ: ฮับจำลอง ↔ โค้ดไพธอนที่ได้'; b.setAttribute('aria-label', b.title); }
+  }
+  setInterval(tick, 400); setTimeout(tick, 200);
+})();
+
 /* ===== v218: หน้าแข่งขัน (ปุ่มเหลือง 🏁 สนามแข่ง) · เข้าได้ด้วยรหัสจากแอดมินเท่านั้น
    แทนหน้าภารกิจ/Python เดิม · มี 3 รายการชิงรางวัลระดับทัวร์นาเมนต์: ซูโม่ ฟุตบอล Robo Smash ===== */
 (function(){
@@ -12194,6 +12840,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     {g: 'rsa', ico: '🤖', n: 'Robo Smash', d: 'Robo Smash Arena 1 : 1 · ทำให้หุ่นคู่แข่งล้มมากกว่าชนะ'}
   ];
   var S = {code: undefined, reg: {}, prize: {}, open: false, sel: 'sm', busy: false};
+  /* v246: จูเนียร์ไม่มีซูโม่ (ต้องเขียนโค้ด Python) */
+  function GL(){ var j = window.__isJunior && window.__isJunior(); if(j && S.sel === 'sm') S.sel = 'fb'; return GAMES.filter(function(x){ return !(j && x.g === 'sm'); }); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
   function P(){ return window.__plaza; }
   function api(m, path, body){ var p = P(); return p && p.api ? p.api(m, path, body) : Promise.reject(new Error('no api')); }
@@ -12231,8 +12879,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       setTimeout(function(){ var i = $('cupCode'); if(i) i.focus(); }, 30); return;
     }
     var on = online(), adm = isAdmin();
-    var tabs = '<div class="cupTabs" role="tablist" aria-label="รายการแข่ง">' + GAMES.map(function(x){ var n = Object.keys(S.reg[x.g] || {}).length; return '<button type="button" role="tab" data-cup="tab" data-g="' + x.g + '" aria-selected="' + (S.sel === x.g) + '"><span aria-hidden="true">' + x.ico + '</span> ' + x.n + ' <small>' + n + ' คน</small></button>'; }).join('') + '</div>';
-    var G0 = GAMES.filter(function(x){ return x.g === S.sel; })[0];
+    var tabs = '<div class="cupTabs" role="tablist" aria-label="รายการแข่ง">' + GL().map(function(x){ var n = Object.keys(S.reg[x.g] || {}).length; return '<button type="button" role="tab" data-cup="tab" data-g="' + x.g + '" aria-selected="' + (S.sel === x.g) + '"><span aria-hidden="true">' + x.ico + '</span> ' + x.n + ' <small>' + n + ' คน</small></button>'; }).join('') + '</div>';
+    var G0 = GL().filter(function(x){ return x.g === S.sel; })[0];
     var reg = S.reg[G0.g] || {}, keys = Object.keys(reg).sort(function(a, b){ return (reg[a].ts || 0) - (reg[b].ts || 0); }), mine = !!reg[K(U)];
     var prize = S.prize[G0.g] || '';
     var h = '<section class="cupCard"><div class="cupHd"><span class="cupIco" aria-hidden="true">' + G0.ico + '</span><div><h3>' + G0.n + '</h3><p>' + G0.d + '</p></div></div>' +
@@ -12336,6 +12984,32 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function start(){ badge(); if(mode()) return; var g = $('fsGate'); if(g && !g.hidden) return; ask(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(start, 400); }); else setTimeout(start, 400);
   window.__level = {pick: pick, mode: mode, get: get, set: set, ask: ask, name: function(v){ return LV[v] ? LV[v].n : ''; }, emoji: function(v){ return LV[v] ? LV[v].e : ''; }};
+})();
+
+/* ===== v246: โหมดจูเนียร์ (เด็กอนุบาล) = ไม่มี Python เลย · ใช้บล็อก + ฮับจำลอง + หน้าบังคับ + เกมจอย
+   ซ่อน: แท็บไพธอน · แท็บ "บล็อก Python" ข้างบล็อก · ปุ่ม </> · ห้องสมุดโค้ด · คู่มือ Python · สนามซูโม่ (ต้องเขียนโค้ด) · ซูโม่ในหน้าแข่งขัน
+   ซีเนียร์ = เหมือนเดิมทุกอย่าง ===== */
+(function(){
+  var root = document.documentElement, $ = function(id){ return document.getElementById(id); };
+  function jr(){ return !!(window.__level && window.__level.mode && window.__level.mode() === 'junior'); }
+  window.__isJunior = jr;
+  function tick(){
+    var on = jr(); root.classList.toggle('junior', on); if(!on) return;
+    /* อยู่หน้าไพธอน → กลับหน้าบล็อก */
+    var tp = $('tabPython'), tb = $('tabBlocks');
+    if(tp && tb && tp.getAttribute('aria-selected') === 'true') tb.click();
+    if(root.classList.contains('showcode')){ root.classList.remove('showcode'); try{ localStorage.setItem('wedo.showcode2', '0'); }catch(e){} }
+    /* ห้องสมุดโค้ด / คู่มือ Python / หน้าเขียนโค้ดซูโม่ ที่ค้างเปิดอยู่ → ปิด */
+    if(/^#(lib|library|manual)/.test(location.hash)) location.hash = '';
+    var sc = document.querySelector('.scBar'); if(sc){ var o = sc.closest('[id]'); if(o && !o.hidden && o.offsetParent){ var x = o.querySelector('[data-sc="close"], .scX, button[aria-label="ปิด"]'); if(x) x.click(); else o.hidden = true; } }
+  }
+  setInterval(tick, 500); setTimeout(tick, 50);
+  /* กันกดลัดไปหน้าที่มีไพธอน */
+  document.addEventListener('click', function(e){
+    if(!jr()) return;
+    var b = e.target.closest('#tabPython, #btnLib3, #btnManual, .pzmenu .m3, #pzSmBtn, [data-vt="py"], .bstrip button[data-b="code"], [data-smm="code"]');
+    if(b){ e.preventDefault(); e.stopPropagation(); if(window.__pop) window.__pop('ระดับจูเนียร์ใช้บล็อกอย่างเดียว 🌱'); }
+  }, true);
 })();
 
 /* ---------- Robo Smash Arena ออนไลน์ (v203): 1 ต่อ 1 กับเพื่อน · แบบทีม คน 2 : บอท 2 · แบบทีม คน 2 : คน 2 ----------
