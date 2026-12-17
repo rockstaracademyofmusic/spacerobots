@@ -2727,6 +2727,34 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
  html.vhbot:not(.phoneUI) #paneBlocks .bside{width:184px!important}
  html.vhbot:not(.phoneUI) .bside #vhBottom{width:178px!important}
 }
+
+/* v265 ผู้ช่วยพิมพ์สั่ง */
+.aibox{grid-column:1 / -1;background:linear-gradient(135deg,#FFF6D6,#FFE6F3);border:3px solid #2B1237;border-radius:18px;box-shadow:0 4px 0 #2B1237;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.aih b{display:block;font-size:17px}.aih span{font-size:13px;color:#6b5a7d}
+.airow{display:flex;gap:8px;align-items:stretch}
+.airow textarea{flex:1;min-width:0;min-height:54px;resize:vertical;border:3px solid #2B1237;border-radius:12px;padding:8px 10px;font:600 15px/1.45 inherit;font-family:inherit;color:#2B1237;background:#fff;-webkit-user-select:text;user-select:text}
+.aigo,.aibtn button{flex:none;min-height:44px;padding:0 16px;border:3px solid #2B1237;border-radius:14px;background:#E0107E;color:#fff;font:800 15px inherit;font-family:inherit;box-shadow:0 3px 0 #2B1237;cursor:pointer}
+.aigo:active,.aibtn button:active{transform:translateY(2px);box-shadow:0 1px 0 #2B1237}
+.aiex{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.aiex small{font-weight:800;color:#6b5a7d}
+.aiex button{border:2px solid #2B1237;border-radius:999px;background:#fff;color:#2B1237;font:600 12.5px inherit;font-family:inherit;padding:3px 10px;cursor:pointer;max-width:100%;text-align:left}
+.aiout{background:#fff;border:2.5px solid #2B1237;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.aiund small{font-weight:800;color:#6b5a7d}.aiund ul{margin:2px 0 0;padding-left:20px;font-size:14px;line-height:1.5}
+.aiout pre{margin:0;padding:8px 10px;border-radius:10px;background:#1d0f2b;color:#f7ecff;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.aiout .hmini{overflow-x:auto}
+.aibtn{display:flex;gap:8px;flex-wrap:wrap}.aibtn button:not(.aiuse){background:#fff;color:#2B1237}
+.aino,.aitip{margin:0;font-size:14px;font-weight:600;color:#8a3a00}
+/* v265 ปุ่มเอียงในช่อง TILT */
+#vHub .vcc.vtq{display:grid!important;grid-template-columns:repeat(3,18px);grid-template-rows:repeat(3,16px);gap:2px!important;justify-content:start!important}
+#vHub .vcc.vtq button{width:18px!important;height:16px!important;min-height:0!important;min-width:0!important;padding:0!important;font-size:11px!important;line-height:1!important;border-radius:5px!important}
+#vHub .vcc.vtq button[data-tq="9"]{grid-column:2;grid-row:1}#vHub .vcc.vtq button[data-tq="7"]{grid-column:1;grid-row:2}#vHub .vcc.vtq button[data-tq="0"]{grid-column:2;grid-row:2;font-size:8px!important}#vHub .vcc.vtq button[data-tq="5"]{grid-column:3;grid-row:2}#vHub .vcc.vtq button[data-tq="3"]{grid-column:2;grid-row:3}
+#vHub .vcc.vtq button.on{background:#FFD23F!important}
+.bside #vhBottom #vHub .vcell .vcc.vtq{grid-row:4!important;grid-column:1 / -1!important;justify-content:center!important;margin-top:2px}
+.bside #vhBottom #vHub .vcell:has(.vtq){grid-template-rows:auto auto auto auto!important;min-height:max-content!important}
+.bside #vhBottom #vHub .vcc.vtq{grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,20px)}
+.bside #vhBottom #vHub .vcc.vtq button{width:26px!important;height:20px!important;font-size:13px!important}
+.bside #vhBottom #vHub .vdev,.bside #vhBottom #vHub .vgrid{align-self:stretch;width:100%;box-sizing:border-box}
+.bside #vhBottom #vHub .vgrid > *{align-self:stretch;width:auto!important;box-sizing:border-box}
+@media (max-width:700px){.airow{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -4148,7 +4176,7 @@ var bridge = {
     if(q === 'AB') setTrim(a, b, true);
     trimL[q.charAt(0)] = a; trimL[q.charAt(1)] = b;
     log('ปรับสมดุลมอเตอร์ ' + q.charAt(0) + ' = ' + a + '%, ' + q.charAt(1) + ' = ' + b + '%', 'ok'); },
-  hl: async function(r, i){ checkAbort(); hlSet(r, i); await sleep(220, abortCtl.signal); checkAbort(); },
+  hl: async function(r, i){ checkAbort(); hlSet(r, i); var hk = r + ':' + i, hs = window.__hlSeen || (window.__hlSeen = {}); if(hs[hk]){ await new Promise(function(z){ setTimeout(z, 0); }); checkAbort(); return; } hs[hk] = 1; await sleep(220, abortCtl.signal); checkAbort(); },
   reg: function(k, label){ keyMap[k] = label; renderKeypad(); },
   idle: function(){
     return new Promise(function(res){
@@ -4256,7 +4284,7 @@ window.__wedoJoyApi = {bridge: bridge, sendMotor: sendMotor, fireKey: fireKey, s
 window.__wedoTest = {bal3: function(a, b, q){ return bridge.trim(a, b, q); }, sm: function(p, w){ return sendMotor(p, w); }, bal: function(a, b){ return bridge.trim(a, b); }, run: function(v){ setRunning(v); }, trim: function(){ return JSON.stringify(trim); }, sim: function(){ return SIM; }, feed: function(port, type, bytes){ var H = hub; H.connected = true; if(!H.sensors[port] || H.sensors[port].type !== type) H.sensors[port] = {type: type, v: [type === 0x23 ? 10 : 0, 0], got: false, born: Date.now()}; var u = new Uint8Array([1, port].concat(bytes)); onValues(H, {target: {value: new DataView(u.buffer)}}); refreshConn(); }, tc: function(l){ return bridge.tiltcode(l); }, dc: function(){ return bridge.distance(); }, off: function(){ hub.connected = false; refreshConn(); }};
 function setRunning(v){
   running = v; try{ if(window.__vh) window.__vh.run(v); }catch(e){}
-  if(v){ trim[1] = 100; trim[2] = 100; trimL = {A:100, B:100, C:100, D:100}; }
+  if(v){ trim[1] = 100; trim[2] = 100; trimL = {A:100, B:100, C:100, D:100}; window.__hlSeen = {}; }
   $('btnRun').disabled = v || !py;
   $('btnStop').disabled = !v;
   if(v) setPyState('กำลังรัน…'); else setPyState(py ? 'พร้อมใช้งาน' : 'กำลังโหลดตัวแปลไพธอน…');
@@ -5066,7 +5094,7 @@ function helpRows(k){
   });
 }
 function drawHelp(){
-  var h = '<div class="hhead"><b>คู่มือบล็อก</b><span>แตะ ✕ เพื่อกลับไปเขียนโปรแกรม</span><button type="button" class="hclose" data-hclose aria-label="ปิดคู่มือ">✕</button></div><div class="hbody">';
+  var h = '<div class="hhead"><b>คู่มือบล็อก</b><span>แตะ ✕ เพื่อกลับไปเขียนโปรแกรม</span><button type="button" class="hclose" data-hclose aria-label="ปิดคู่มือ">✕</button></div><div class="hbody">' + aiBox();
   TABS.forEach(function(tb){
     h += '<h3 style="--c:' + tb.col + '">' + esc(tb.lab) + '</h3><div class="hgrid">';
     tb.items.forEach(function(k){
@@ -5080,6 +5108,173 @@ function drawHelp(){
   });
   $('wtHelp').innerHTML = h + '</div>';
 }
+
+/* ---------- v265: ผู้ช่วยพิมพ์สั่ง → สร้างบล็อกตัวอย่าง (ทำงานในเครื่อง ไม่ต้องใช้อินเทอร์เน็ต) ---------- */
+var AI_EX = ['เอียงไปข้างหน้าให้หุ่นยนต์เดิน ถ้าเอียงมาข้างหลังให้มอเตอร์หยุด ไปซ้ายให้เลี้ยวซ้าย ไปขวาให้เลี้ยวขวา',
+  'เดินไปเรื่อยๆ ถ้าเห็นของให้หยุดแล้วเปิดไฟแดง',
+  'ถ้าเห็นของให้ถอยหลัง ไม่เห็นให้เดินหน้า',
+  'เดินหน้า 2 วินาที แล้วเลี้ยวขวา แล้วหยุด',
+  'ไฟแดง รอ 1 วินาที ไฟเขียว ทำซ้ำ 5 รอบ',
+  'รอจนเอียงซ้าย แล้วส่งเสียงหมา'];
+var AI = {txt: '', res: null};
+function aiBox(){
+  var r = AI.res, h = '<section class="aibox" aria-label="ผู้ช่วยสร้างโค้ด"><div class="aih"><b>🪄 พิมพ์สิ่งที่อยากให้หุ่นยนต์ทำ</b><span>แล้วกด “สร้างโค้ด” จะได้บล็อกตัวอย่างทันที</span></div>' +
+    '<div class="airow"><textarea id="aiIn" rows="2" placeholder="เช่น เอียงไปข้างหน้าให้หุ่นยนต์เดิน เอียงข้างหลังให้หยุด ไปซ้ายให้เลี้ยวซ้าย ไปขวาให้เลี้ยวขวา">' + esc(AI.txt) + '</textarea>' +
+    '<button type="button" class="aigo" data-aigo>✨ สร้างโค้ด</button></div>' +
+    '<div class="aiex"><small>ลองตัวอย่าง:</small>' + AI_EX.map(function(x, k){ return '<button type="button" data-aiex="' + k + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+  if(r){
+    if(!r.rows){ h += '<p class="aino">🤔 ' + esc(r.msg) + '</p>'; }
+    else{
+      h += '<div class="aiout"><div class="aiund"><small>เข้าใจว่า</small><ul>' + r.say.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        r.rows.map(function(rw){ return '<div class="hmini"><div class="seq">' + drawSeq(rw, -1, 0, false)[0] + '</div></div>'; }).join('') +
+        '<pre>' + esc(r.rows.map(function(rw){ return rowLines(rw).join('\n'); }).join('\n\n')) + '</pre>' +
+        '<div class="aibtn"><button type="button" class="aiuse" data-aiuse="new">✅ ใช้โค้ดนี้ (แทนของเดิม)</button><button type="button" data-aiuse="add">➕ เพิ่มเป็นสายใหม่</button></div>' +
+        (r.need ? '<p class="aitip">' + esc(r.need) + '</p>' : '') + '</div>';
+    }
+  }
+  return h + '</section>';
+}
+function aiNorm(t){
+  t = String(t || '').toLowerCase();
+  t = t.replace(/[๐-๙]/g, function(c){ return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)); });
+  [['สิบ','10'],['เก้า','9'],['แปด','8'],['เจ็ด','7'],['หก','6'],['ห้า','5'],['สี่','4'],['สาม','3'],['สอง','2'],['หนึ่ง','1']].forEach(function(p){
+    t = t.replace(new RegExp(p[0] + '(?=\\s*(วิ|วินาที|รอบ|ครั้ง))', 'g'), p[1]); });
+  t = t.replace(/ครึ่ง\s*(วิ|วินาที)/g, '0.5วินาที');
+  t = t.replace(/(tilt\s*sensor|ทิ[วล]ต?์?\s*เซ[นซ]เซอร์|ทิ[วล]ต?์?|เซนเซอร์เอียง)/g, ' เอียง ');
+  t = t.replace(/(motion\s*sensor|โม[ชช]ั่น\s*เซ[นซ]เซอร์|โมชั่น|motion|เซนเซอร์วัดระยะ)/g, ' เซนเซอร์ระยะ ');
+  t = t.replace(/\s*(\d+(?:\.\d+)?)\s*/g, '$1');
+  return t;
+}
+var AI_COL = [['แดง','#ff0000'],['ส้ม','#ff8c00'],['เหลือง','#ffe600'],['เขียว','#00dd44'],['ฟ้า','#00b4ff'],['น้ำเงิน','#2f4bff'],['ชมพู','#ff00a0'],['ม่วง','#ff00a0'],['ขาว','#ffffff']];
+var AI_SFX = [['หมา','dog'],['สุนัข','dog'],['แมว','cat'],['วัว','cow'],['นก','bird'],['เป็ด','duck'],['กบ','frog'],['เครื่องบิน','plane'],['แตร','car'],['รถ','car']];
+function aiPower(t){ var m = t.match(/(\d+)%/); if(m) return Math.max(10, Math.min(100, Math.round(+m[1] / 10) * 10)); if(/เร็วมาก|เต็มที่|สุดแรง/.test(t)) return 100; if(/เร็ว/.test(t)) return 80; if(/ช้า|ค่อยๆ/.test(t)) return 40; return 60; }
+/* แปลงข้อความส่วน "สิ่งที่ให้ทำ" เป็นรายการบล็อก เรียงตามลำดับในประโยค */
+function aiActs(t){
+  var hits = [], used = [], pw = aiPower(t);
+  function take(re, fn){ var m, g = new RegExp(re.source, 'g'); while((m = g.exec(t))){ var a = m.index, b = a + m[0].length;
+    if(used.some(function(u){ return a < u[1] && b > u[0]; })) continue; used.push([a, b]); var r = fn(m, b); if(r) hits.push({at: a, list: r.list || [r], say: r.say || (r.list ? '' : '')}); } }
+  function secAfter(b){ var m = t.slice(b, b + 14).match(/^\D{0,6}?(\d+(?:\.\d+)?)(วิ|วินาที)/); return m ? +m[1] : 0; }
+  take(/(?:รอ|หยุดรอ|พัก)(?!จน|ให้|เห็น|เอียง)\D{0,4}?(\d+(?:\.\d+)?)(?:วิ|วินาที)/, function(m){ var s = Math.max(0.5, Math.min(30, Math.round(+m[1] * 2) / 2)); return {list: [T('wait', {sec: s})], say: 'รอ ' + s + ' วินาที'}; });
+  take(/(เลี้ยว|หมุนตัว|หมุน|หัน|ไป|ทาง)\S{0,6}?(ซ้าย|ขวา)/, function(m, b){ var L = m[2] === 'ซ้าย', s = secAfter(b); s = s ? Math.max(0.1, Math.min(10, s)) : 0.4;
+    return {list: [T('turn', {dir: L ? 1 : -1, power: pw, sec: s})], say: 'เลี้ยว' + m[2] + ' ' + s + ' วินาที'}; });
+  take(/ถอย(?:หลัง)?/, function(m, b){ var s = secAfter(b), L = [T('go', {dir: -1, power: pw})]; if(s){ L.push(T('wait', {sec: Math.max(0.5, Math.min(30, s))}), T('motor_off', {})); }
+    return {list: L, say: 'ถอยหลัง' + (s ? ' ' + s + ' วินาทีแล้วหยุด' : 'ไปเรื่อยๆ')}; });
+  take(/(เดินหน้า|เดินตรง|เดิน|วิ่ง|ไปข้างหน้า|ไปหน้า|เคลื่อนที่|ออกตัว|forward|\bgo\b)/, function(m, b){ var s = secAfter(b), L = [T('go', {dir: 1, power: pw})]; if(s){ L.push(T('wait', {sec: Math.max(0.5, Math.min(30, s))}), T('motor_off', {})); }
+    return {list: L, say: 'เดินหน้า' + (s ? ' ' + s + ' วินาทีแล้วหยุด' : 'ไปเรื่อยๆ') + (pw !== 60 ? ' (กำลัง ' + pw + '%)' : '')}; });
+  take(/(?:^|[^ไ])(หยุด|เบรก|stop)/, function(){ return {list: [T('motor_off', {})], say: 'หยุดมอเตอร์'}; });
+  take(/(?:กะพริบ|กระพริบ)\S{0,6}?ไฟ?\S{0,4}?(แดง|ส้ม|เหลือง|เขียว|ฟ้า|น้ำเงิน|ชมพู|ม่วง|ขาว)?/, function(m){ var c = (AI_COL.filter(function(q){ return q[0] === m[1]; })[0] || AI_COL[0]);
+    return {list: [T('led', {color: c[1]}), T('wait', {sec: 0.5}), T('led', {color: '#ffffff'}), T('wait', {sec: 0.5})], say: 'กะพริบไฟ' + c[0]}; });
+  take(/ไฟ\S{0,8}?(แดง|ส้ม|เหลือง|เขียว|ฟ้า|น้ำเงิน|ชมพู|ม่วง|ขาว)/, function(m){ var c = AI_COL.filter(function(q){ return q[0] === m[1]; })[0]; return {list: [T('led', {color: c[1]})], say: 'ไฟสี' + c[0]}; });
+  take(/(หมา|สุนัข|แมว|วัว|นก|เป็ด|กบ|เครื่องบิน|แตร|เสียงรถ)/, function(m){ var q = AI_SFX.filter(function(x){ return m[1].indexOf(x[0]) >= 0; })[0]; return {list: [T('sfx', {s: q[1]})], say: 'เสียง' + q[0]}; });
+  take(/(เสียง|บี๊บ|บี๊ป|บีบ|ร้อง|เพลง|ดนตรี)(?!\S{0,3}(?:หมา|สุนัข|แมว|วัว|นก|เป็ด|กบ|เครื่องบิน|แตร|รถ))(?:\S{0,6}?(โดสูง|โด|มี|ซอล))?/, function(m){ var f = {'โด':262,'มี':330,'ซอล':392,'โดสูง':523}[m[2]] || 523; return {list: [T('beep', {f: f, sec: 0.3})], say: 'ส่งเสียง'}; });
+  hits.sort(function(a, b){ return a.at - b.at; });
+  var out = [], say = []; hits.forEach(function(h){ out = out.concat(h.list); if(h.say) say.push(h.say); });
+  return {list: out, say: say};
+}
+var AI_DIR = {'หน้า': 'y+', 'หลัง': 'y-', 'ซ้าย': 'x-', 'ขวา': 'x+'};
+/* หาเงื่อนไขจากข้อความส่วน "ถ้า..." */
+function aiCond(t, ctx){
+  if(/(ไม่เห็น|ไม่เจอ|ไม่มีอะไร|ไม่มีของ|ว่าง|ไกล)/.test(t) && (ctx.d || /เห็น|เจอ|ของ|ระยะ/.test(t))) return {k: 'd', ds: [10], say: 'ไม่เห็นอะไร'};
+  if(/(เห็น|เจอ|ใกล้|ชน|มีของ|มีคน|มีอะไร|เซนเซอร์ระยะ)/.test(t)){ var m = t.match(/(?:ระยะ|ใกล้กว่า|น้อยกว่า)\D{0,3}(\d)/), n = m ? Math.min(9, +m[1]) : 4, ds = []; for(var i = 0; i <= n; i++) ds.push(i); return {k: 'd', ds: ds, say: 'เห็นของ (ระยะ 0-' + n + ')'}; }
+  if(ctx.t || /เอียง/.test(t)){
+    if(/(ไม่เอียง|วางตรง|ตรงๆ|ปกติ|ราบ|^ตรง)/.test(t)) return {k: 't', flat: 1, say: 'ไม่เอียง'};
+    var dm = t.match(/(หน้า|หลัง|ซ้าย|ขวา)/); if(dm) return {k: 't', dirs: [AI_DIR[dm[1]]], say: 'เอียง' + dm[1]};
+  }
+  return null;
+}
+function aiParse(raw){
+  var t = aiNorm(raw); if(!t.trim()) return {msg: 'พิมพ์สิ่งที่อยากให้หุ่นยนต์ทำก่อนนะ'};
+  var ctx = {t: /เอียง/.test(t), d: /เห็น|เจอ|เซนเซอร์ระยะ|ใกล้/.test(t)};
+  var loopN = 0, lm = t.match(/(\d+)(รอบ|ครั้ง)/); if(lm){ loopN = Math.max(2, Math.min(30, +lm[1])); t = t.replace(lm[0], ' '); }
+  t = t.replace(/(ทำซ้ำ|วนซ้ำ|ซ้ำ)(?=\s|$)/g, ' ');
+  var forever = /(ตลอดเวลา|ตลอดไป|ไม่รู้จบ|วนตลอด|ทำตลอด|ไม่หยุด)/.test(t); t = t.replace(/(ตลอดเวลา|ตลอดไป|ไม่รู้จบ|วนตลอด|ทำตลอด|ไม่หยุด)/g, ' ');
+  var waitMode = /รอจน|รอให้|รอ(?=เห็น|เอียง)/.test(t);
+  var segs = t.split(/[\s,;\n]+|(?=ถ้า|เมื่อ|หาก)/).filter(function(x){ return x && x.trim(); });
+  var pre = [], post = [], rules = [], preSay = [], pending = null;
+  segs.forEach(function(sg){
+    sg = sg.replace(/^(ถ้า|เมื่อ|หาก|พอ)/, function(){ return ''; });
+    var ci = sg.indexOf('ให้'), cTxt = ci >= 0 ? sg.slice(0, ci) : sg, aTxt = ci >= 0 ? sg.slice(ci + 2) : '';
+    if(ci < 0){
+      /* ไม่มีคำว่า "ให้": ลองตัด "เอียงซ้าย" นำหน้าออกเป็นเงื่อนไข */
+      var lead = sg.match(/^(?:รอจน|รอให้|รอ)?(เอียง\S{0,6}?(?:หน้า|หลัง|ซ้าย|ขวา)|ไม่เห็น\S{0,4}|เห็นของ|เห็น\S{0,4}|เจอของ|เจอ)/);
+      if(lead){ cTxt = lead[0]; aTxt = sg.slice(lead[0].length); }
+      else { cTxt = ''; aTxt = sg; }
+    }
+    var c = cTxt ? aiCond(cTxt.replace(/^(รอจน|รอให้|รอ)/, ''), ctx) : null;
+    if(!c && cTxt && ci >= 0){ aTxt = sg; }
+    var a = aiActs(aTxt.replace(/^แล้ว/, ''));
+    if(c){ var rl = {c: c, a: a.list, say: a.say}; rules.push(rl); pending = a.list.length ? null : rl; return; }
+    if(!a.list.length) return;
+    if(pending){ pending.a = pending.a.concat(a.list); pending.say = pending.say.concat(a.say); pending = null; return; }
+    if(rules.length && /^แล้ว/.test(sg) && !waitMode){ var last = rules[rules.length - 1]; last.a = last.a.concat(a.list); last.say = last.say.concat(a.say); return; }
+    if(rules.length){ post = post.concat(a.list); preSay = preSay.concat(a.say); }
+    else { pre = pre.concat(a.list); preSay = preSay.concat(a.say); }
+  });
+  rules = rules.filter(function(r){ return r.a.length; });
+  if(!pre.length && !rules.length && !post.length) return {msg: 'ยังไม่เข้าใจ ลองใช้คำว่า เดินหน้า ถอยหลัง เลี้ยวซ้าย เลี้ยวขวา หยุด ไฟแดง เสียง รอ 2 วินาที เอียงหน้า เห็นของ ทำซ้ำ 3 รอบ'};
+  var body = [], say = [], need = '';
+  if(!rules.length){
+    body = pre.concat(post); say = preSay.slice();
+  }else{
+    var dPos = rules.filter(function(r){ return r.c.k === 'd' && r.c.ds[0] !== 10; }), dNeg = rules.filter(function(r){ return r.c.k === 'd' && r.c.ds[0] === 10; });
+    if(!waitMode && !forever && rules.length === 1 && pre.length && !dNeg.length) waitMode = true;
+    if(waitMode){
+      body = pre.slice(); say = preSay.slice();
+      rules.forEach(function(r){
+        if(r.c.k === 'd') body.push(T('wait_near', {ds: r.c.ds}));
+        else body.push(T('wait_tilt', {dirs: r.c.flat ? ['x+'] : r.c.dirs}));
+        body = body.concat(r.a); say.push('รอจน' + r.c.say + ' → ' + r.say.join(' แล้ว '));
+      });
+      body = body.concat(post);
+    }else{
+      body = pre.slice(); if(preSay.length) say = say.concat(preSay.map(function(x){ return 'เริ่มด้วย: ' + x; }));
+      body.push(T('forever', {}));
+      var doneD = false;
+      rules.forEach(function(r){
+        if(r.c.k === 'd'){
+          if(doneD) return; doneD = true;
+          var P0 = dPos[0], N0 = dNeg[0];
+          body.push(T('if_dist', {ds: P0 ? P0.c.ds : N0.c.ds}));
+          if(P0){ body = body.concat(P0.a); body.push(T('else', {})); if(N0) body = body.concat(N0.a); say.push('ถ้า' + P0.c.say + ' → ' + P0.say.join(' แล้ว ')); if(N0) say.push('ถ้าไม่เห็นอะไร → ' + N0.say.join(' แล้ว ')); }
+          else { body = body.concat(N0.a); body.push(T('else', {})); say.push('ถ้าไม่เห็นอะไร → ' + N0.say.join(' แล้ว ')); }
+          body.push(T('endif', {}));
+          return;
+        }
+        if(r.c.flat){ body.push(T('if_tilt', {dirs: ['x-', 'x+', 'y+', 'y-']}), T('else', {})); body = body.concat(r.a); body.push(T('endif', {})); }
+        else { body.push(T('if_tilt', {dirs: r.c.dirs})); body = body.concat(r.a); body.push(T('else', {}), T('endif', {})); }
+        say.push('ถ้า' + r.c.say + ' → ' + r.say.join(' แล้ว '));
+      });
+      body.push(T('endloop', {}));
+      say.push('ทำซ้ำตลอด (กด ⏹ เพื่อหยุด)');
+      body = body.concat(post);
+      forever = false; loopN = 0;
+    }
+    need = rules.some(function(r){ return r.c.k === 't'; }) ? 'ต้องเสียบ Tilt Sensor (ลากรูป Tilt ไปวางที่พอร์ตว่างได้ในตัวจำลอง)' : 'ต้องเสียบ Motion Sensor (ลากรูป Motion ไปวางที่พอร์ตว่างได้ในตัวจำลอง)';
+  }
+  if(loopN){ body = [T('loop', {n: loopN})].concat(body, [T('endloop', {})]); say.push('ทำซ้ำ ' + loopN + ' รอบ'); }
+  else if(forever){ body = [T('forever', {})].concat(body, [T('endloop', {})]); say.push('ทำซ้ำตลอด (กด ⏹ เพื่อหยุด)'); }
+  return {rows: [[newTile('start')].concat(body)], say: say, need: need};
+}
+function aiRun(){ var el = $('aiIn'); AI.txt = el ? el.value : AI.txt; AI.res = aiParse(AI.txt); var sc = $('wtHelp').scrollTop; drawHelp(); $('wtHelp').scrollTop = sc; var o = $('wtHelp').querySelector('.aiout,.aino'); if(o && o.scrollIntoView) o.scrollIntoView({block: 'nearest'}); }
+function aiUse(mode){
+  var r = AI.res; if(!r || !r.rows) return;
+  var rows = JSON.parse(JSON.stringify(r.rows));
+  mut(function(){
+    if(mode === 'new'){ S.rows = rows; S.pos = rows.map(function(_, k){ return {x: 1.5, y: 1.5 + k * 4}; }); }
+    else { var y0 = 1.5; S.pos.forEach(function(p){ y0 = Math.max(y0, (p.y || 0) + 4); }); rows.forEach(function(rw, k){ S.rows.push(rw); S.pos.push({x: 1.5, y: y0 + k * 4}); }); }
+    S.sel = null;
+  });
+  toggleHelp(false);
+  try{ toast(mode === 'new' ? 'ใส่บล็อกแล้ว · กด ↶ ย้อนกลับได้ถ้าอยากได้ของเดิมคืน' : 'เพิ่มบล็อกเป็นสายใหม่แล้ว', 'ok', 3500); }catch(e){}
+}
+document.addEventListener('click', function(e){
+  var t = e.target; if(!t.closest || !t.closest('#wtHelp')) return;
+  if(t.closest('[data-aigo]')){ aiRun(); return; }
+  var ex = t.closest('[data-aiex]'); if(ex){ AI.txt = AI_EX[+ex.dataset.aiex]; var el = $('aiIn'); if(el) el.value = AI.txt; aiRun(); return; }
+  var u = t.closest('[data-aiuse]'); if(u){ aiUse(u.dataset.aiuse); }
+});
+document.addEventListener('keydown', function(e){ if(e.target && e.target.id === 'aiIn' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); aiRun(); } });
+window.__ai = {parse: aiParse, run: aiRun, use: aiUse};
 function toggleHelp(on){
   var el = $('wtHelp'); if(!el) return;
   if(on){ drawHelp(); el.hidden = false; el.scrollTop = 0; } else el.hidden = true;
@@ -8181,7 +8376,7 @@ document.addEventListener('click', function(ev){
         (k && !lv ? '<button type="button" class="vux" data-vun="' + p + '" aria-label="ถอดอุปกรณ์พอร์ต ' + PL(p) + '">✕</button>' : '') + '</div>' +
         miniIcon(p, k) + '<div class="vcv" id="vCv' + p + '">' + (k ? '' : (hubOk ? (lv ? 'ไม่มีอุปกรณ์' : 'ลากมาเสียบ') : 'รอต่อฮับ')) + '</div>' +
         (!lv && k === 'd' ? '<div class="vcc"><button type="button" data-dd="-1" aria-label="ใกล้เข้า">−</button><button type="button" data-dd="1" aria-label="ไกลออก">+</button></div>' : '') +
-        (!lv && k === 't' ? '<div class="vcc"><button type="button" data-tc="1" aria-label="เปลี่ยนทิศเอียง" title="เปลี่ยนทิศเอียง">↻</button></div>' : '') + '</div>';
+        (!lv && k === 't' ? ('<div class="vcc vtq">' + [[9,'↑','เอียงหน้า'],[7,'←','เอียงซ้าย'],[0,'●','ไม่เอียง'],[5,'→','เอียงขวา'],[3,'↓','เอียงหลัง']].map(function(q){ return '<button type="button" data-tq="' + q[0] + '" class="' + (curTilt()[0] === q[0] ? 'on' : '') + '" aria-label="' + q[2] + '" title="' + q[2] + '">' + q[1] + '</button>'; }).join('') + '</div>') : '') + '</div>';
     });
     return h + '</div>';
   }
@@ -8273,7 +8468,7 @@ document.addEventListener('click', function(ev){
   $('vResync').addEventListener('click', function(){ if(window.__resyncPorts) window.__resyncPorts(); add('🔄 ขอรายการอุปกรณ์จากฮับจริงใหม่'); });
   $('vAdd2').addEventListener('click', function(){ if(live()) return; SIM2 = !SIM2; try{ localStorage.setItem('wedo.vhub2', SIM2 ? '1' : '0'); }catch(e){} if(!SIM2){ S.m[3] = S.m[4] = 0; } add(SIM2 ? '🔗 ต่อฮับจำลองตัวที่ 2 แล้ว · พอร์ต C·D' : '⛔ ถอดฮับจำลองตัวที่ 2 แล้ว'); });
   box.addEventListener('pointerdown', function(e){
-    if(e.target.closest('[data-dd],[data-tc]')) return;
+    if(e.target.closest('[data-dd],[data-tc],[data-tq]')) return;
     var un = e.target.closest('[data-vun]'); if(un) e.stopPropagation(); if(un){ var pu = +un.dataset.vun; add('🔌 ถอด ' + (DEVN[PLUG[pu]] || 'อุปกรณ์') + ' ออกจากพอร์ต ' + PL(pu)); PLUG[pu] = ''; S.m[pu] = 0; savePlug(); draw(); e.preventDefault(); return; }
     var b = e.target.closest('[data-vdev]'); if(b && !live()){ dg = {k: b.dataset.vdev, x: e.clientX, y: e.clientY, el: null}; e.preventDefault(); return; }
     var pt = e.target.closest('[data-vport]'); if(!pt || live()) return; var pp = +pt.dataset.vport;
@@ -8305,6 +8500,7 @@ document.addEventListener('click', function(ev){
   }
   /* v256: ปุ่มปรับค่าเซนเซอร์จำลองในช่องพอร์ต */
   box.addEventListener('click', function(e){
+    var bq = e.target.closest('[data-tq]'); if(bq){ if(live()) return; var nq = +bq.dataset.tq, tq = TV[nq]; setTilt(tq[0], tq[1]); add('📐 ' + bq.title); setTimeout(function(){ document.querySelectorAll('#vHub [data-tq]').forEach(function(x){ x.classList.toggle('on', +x.dataset.tq === nq); }); }, 0); return; }
     var b = e.target.closest('[data-dd],[data-tc]'); if(!b || live()) return;
     if(b.dataset.dd){ var a = $('vDist'), n = Math.max(0, Math.min(10, (+a.value || 0) + (+b.dataset.dd))); a.value = n; a.dispatchEvent(new Event('input')); return; }
     var cyc = [0, 9, 5, 3, 7], cur = tiltVal(+$('vTx').value, +$('vTy').value)[0], nx = cyc[(cyc.indexOf(cur) + 1) % cyc.length], tv = TV[nx]; setTilt(tv[0], tv[1]); add('📐 เอียง ' + nx);
@@ -10988,7 +11184,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v264';
+  var VER = 'v265';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
