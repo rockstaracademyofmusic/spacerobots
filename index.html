@@ -4165,7 +4165,21 @@ var bridge = {
     if(q === 'AB') setTrim(a, b, true);
     trimL[q.charAt(0)] = a; trimL[q.charAt(1)] = b;
     log('ปรับสมดุลมอเตอร์ ' + q.charAt(0) + ' = ' + a + '%, ' + q.charAt(1) + ' = ' + b + '%', 'ok'); },
-  hl: async function(r, i){ checkAbort(); hlSet(r, i); var hk = r + ':' + i, hs = window.__hlSeen || (window.__hlSeen = {}); var inLoop = false; try{ var rw = window.__blk.S().rows[r], dp = 0; for(var q = 0; q < i && rw; q++){ var tt = rw[q].t; if(tt === 'forever' || tt === 'loop') dp++; else if(tt === 'endloop') dp--; } inLoop = dp > 0; }catch(e){} if(hs[hk] || inLoop){ await new Promise(function(z){ setTimeout(z, 0); }); checkAbort(); return; } hs[hk] = 1; await sleep(220, abortCtl.signal); checkAbort(); },
+  hl: async function(r, i){
+    checkAbort();
+    /* v268: inside a loop: no pause; condition blocks (if/loop) are not highlighted,
+       only the action that is really running. Nothing running (e.g. tilt 0) -> highlight clears and stays still */
+    var rw = null, tt = '', dp = 0;
+    try{ rw = window.__blk.S().rows[r]; tt = rw && rw[i] ? rw[i].t : ''; for(var q = 0; q < i && rw; q++){ var u = rw[q].t; if(u === 'forever' || u === 'loop') dp++; else if(u === 'endloop') dp--; } }catch(e){}
+    if(dp > 0){
+      var flow = /^(if_|else$|endif$|loop$|forever$|endloop$)/.test(tt);
+      if(flow){ if(!window.__hlClr) window.__hlClr = setTimeout(function(){ window.__hlClr = 0; window.__hlCur = ''; hlSet(r, -1); }, 300); }
+      else{ if(window.__hlClr){ clearTimeout(window.__hlClr); window.__hlClr = 0; } var key = r + ':' + i; if(window.__hlCur !== key){ window.__hlCur = key; hlSet(r, i); } }
+      var nw = performance.now(); if(nw - (window.__hlY || 0) > 30){ window.__hlY = nw; await new Promise(function(z){ setTimeout(z, 0); }); } checkAbort(); return;
+    }
+    window.__hlCur = r + ':' + i; hlSet(r, i);
+    var hs = window.__hlSeen || (window.__hlSeen = {}), hk = r + ':' + i; if(hs[hk]){ await new Promise(function(z){ setTimeout(z, 0); }); checkAbort(); return; }
+    hs[hk] = 1; await sleep(220, abortCtl.signal); checkAbort(); },
   reg: function(k, label){ keyMap[k] = label; renderKeypad(); },
   idle: function(){
     return new Promise(function(res){
@@ -4229,6 +4243,7 @@ var bridge = {
     return r.H.sensors[r.p].v[axis];
   }
 };
+window.__wedoBridge = bridge;
 function normTarget(x){ x = String(x == null ? '' : x).toLowerCase(); return (x === '1' || x === '2') ? x : (x === 'both' || x === 'b' || x === '3') ? 'both' : null; }
 /* หาเซนเซอร์ในฮับที่เลือกอยู่ (ฮับที่ต่ออยู่เท่านั้น) คืน null ถ้าไม่ได้ต่อฮับที่เลือก (ใช้ค่าจำลอง) */
 /* v258: อ่านเซนเซอร์จากพอร์ตที่ระบุ (A B = ฮับ 1 · C D = ฮับ 2) */
@@ -4273,7 +4288,7 @@ window.__wedoJoyApi = {bridge: bridge, sendMotor: sendMotor, fireKey: fireKey, s
 window.__wedoTest = {bal3: function(a, b, q){ return bridge.trim(a, b, q); }, sm: function(p, w){ return sendMotor(p, w); }, bal: function(a, b){ return bridge.trim(a, b); }, run: function(v){ setRunning(v); }, trim: function(){ return JSON.stringify(trim); }, sim: function(){ return SIM; }, feed: function(port, type, bytes){ var H = hub; H.connected = true; if(!H.sensors[port] || H.sensors[port].type !== type) H.sensors[port] = {type: type, v: [type === 0x23 ? 10 : 0, 0], got: false, born: Date.now()}; var u = new Uint8Array([1, port].concat(bytes)); onValues(H, {target: {value: new DataView(u.buffer)}}); refreshConn(); }, tc: function(l){ return bridge.tiltcode(l); }, dc: function(){ return bridge.distance(); }, off: function(){ hub.connected = false; refreshConn(); }};
 function setRunning(v){
   running = v; try{ if(window.__vh) window.__vh.run(v); }catch(e){}
-  if(v){ trim[1] = 100; trim[2] = 100; trimL = {A:100, B:100, C:100, D:100}; window.__hlSeen = {}; }
+  if(v){ trim[1] = 100; trim[2] = 100; trimL = {A:100, B:100, C:100, D:100}; window.__hlSeen = {}; window.__hlCur = ''; if(window.__hlClr){ clearTimeout(window.__hlClr); window.__hlClr = 0; } }
   $('btnRun').disabled = v || !py;
   $('btnStop').disabled = !v;
   if(v) setPyState('กำลังรัน…'); else setPyState(py ? 'พร้อมใช้งาน' : 'กำลังโหลดตัวแปลไพธอน…');
@@ -11182,7 +11197,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v267';
+  var VER = 'v268';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
