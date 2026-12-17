@@ -11530,7 +11530,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v282';
+  var VER = 'v283';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14118,7 +14118,6 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     if(p1 !== p2) return rmsg('รหัสผ่านสองช่องไม่ตรงกัน');
     try{ if(window.WEDO_USERS && Object.prototype.hasOwnProperty.call(window.WEDO_USERS, un)) return rmsg('ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น'); }catch(x){}
     var recent = []; try{ recent = (JSON.parse(localStorage.getItem('wedo.reg.ts') || '[]') || []).filter(function(t){ return Date.now() - t < 3600000; }); }catch(x){}
-    if(recent.length >= 3) return rmsg('เครื่องนี้ส่งคำขอครบ 3 ครั้งแล้วในชั่วโมงนี้ รอสักพักแล้วลองใหม่');
     if(!C || !base()) return rmsg('เครื่องนี้สมัครออนไลน์ไม่ได้ (ต้องเปิดผ่าน https และต่ออินเทอร์เน็ต)');
     go.disabled = true; go.textContent = 'กำลังส่ง…'; rmsg('');
     Promise.resolve(window.__REG_KEY).then(function(rec){
@@ -14234,6 +14233,6 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v282'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v283'; })();</script>
 </body>
 </html>
