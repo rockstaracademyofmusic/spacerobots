@@ -3574,7 +3574,7 @@ setInterval(function(){
       var t = H.sensors[p]; if(!t || !t.type || t.lastUnit === undefined) return;
       /* 6 วินาทีแรกหลังเสียบเซนเซอร์: ส่งซ้ำทุก 0.7 วินาทีไม่ว่าจะได้ค่าหรือยัง (ฮับตอบค่าปัจจุบันทุกครั้งที่ได้รับคำสั่ง จึงได้ค่าเริ่มต้นเร็ว) */
       var early = t.born && now - t.born < 6000 && now - (t.ka || 0) >= 700;
-      var quiet = early || (t.got ? (t.t && now - t.t >= 6000 && now - (t.ka || 0) >= 4000) : (now - (t.ka || 0) >= 1500));
+      var qq = t.type === 0x22 ? 3000 : 6000, quiet = early || (t.got ? (t.t && now - t.t >= qq && now - (t.ka || 0) >= (t.type === 0x22 ? 3000 : 4000)) : (now - (t.ka || 0) >= 1500));
       if(!quiet) return;
       t.ka = now; dlog('ส่ง', 'ย้ำเปิดเซนเซอร์พอร์ต ' + p + (t.got ? '' : ' (ยังไม่ได้ค่า)'));
       writeTo(H.inp, [0x01,0x02,p,t.type,0x00,0x01,0x00,0x00,0x00,t.lastUnit,0x01]).catch(function(){});
@@ -3623,6 +3623,16 @@ function onAttached(H, ev){
     try{ if(window.__vhSens) window.__vhSens(); if(window.renderScene) window.renderScene(); }catch(e){}
   }
 }
+var TILT_V = {0:[0, 0], 3:[0, -30], 5:[30, 0], 7:[-30, 0], 9:[0, 30]};
+window.__tiltTest = function(H, bytes){ onValues(H, {target:{value:new DataView(new Uint8Array(bytes).buffer)}}); };
+function tiltSet(s, c){ s.code = c; s.v = TILT_V[c].slice(); s.pend = undefined; if(sensorWaiters.length) notifySensorWaiters(); renderSensors(); }
+function tiltFeed(s, c){
+  if(!TILT_V[c]) return;                          /* รหัสแปลก (เช่น 10 = ไม่ทราบทิศ): ไม่สนใจ ใช้ค่าเดิม */
+  if(s.code === c){ s.pend = undefined; if(s.pt){ clearTimeout(s.pt); s.pt = 0; } return; }
+  if(s.code === undefined || s.code === 0){ if(s.pt){ clearTimeout(s.pt); s.pt = 0; } tiltSet(s, c); return; }   /* เริ่มเอียง: ทันที */
+  s.pend = c; if(s.pt) clearTimeout(s.pt);
+  s.pt = setTimeout(function(){ s.pt = 0; if(s.pend === c) tiltSet(s, c); }, 60);   /* เปลี่ยนทิศ/กลับตรง: ต้องค้าง 60 ms กันค่าแกว่ง */
+}
 function onValues(H, ev){
   var dv = ev.target.value; if(!dv || dv.byteLength < 2) return;
   var d = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
@@ -3651,9 +3661,10 @@ function onValues(H, ev){
   }else{
     if(f32 !== null){
       /* ฮับส่งทิศทางเป็นรหัส: 0 ตรง, 3 หลัง, 5 ขวา, 7 ซ้าย, 9 หน้า (ตามที่เห็นในบันทึกของฮับ) แปลงเป็นองศาจำลองให้บล็อกใช้ได้ */
-      var code = Math.round(f32); s.code = code;
-      s.v = code === 5 ? [30, 0] : code === 7 ? [-30, 0] : code === 9 ? [0, 30] : code === 3 ? [0, -30] : [0, 0];
-    }else s.v = [d[o] << 24 >> 24, (rest2 >= 2 ? d[o+1] : 0) << 24 >> 24];
+      if(!isFinite(f32)) return;
+      tiltFeed(s, Math.round(f32));
+    }else if(rest2 === 1){ tiltFeed(s, d[o]); }
+    else s.v = [d[o] << 24 >> 24, (rest2 >= 2 ? d[o+1] : 0) << 24 >> 24];
   }
   s.got = true; s.t = nowT;
   if(sensorWaiters.length) notifySensorWaiters();
@@ -11197,7 +11208,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v268';
+  var VER = 'v269';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
