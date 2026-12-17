@@ -2699,6 +2699,34 @@ html.vhbot .wt-bot{padding:4px 8px 5px}
 html.vhbot .wt-tabs .wtab{min-height:28px;height:28px;font-size:13px}
 html.vhbot .wt-strip{padding:2px 2px 4px}
 html.vhbot .wt-strip .pl{transform:scale(.86);transform-origin:center top;margin:0 -5px -9px}
+
+.vpal button svg.vpi{width:26px;height:21px;display:block;flex:none;pointer-events:none}
+.vpal button{display:inline-flex;align-items:center;gap:4px}
+.bside #vhBottom #vHub .vpal button{width:42px!important;min-height:32px!important;border-radius:10px!important}
+.bside #vhBottom #vHub .vpal button svg.vpi{width:32px;height:25px}
+/* phones: keep the side column wide enough so blocks never overlap it */
+html.phoneUI.vhbot #paneBlocks .bside{width:150px!important;gap:5px!important}
+html.phoneUI.vhbot #paneBlocks .bside #vhBottom{width:144px!important}
+html.vhbot #paneBlocks .bmain,html.vhbot #paneBlocks .bws{min-width:0}
+/* computer / tablet: device panel stretches down to the bottom, bigger pictures */
+html.vhbot:not(.phoneUI) #paneBlocks .bside > #vhBottom{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html.vhbot:not(.phoneUI) .bside #vhBottom #vHub{flex:1 1 auto}
+html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vdev{flex:1 1 auto;display:flex!important;flex-direction:column;min-height:0}
+html.vhbot:not(.phoneUI) .bside #vhBottom .vgrid{flex:1 1 auto}
+html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56px;align-content:center}
+@media (min-height:620px){
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{grid-template-columns:auto 56px minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;column-gap:5px!important;row-gap:2px!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell svg.vci{grid-row:1 / 4!important;width:56px!important;height:46px!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell .vcn{font-size:12px!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell .vcv{grid-column:3 / 5!important;font-size:11.5px!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell .vcc{grid-row:3!important;grid-column:3 / 5!important;justify-content:flex-start!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vpal button{width:44px!important;min-height:38px!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vpal button svg.vpi{width:36px;height:30px}
+}
+@media (min-height:620px) and (min-width:820px){
+ html.vhbot:not(.phoneUI) #paneBlocks .bside{width:184px!important}
+ html.vhbot:not(.phoneUI) .bside #vhBottom{width:178px!important}
+}
 </style>
 </head>
 <body>
@@ -8131,10 +8159,15 @@ document.addEventListener('click', function(ev){
   function hubOn(n){ return window.__hubOn ? window.__hubOn(n) : false; }
   function miniIcon(p, k){
     if(k === 'm') return '<svg class="vci" viewBox="0 0 60 60" aria-hidden="true"><polygon points="' + oct(30, 30, 24) + '" fill="#A9ADB5" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="30" r="12" fill="#7B7F88" stroke="' + INK + '" stroke-width="2.4"/><g transform="translate(30,30)"><g class="vg" id="vg' + p + '"><circle r="8.5" fill="#E4372B" stroke="' + INK + '" stroke-width="2"/><path d="M-5 0h10M0 -5v10" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></g></g></svg>';
-    if(k === 'd') return '<svg class="vci" viewBox="0 0 64 50" aria-hidden="true">' + motionTop(32, 25) + '</svg>';
-    if(k === 't') return '<svg class="vci" viewBox="0 0 64 50" aria-hidden="true">' + tiltTop(32, 24) + '</svg>';
+    if(k === 'd') return '<svg class="vci" viewBox="0 0 64 50" aria-hidden="true"><rect x="5" y="12" width="38" height="28" rx="6" fill="#FBFBF8" stroke="' + INK + '" stroke-width="2.6"/>' +
+      '<circle cx="35" cy="20" r="5" fill="#2B1237"/><circle cx="35" cy="32" r="5" fill="#2B1237"/><circle cx="36.5" cy="18.5" r="1.6" fill="#fff"/><circle cx="36.5" cy="30.5" r="1.6" fill="#fff"/>' +
+      '<path d="M48 18 Q53 26 48 34" fill="none" stroke="#2F80ED" stroke-width="3" stroke-linecap="round"/><path d="M54 13 Q62 26 54 39" fill="none" stroke="#2F80ED" stroke-width="3" stroke-linecap="round"/></svg>';
+    if(k === 't') return '<svg class="vci" viewBox="0 0 64 50" aria-hidden="true"><g transform="rotate(-18 30 30)"><rect x="12" y="20" width="38" height="20" rx="4" fill="#FBFBF8" stroke="' + INK + '" stroke-width="2.6"/>' +
+      '<circle cx="21" cy="30" r="3.4" fill="#C9CDD3"/><circle cx="31" cy="30" r="3.4" fill="#C9CDD3"/><circle cx="41" cy="30" r="3.4" fill="#C9CDD3"/></g>' +
+      '<path d="M8 14 Q30 0 54 12" fill="none" stroke="#F2994A" stroke-width="3.2" stroke-linecap="round"/><path d="M48 6 L55 12.5 L46 15" fill="none" stroke="#F2994A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return '<svg class="vci" viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="12" width="44" height="36" rx="8" fill="none" stroke="#B9A7C9" stroke-width="3" stroke-dasharray="6 5"/></svg>';
   }
+  window.__miniIcon = function(k){ return miniIcon(0, k); };
   function devGrid(){
     var lv = live(), h = '<div class="vgrid' + (lv ? ' lv' : '') + '">';
     [0, 1].forEach(function(n){
@@ -10955,7 +10988,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v263';
+  var VER = 'v264';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -13411,6 +13444,20 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   window.__kiosk = {state: function(){ return {fs: !!fsEl(), wasFs: wasFs, grace: grace, ble: Date.now() < bleUntil, admin: admin}; }};
 })();
 
+</script>
+<script>
+(function(){
+  function palPics(){
+    if(!window.__miniIcon) return;
+    document.querySelectorAll('#vPal [data-vdev]').forEach(function(b){
+      if(b.querySelector('svg.vpi')) return;
+      var k = b.getAttribute('data-vdev'), pt = b.querySelector('.pt');
+      var svg = window.__miniIcon(k).replace('class="vci"', 'class="vpi"');
+      b.innerHTML = svg + (pt ? pt.outerHTML : '');
+    });
+  }
+  setInterval(palPics, 700); document.addEventListener('DOMContentLoaded', palPics);
+})();
 </script>
 </body>
 </html>
