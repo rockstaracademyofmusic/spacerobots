@@ -5619,17 +5619,21 @@ var SU_SENS = [['👁 คู่แข่งข้างหน้า','front'], [
 var SU_FN = {front:'see_front()', edge:'edge()', left:'see_left()', right:'see_right()', back:'see_back()'};
 var C_SUSEN = '#7EE0A0';
 function suW(a){ return Math.round(a * 570 / 90); }
+function suAng(v, d){ var a = Number(v.ang); if(!isFinite(a) || a <= 0){ a = v.deg !== undefined ? Math.max(5, Math.round(Number(v.deg) * 90 / 1140 / 5) * 5) : d; } return a; }
 function suPre(p, t){ p.pre = t; return p; }
 function suDec(p, n){ p.dec = n; return p; }
 function suSpin(v, s){ return (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + s + ')'; }
-TILES.su_move = {lab:'เดินตรง', col:C_MOTOR, p:[PN('deg','ระยะ (องศาล้อ)',30,5000,90,720,'°'), PN('spd','ความเร็ว',10,100,10,80,'%')], code:function(v){ return 'move(' + v.deg + ', ' + v.spd + ')'; }};
-TILES.su_back = {lab:'ถอยตรง', col:C_MOTOR, p:[PN('deg','ระยะ (องศาล้อ)',30,5000,90,360,'°'), PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'move(' + v.deg + ', -' + v.spd + ')'; }};
-TILES.su_turn = {lab:'เลี้ยว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('ang','มุมที่หุ่นหัน',5,360,5,45,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
+TILES.su_move = {lab:'เดินตรง', col:C_MOTOR, p:[PN('deg','ระยะ (ดีกรี · 360 = ล้อหมุน 1 รอบ)',30,5000,90,720,' ดีกรี'), PN('spd','ความเร็ว',10,100,10,80,'%')], code:function(v){ return 'move(' + v.deg + ', ' + v.spd + ')    # เดินตรง ' + v.deg + ' ดีกรี'; }};
+TILES.su_back = {lab:'ถอยตรง', col:C_MOTOR, p:[PN('deg','ระยะ (ดีกรี · 360 = ล้อหมุน 1 รอบ)',30,5000,90,360,' ดีกรี'), PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'move(' + v.deg + ', -' + v.spd + ')    # ถอยตรง ' + v.deg + ' ดีกรี'; }};
+TILES.su_turn = {lab:'เลี้ยว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('ang','มุมที่หุ่นหัน (องศาจริง)',5,360,45,45,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
   code:function(v){ return (v.dir === 'L' ? 'turn_left(' : 'turn_right(') + suW(v.ang) + ', ' + v.spd + ')    # เลี้ยว' + (v.dir === 'L' ? 'ซ้าย ' : 'ขวา ') + v.ang + '°'; }};
-TILES.su_pivot = {lab:'เลี้ยวล้อเดียว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('deg','ระยะ (องศาล้อ)',30,5000,90,570,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
-  code:function(v){ return 'move_tank(' + v.deg + ', ' + (v.dir === 'L' ? '0, ' + v.spd : v.spd + ', 0') + ')    # เลี้ยวล้อเดียว' + (v.dir === 'L' ? 'ซ้าย' : 'ขวา'); }};
-TILES.su_curve = {lab:'เลี้ยวโค้ง 2 ล้อ', col:C_MOTOR, p:[PN('deg','ระยะ (องศาล้อ)',30,5000,90,900,'°'), suPre(PN('l','ล้อซ้าย',-100,100,10,80,'%'), 'ซ้าย'), suPre(PN('r','ล้อขวา',-100,100,10,40,'%'), 'ขวา')],
-  code:function(v){ return 'move_tank(' + v.deg + ', ' + v.l + ', ' + v.r + ')'; }};
+TILES.su_pivot = {lab:'เลี้ยวล้อเดียว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('ang','มุมที่หุ่นหัน (องศาจริง)',5,360,45,90,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
+  code:function(v){ var a = suAng(v, 90), d = suW(a) * 2; return 'move_tank(' + d + ', ' + (v.dir === 'L' ? '0, ' + v.spd : v.spd + ', 0') + ')    # เลี้ยวล้อเดียว' + (v.dir === 'L' ? 'ซ้าย ' : 'ขวา ') + a + '°'; }};
+TILES.su_curve = {lab:'เลี้ยวโค้ง 2 ล้อ', col:C_MOTOR, p:[PN('ang','มุมที่หุ่นหัน (องศาจริง)',5,360,45,90,'°'), suPre(PN('l','ล้อซ้าย',-100,100,10,80,'%'), 'ซ้าย'), suPre(PN('r','ล้อขวา',-100,100,10,40,'%'), 'ขวา')],
+  code:function(v){ var a = suAng(v, 90), l = Number(v.l), r = Number(v.r), m = Math.max(Math.abs(l), Math.abs(r));
+    if(!m || l === r) return 'move_tank(' + suW(a) * 2 + ', ' + l + ', ' + r + ')    # ล้อซ้ายเท่าล้อขวา หุ่นจะไม่โค้ง ลองตั้งให้ต่างกัน';
+    var d = Math.round(suW(a) * 2 * m / Math.abs(l - r));
+    return 'move_tank(' + d + ', ' + l + ', ' + r + ')    # โค้ง' + (l > r ? 'ขวา ' : 'ซ้าย ') + a + '°'; }};
 TILES.su_fwd = {lab:'พุ่งไปเรื่อยๆ', col:C_MOTOR, p:[PN('spd','ความเร็ว',10,100,10,100,'%')], code:function(v){ return 'forward(' + v.spd + ')'; }};
 TILES.su_bwd = {lab:'ถอยไปเรื่อยๆ', col:C_MOTOR, p:[PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'backward(' + v.spd + ')'; }};
 TILES.su_spin = {lab:'หมุนตัวไปเรื่อยๆ', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('spd','ความเร็ว',10,100,10,40,'%')], code:function(v){ return suSpin(v, v.spd); }};
@@ -5657,11 +5661,11 @@ ICON.su_wait_see = ICON.wait_near;
 ICON.su_search = ic('<circle cx="13" cy="13" r="8" fill="#fff"/><path d="M19 19l8 8"/><path d="M10 13h6"/>');
 ICON.su_hunt = ic('<path d="M5 5l16 16M27 5L11 21"/><path d="M18 26l6-6M8 20l6 6"/>');
 var HS = function(s, d, ex){ return {s:s, d:d, ex:ex}; };
-HELP.su_move = HS('เดินหน้าตรงตามระยะ', 'ระยะนับเป็นองศาที่ล้อหมุน 360° = ล้อหมุน 1 รอบ หุ่นจะเดินจนครบแล้วไปบล็อกถัดไป', [[['su_move',{deg:720,spd:80}]]]);
-HELP.su_back = HS('ถอยหลังตรงตามระยะ', 'ใช้ตอนเจอขอบเวทีหรือต้องตั้งหลัก ระยะนับเป็นองศาล้อ', [[['su_back',{deg:360,spd:70}]]]);
-HELP.su_turn = HS('เลี้ยวอยู่กับที่ตามมุม', 'เลือกซ้าย/ขวา แล้วตั้งมุมที่อยากให้หุ่นหัน (เริ่มที่ 45°) ใช้มุม ไม่ใช้วินาที', [[['su_turn',{dir:'R',ang:45}]], [['su_turn',{dir:'L',ang:90}]]]);
-HELP.su_pivot = HS('เลี้ยวโดยหมุนล้อข้างเดียว', 'ล้ออีกข้างหยุดนิ่งเป็นจุดหมุน หุ่นจะเลี้ยวกว้างกว่าการเลี้ยวอยู่กับที่', [[['su_pivot',{dir:'L',deg:570}]]]);
-HELP.su_curve = HS('เลี้ยวโค้งด้วย 2 ล้อ', 'ตั้งความเร็วล้อซ้ายและล้อขวาไม่เท่ากัน ล้อที่ช้ากว่าคือทางที่หุ่นโค้งเข้า', [[['su_curve',{deg:900,l:80,r:40}]]]);
+HELP.su_move = HS('เดินหน้าตรงตามระยะ', 'ระยะนับเป็นดีกรี 360 ดีกรี = ล้อหมุน 1 รอบ หุ่นจะเดินจนครบแล้วไปบล็อกถัดไป', [[['su_move',{deg:720,spd:80}]]]);
+HELP.su_back = HS('ถอยหลังตรงตามระยะ', 'ใช้ตอนเจอขอบเวทีหรือต้องตั้งหลัก ระยะนับเป็นดีกรี (360 ดีกรี = ล้อหมุน 1 รอบ)', [[['su_back',{deg:360,spd:70}]]]);
+HELP.su_turn = HS('เลี้ยวอยู่กับที่ตามมุม', 'เลือกซ้าย/ขวา แล้วตั้งมุมจริงที่อยากให้หุ่นหัน เช่น 45° 90° 135° 180° ใช้มุม ไม่ใช้วินาที', [[['su_turn',{dir:'R',ang:45}]], [['su_turn',{dir:'L',ang:90}]]]);
+HELP.su_pivot = HS('เลี้ยวโดยหมุนล้อข้างเดียว', 'ล้ออีกข้างหยุดนิ่งเป็นจุดหมุน ตั้งมุมจริงที่อยากให้หุ่นหัน เช่น 45° 90°', [[['su_pivot',{dir:'L',ang:90}]]]);
+HELP.su_curve = HS('เลี้ยวโค้งด้วย 2 ล้อ', 'ตั้งมุมจริงที่หุ่นจะหันเมื่อโค้งจบ (เช่น 90°) และตั้งความเร็วล้อซ้าย/ขวาไม่เท่ากัน ล้อที่ช้ากว่าคือทางที่หุ่นโค้งเข้า', [[['su_curve',{ang:90,l:80,r:40}]]]);
 HELP.su_fwd = HS('เปิดล้อเดินหน้าค้างไว้', 'หุ่นวิ่งไปเรื่อยๆ จนเจอบล็อกหยุดหรือคำสั่งอื่น ใช้คู่กับ ถ้าเห็น', [[['su_fwd',{spd:100}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
 HELP.su_bwd = HS('เปิดล้อถอยค้างไว้', 'ถอยไปเรื่อยๆ จนสั่งหยุด', [[['su_bwd',{spd:70}], ['su_wait',{sec:0.5}], ['su_stop',{}]]]);
 HELP.su_spin = HS('หมุนตัวค้างไว้', 'หมุนอยู่กับที่ไปเรื่อยๆ จนสั่งอย่างอื่น', [[['su_spin',{dir:'R',spd:40}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
@@ -5695,6 +5699,10 @@ function suItems(items){
     if(t === 'tl' || t === 'tr'){ out.push(suTile('su_turn', {dir:t === 'tl' ? 'L' : 'R', ang:Math.max(5, Math.round((v.deg || 570) * 90 / 570 / 5) * 5), spd:v.spd})); return; }
     if(t === 'sl' || t === 'sr'){ out.push(suTile('su_spin', {dir:t === 'sl' ? 'L' : 'R', spd:v.spd})); return; }
     if(t === 'mot'){ out.push(suTile('su_curve', {deg:360, l:v.l, r:v.r})); return; }
+    if(t === 'pivot'){ out.push(suTile('su_pivot', {dir:v.dir, spd:v.spd, ang:v.ang ? v.ang : v.deg && v.deg !== 570 ? Math.max(5, Math.round(v.deg * 90 / 1140 / 5) * 5) : 90})); return; }
+    if(t === 'curve'){ var l0 = Number(v.l), r0 = Number(v.r), m0 = Math.max(Math.abs(l0), Math.abs(r0)), a0 = v.ang || 90;
+      if(!v.ang && v.deg && v.deg !== 900 && l0 !== r0 && m0){ a0 = Math.max(5, Math.round(v.deg * Math.abs(l0 - r0) / m0 * 90 / 1140 / 5) * 5); }
+      out.push(suTile('su_curve', {ang:a0, l:l0, r:r0})); return; }
     if(MAP[t]) out.push(suTile(MAP[t], v));
   });
   while(st.length){ var tp = st.pop(); if(tp.k === 'if'){ for(var q = 0; q < tp.n; q++) out.push(newTile('endif')); } else out.push(newTile('endloop')); }
@@ -5748,6 +5756,9 @@ window.__blkProfile = {
     hist = []; fut = []; S.sel = null; S.pop = false;
     var js = null; try{ js = store(p === 'sumo' ? BPKEY : 'wedo.tiles2'); }catch(e){}
     var ok = false; if(js){ try{ restore(js); ok = S.rows.length > 0; }catch(e){} }
+    if(ok && p === 'sumo') S.rows.forEach(function(r){ r.forEach(function(t){ var d = TILES[t.t]; if(!d || !d.p) return; t.v = t.v || {};
+      if((t.t === 'su_pivot' || t.t === 'su_curve') && t.v.ang === undefined) t.v.ang = suAng(t.v, 90);
+      d.p.forEach(function(q){ if(t.v[q.k] === undefined) t.v[q.k] = Array.isArray(q.d) ? q.d.slice() : q.d; }); }); });
     if(!ok){ var m = p === 'sumo' ? suMigrate(BPKEY) : null, n = m ? normalize(m, null) : null;
       if(n){ S.rows = n.rows; S.pos = n.pos; } else { S.rows = [[newTile('start')]]; S.pos = [{x:1.5, y:1.5}]; } }
     changed(); try{ ws.resize(); }catch(e){}
@@ -11701,7 +11712,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v290';
+  var VER = 'v291';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12580,7 +12591,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
         api.motors(0, 0); return null;
       })();
     }
-    /* v214: คำสั่งนับ "องศาล้อ" เหมือนมอเตอร์จริง (360 องศา = ล้อหมุน 1 รอบ) · หยุดเองเมื่อครบ */
+    /* v214: คำสั่งนับ "ดีกรี" เหมือนมอเตอร์จริง (360 องศา = ล้อหมุน 1 รอบ) · หยุดเองเมื่อครบ */
     function wheelG(deg, l, r, L){
       return (function*(){
         deg = Math.abs(deg); if(deg < 1 || (!l && !r)) return null;
@@ -12610,10 +12621,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       motors: bf('motors', function(a, kw, L){ if(a.length < 2) throw E(L, 'motors(ซ้าย, ขวา) ต้องใส่ความเร็ว 2 ค่า'); api.motors(spd(a[0], L), spd(a[1], L)); return null; }),
       stop: bf('stop', function(){ api.motors(0, 0); return null; }),
       wait: bf('wait', function(a, kw, L){ return {gen: waitG(num(a.length ? a[0] : kw.seconds, L, 'เวลา'))}; }),
-      turn_left: bf('turn_left', function(a, kw, L){ var d = a.length ? num(a[0], L, 'องศาล้อ') : 570, s0 = spd(a.length > 1 ? a[1] : kw.speed !== undefined ? kw.speed : 60, L); return {gen: wheelG(d, -s0, s0, L)}; }),
-      move: bf('move', function(a, kw, L){ var d = num(a.length ? a[0] : kw.degrees, L, 'องศาล้อ'), s0 = spd(a.length > 1 ? a[1] : kw.speed, L); return {gen: wheelG(d, s0, s0, L)}; }),
-      move_tank: bf('move_tank', function(a, kw, L){ if(a.length < 3) throw E(L, 'move_tank(องศาล้อ, ล้อซ้าย, ล้อขวา) ต้องใส่ 3 ค่า'); return {gen: wheelG(num(a[0], L, 'องศาล้อ'), spd(a[1], L), spd(a[2], L), L)}; }),
-      turn_right: bf('turn_right', function(a, kw, L){ var d = a.length ? num(a[0], L, 'องศาล้อ') : 570, s0 = spd(a.length > 1 ? a[1] : kw.speed !== undefined ? kw.speed : 60, L); return {gen: wheelG(d, s0, -s0, L)}; }),
+      turn_left: bf('turn_left', function(a, kw, L){ var d = a.length ? num(a[0], L, 'ดีกรี') : 570, s0 = spd(a.length > 1 ? a[1] : kw.speed !== undefined ? kw.speed : 60, L); return {gen: wheelG(d, -s0, s0, L)}; }),
+      move: bf('move', function(a, kw, L){ var d = num(a.length ? a[0] : kw.degrees, L, 'ดีกรี'), s0 = spd(a.length > 1 ? a[1] : kw.speed, L); return {gen: wheelG(d, s0, s0, L)}; }),
+      move_tank: bf('move_tank', function(a, kw, L){ if(a.length < 3) throw E(L, 'move_tank(ดีกรี, ล้อซ้าย, ล้อขวา) ต้องใส่ 3 ค่า'); return {gen: wheelG(num(a[0], L, 'ดีกรี'), spd(a[1], L), spd(a[2], L), L)}; }),
+      turn_right: bf('turn_right', function(a, kw, L){ var d = a.length ? num(a[0], L, 'ดีกรี') : 570, s0 = spd(a.length > 1 ? a[1] : kw.speed !== undefined ? kw.speed : 60, L); return {gen: wheelG(d, s0, -s0, L)}; }),
       turn_around: bf('turn_around', function(){ return {gen: turnG(180, 1)}; }),
       see_front: bf('see_front', function(){ return api.see('front'); }),
       edge: bf('edge', function(){ return api.edge ? !!api.edge() : false; }),
@@ -12976,7 +12987,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var p = r.p, tgt = c.thr * p.spd * (c.thr < 0 ? .7 : 1), acc = 260 * p.tq;
     r.v += Math.max(-acc * dt, Math.min(acc * dt, tgt - r.v));
     var dth = c.rot * p.turn * dt * (r.lift > .3 ? .5 : 1); r.th += dth;
-    /* v214: ตัวนับองศาล้อ (encoder) ซ้าย/ขวา · 360 องศา = ล้อหมุน 1 รอบ ≈ 40 หน่วยบนเวที */
+    /* v214: ตัวนับดีกรี (encoder) ซ้าย/ขวา · 360 องศา = ล้อหมุน 1 รอบ ≈ 40 หน่วยบนเวที */
     var Bw = 2 * p.spd / p.turn; r.encL = (r.encL || 0) + (r.v * dt + dth * Bw / 2) * 9; r.encR = (r.encR || 0) + (r.v * dt - dth * Bw / 2) * 9;
     var cx = Math.cos(r.th), cy = Math.sin(r.th), gl = p.gr * (1 - r.lift);
     r.x += (cx * r.v * (1 - r.lift * .8) + r.sx) * dt; r.y += (cy * r.v * (1 - r.lift * .8) + r.sy) * dt;
@@ -13300,11 +13311,11 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   /* ---------- v214: หน้าเขียนโค้ดหุ่นซูโม่ · โค้ดด้านซ้าย · ด้านขวาสลับ สนาม / ห้องสมุดโค้ด (ห้องสมุดคัดลอกไม่ได้ ต้องพิมพ์เอง) ---------- */
   /* v231: ห้องสมุดโค้ดซูโม่ = 3 อัลกอริทึมตัวอย่างเต็มโปรแกรม (ดูได้ คัดลอกไม่ได้ เด็กต้องพิมพ์เอง) */
   var LIB = [
-    {t: "อัลกอริทึม 1 · เดินตรง แล้วหมุนขวา/ซ้าย แล้วล่าคู่แข่ง", d: "ออกตัวด้วยการเดินตรงตามระยะ แล้วหมุนขวาหรือซ้าย จากนั้นเข้าสู่การล่า: เห็นคู่แข่งพุ่งความเร็ว 100 · ไม่เห็นหรือพุ่งแล้วหลุดระยะให้หมุนหาต่อ · ถึงขอบเวทีถอยกลับ ห้ามตก", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 720        # ระยะเดินตรง (องศาล้อ · 360 = ล้อ 1 รอบ)\nTURN = 570        # หมุน (องศาล้อ · 570 = หุ่นหันประมาณ 90°)\nSPEED = 80        # ความเร็วเดินออกตัว (0-100)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove(DIST, SPEED)       # 1) เดินตรงไป\nturn_right(TURN, 60)    # 2) หมุนขวา (อยากหมุนซ้าย เปลี่ยนเป็น turn_left)\nhunt()                  # 3) เริ่มล่าคู่แข่ง"},
-    {t: "อัลกอริทึม 2 · เอียง 45° พุ่ง 1 รอบล้อ ส่ายซ้าย-ขวา แล้วล่าคู่แข่ง", d: "เอียงขวา (หรือซ้าย) 45° แล้วพุ่งไป 1 รอบล้อ ส่ายหาไปซ้ายและขวาข้างละ 45° จากนั้นหมุนหาคู่แข่ง เจอให้พุ่ง ไม่เจอให้หมุนต่อ", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nT45 = 285         # เอียง 45° (องศาล้อ · 285 = หุ่นหันประมาณ 45°)\nDIST = 360        # ระยะพุ่ง (องศาล้อ · 360 = ล้อ 1 รอบ)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nturn_right(T45, 60)     # 1) เอียงขวา 45° (เอียงซ้าย ใช้ turn_left)\nmove(DIST, 100)         # 2) พุ่งไปข้างหน้า 1 รอบล้อ\nturn_left(T45 * 2, 60)  # 3) ส่ายหาไปทางซ้าย 45°\nturn_right(T45 * 2, 60) # 4) ส่ายหาไปทางขวา 45°\nhunt()                  # 5) หมุนหาคู่แข่ง เจอแล้วพุ่ง"},
-    {t: "อัลกอริทึม 3 · เดินโค้งเลาะขอบ (โค้งกว้าง/โค้งแคบ) แล้วล่าคู่แข่ง", d: "ปรับความเร็วล้อซ้าย-ขวาให้ต่างกันเพื่อเดินโค้ง: ต่างกันน้อย = โค้งกว้าง · ต่างกันมาก = โค้งแคบ · ใส่ระยะโค้งเป็นองศาล้อ เสร็จแล้วหมุนหาคู่แข่ง", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 900        # ระยะโค้ง (องศาล้อ)\nLEFT = 80         # ความเร็วล้อซ้าย\nRIGHT = 45        # ความเร็วล้อขวา\n#   โค้งกว้าง: ล้อสองข้างต่างกันน้อย เช่น LEFT = 80, RIGHT = 65\n#   โค้งแคบ:  ล้อสองข้างต่างกันมาก เช่น LEFT = 80, RIGHT = 20\n#   โค้งขวา: LEFT มากกว่า RIGHT · โค้งซ้าย: RIGHT มากกว่า LEFT\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove_tank(DIST, LEFT, RIGHT)   # 1) เดินโค้งเลาะขอบ\nhunt()                         # 2) หมุนหาคู่แข่ง เจอแล้วพุ่ง"}
+    {t: "อัลกอริทึม 1 · เดินตรง แล้วหมุนขวา/ซ้าย แล้วล่าคู่แข่ง", d: "ออกตัวด้วยการเดินตรงตามระยะ แล้วหมุนขวาหรือซ้าย จากนั้นเข้าสู่การล่า: เห็นคู่แข่งพุ่งความเร็ว 100 · ไม่เห็นหรือพุ่งแล้วหลุดระยะให้หมุนหาต่อ · ถึงขอบเวทีถอยกลับ ห้ามตก", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 720        # ระยะเดินตรง (ดีกรี · 360 = ล้อ 1 รอบ)\nTURN = 570        # หมุน (ดีกรี · 570 = หุ่นหันประมาณ 90°)\nSPEED = 80        # ความเร็วเดินออกตัว (0-100)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove(DIST, SPEED)       # 1) เดินตรงไป\nturn_right(TURN, 60)    # 2) หมุนขวา (อยากหมุนซ้าย เปลี่ยนเป็น turn_left)\nhunt()                  # 3) เริ่มล่าคู่แข่ง"},
+    {t: "อัลกอริทึม 2 · เอียง 45° พุ่ง 1 รอบล้อ ส่ายซ้าย-ขวา แล้วล่าคู่แข่ง", d: "เอียงขวา (หรือซ้าย) 45° แล้วพุ่งไป 1 รอบล้อ ส่ายหาไปซ้ายและขวาข้างละ 45° จากนั้นหมุนหาคู่แข่ง เจอให้พุ่ง ไม่เจอให้หมุนต่อ", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nT45 = 285         # เอียง 45° (ดีกรี · 285 = หุ่นหันประมาณ 45°)\nDIST = 360        # ระยะพุ่ง (ดีกรี · 360 = ล้อ 1 รอบ)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nturn_right(T45, 60)     # 1) เอียงขวา 45° (เอียงซ้าย ใช้ turn_left)\nmove(DIST, 100)         # 2) พุ่งไปข้างหน้า 1 รอบล้อ\nturn_left(T45 * 2, 60)  # 3) ส่ายหาไปทางซ้าย 45°\nturn_right(T45 * 2, 60) # 4) ส่ายหาไปทางขวา 45°\nhunt()                  # 5) หมุนหาคู่แข่ง เจอแล้วพุ่ง"},
+    {t: "อัลกอริทึม 3 · เดินโค้งเลาะขอบ (โค้งกว้าง/โค้งแคบ) แล้วล่าคู่แข่ง", d: "ปรับความเร็วล้อซ้าย-ขวาให้ต่างกันเพื่อเดินโค้ง: ต่างกันน้อย = โค้งกว้าง · ต่างกันมาก = โค้งแคบ · ใส่ระยะโค้งเป็นดีกรี เสร็จแล้วหมุนหาคู่แข่ง", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 900        # ระยะโค้ง (ดีกรี)\nLEFT = 80         # ความเร็วล้อซ้าย\nRIGHT = 45        # ความเร็วล้อขวา\n#   โค้งกว้าง: ล้อสองข้างต่างกันน้อย เช่น LEFT = 80, RIGHT = 65\n#   โค้งแคบ:  ล้อสองข้างต่างกันมาก เช่น LEFT = 80, RIGHT = 20\n#   โค้งขวา: LEFT มากกว่า RIGHT · โค้งซ้าย: RIGHT มากกว่า LEFT\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove_tank(DIST, LEFT, RIGHT)   # 1) เดินโค้งเลาะขอบ\nhunt()                         # 2) หมุนหาคู่แข่ง เจอแล้วพุ่ง"}
   ];
-  var API_HTML = '<ul class="scApi"><li><code>move(องศาล้อ, ความเร็ว)</code> เดินตามระยะ แล้วหยุด (360 = ล้อ 1 รอบ)</li><li><code>move_tank(องศาล้อ, ล้อซ้าย, ล้อขวา)</code> เอียงซ้าย/ขวาตามระยะ</li><li><code>turn_left(องศาล้อ)</code> · <code>turn_right(องศาล้อ)</code> หมุนอยู่กับที่ตามองศาล้อ (≈570 = 90°)</li><li><code>motors(ซ้าย, ขวา)</code> · <code>forward(ความเร็ว)</code> · <code>backward(ความเร็ว)</code> · <code>spin_left(ความเร็ว)</code> · <code>spin_right(ความเร็ว)</code> วิ่งไปเรื่อย ๆ</li><li><code>stop()</code> หยุด · <code>wait(วินาที)</code> รอ</li><li><code>see_front()</code> อัลตราโซนิกด้านหน้าเห็นคู่แข่งที่เคลื่อนไหวไหม</li><li><code>edge()</code> เซนเซอร์ขอบเวที (ติดมากับหุ่นทุกตัว) = True เมื่อด้านหน้าหุ่นใกล้ขอบ ใช้กันพุ่งตก</li><li>ความเร็ว -100 ถึง 100 · ใช้ได้: ตัวแปร if/elif/else while for def print</li></ul>';
+  var API_HTML = '<ul class="scApi"><li><code>move(ดีกรี, ความเร็ว)</code> เดินตามระยะ แล้วหยุด (360 = ล้อ 1 รอบ)</li><li><code>move_tank(ดีกรี, ล้อซ้าย, ล้อขวา)</code> เอียงซ้าย/ขวาตามระยะ</li><li><code>turn_left(ดีกรี)</code> · <code>turn_right(ดีกรี)</code> หมุนอยู่กับที่ตามดีกรี (≈570 = 90°)</li><li><code>motors(ซ้าย, ขวา)</code> · <code>forward(ความเร็ว)</code> · <code>backward(ความเร็ว)</code> · <code>spin_left(ความเร็ว)</code> · <code>spin_right(ความเร็ว)</code> วิ่งไปเรื่อย ๆ</li><li><code>stop()</code> หยุด · <code>wait(วินาที)</code> รอ</li><li><code>see_front()</code> อัลตราโซนิกด้านหน้าเห็นคู่แข่งที่เคลื่อนไหวไหม</li><li><code>edge()</code> เซนเซอร์ขอบเวที (ติดมากับหุ่นทุกตัว) = True เมื่อด้านหน้าหุ่นใกล้ขอบ ใช้กันพุ่งตก</li><li>ความเร็ว -100 ถึง 100 · ใช้ได้: ตัวแปร if/elif/else while for def print</li></ul>';
   var ED = {run: false, lv: 2, cur: 'g', buf: {g: '', r: '', y: '', o: ''}, view: 'field'};
   var BOOK = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4.5h6.5c1 0 1.5.6 1.5 1.5v13.5c0-1-.6-1.5-1.5-1.5H4z" fill="#fff" stroke="#2B1237" stroke-width="2" stroke-linejoin="round"/><path d="M20 4.5h-6.5c-1 0-1.5.6-1.5 1.5v13.5c0-1 .6-1.5 1.5-1.5H20z" fill="#FFD23F" stroke="#2B1237" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 8h3M6.5 11h3M14.5 8h3M14.5 11h3" stroke="#2B1237" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var FIELD = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#F4DDA8" stroke="#2B1237" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="7" y="10" width="4" height="4" rx="1" fill="#FF5FA8" stroke="#2B1237" stroke-width="1"/><rect x="13" y="10" width="4" height="4" rx="1" fill="#3D8BFF" stroke="#2B1237" stroke-width="1"/></svg>';
@@ -14404,7 +14415,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v290'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v291'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14472,7 +14483,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   var SENS = [['front', 'เห็นคู่แข่งข้างหน้า', 'see_front()', '👁', 'เห็นหน้า'], ['edge', 'เจอขอบเวที', 'edge()', '⚠', 'เจอขอบ'], ['left', 'เห็นคู่แข่งทางซ้าย', 'see_left()', '👈', 'เห็นซ้าย'], ['right', 'เห็นคู่แข่งทางขวา', 'see_right()', '👉', 'เห็นขวา'], ['back', 'เห็นคู่แข่งข้างหลัง', 'see_back()', '🔙', 'เห็นหลัง']];
   function sens(k){ return SENS.filter(function(x){ return x[0] === k; })[0] || SENS[0]; }
   var LR = [['ซ้าย', 'L'], ['ขวา', 'R']];
-  function w(a){ return Math.round(a * 570 / 90); }   /* มุมหุ่น → องศาล้อ (570 ≈ 90°) */
+  function w(a){ return Math.round(a * 570 / 90); }   /* มุมหุ่น → ดีกรี (570 ≈ 90°) */
   /* f: [คีย์, ป้าย, ค่าเริ่ม, ต่ำสุด, สูงสุด, หน่วย] หรือ [คีย์, ป้าย, ค่าเริ่ม, [[ป้าย, ค่า]...]] */
   var T = {
     move:  {c: '#4C97FF', ic: '⬆', lab: 'เดินตรง', f: [['deg', 'ระยะ', 720, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 80, 0, 100, '%']], py: function(v){ return 'move(' + v.deg + ', ' + v.spd + ')'; }},
@@ -14504,7 +14515,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     sr:    {c: '#9966FF', ic: '⟳', lab: 'หมุนขวาเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return 'spin_right(' + v.spd + ')'; }, old: 1},
     mot:   {c: '#9966FF', ic: '⚙', lab: 'ล้อซ้าย/ขวา', f: [['l', 'ซ้าย', 80, -100, 100, '%'], ['r', 'ขวา', 45, -100, 100, '%']], py: function(v){ return 'motors(' + v.l + ', ' + v.r + ')'; }}
   };
-  var PAL = [['เคลื่อนที่ (ใช้ระยะองศาล้อ)', ['move', 'back', 'turnA', 'pivot', 'curve']], ['อัลตราโซนิก · ตัดสินใจ · หาคู่ต่อสู้', ['if', 'elif', 'else', 'search', 'hunt']], ['อื่นๆ', ['fwd', 'bwd', 'spin', 'stop', 'wait', 'loop', 'rep']]];
+  var PAL = [['เคลื่อนที่ (ใช้ระยะดีกรี)', ['move', 'back', 'turnA', 'pivot', 'curve']], ['อัลตราโซนิก · ตัดสินใจ · หาคู่ต่อสู้', ['if', 'elif', 'else', 'search', 'hunt']], ['อื่นๆ', ['fwd', 'bwd', 'spin', 'stop', 'wait', 'loop', 'rep']]];
   function mk(t, v){ var d = T[t], o = {t: t, v: {}}; (d.f || []).forEach(function(f){ o.v[f[0]] = f[2]; }); if(d.s) o.v.s = 'front'; if(v) for(var k in v) o.v[k] = v[k]; return o; }
   function pad(n){ return new Array(Math.max(0, n) + 1).join('    '); }
   function gen(items){
@@ -14537,9 +14548,9 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     take(/รอ\D{0,3}?(\d+(?:\.\d+)?)(?:วิ|วินาที)/, function(m){ return [mk('wait', {sec: +m[1]})]; });
     take(/ล่า(?:คู่ต่อสู้|คู่แข่ง|ศัตรู)?(?:\S{0,6}?(เดินตรงไปหา|เดินตรง|ตรงไป|หมุนหา|หมุนรอบตัว))?/, function(m){ return [mk('hunt', {how: /เดินตรง|ตรงไป/.test(m[1] || '') ? 'go' : 'spin'})]; });
     take(/(หมุน|ปั่น)\S{0,10}?หา(คู่ต่อสู้|คู่แข่ง|ศัตรู)?|หา(คู่ต่อสู้|คู่แข่ง|ศัตรู)/, function(m){ var dr = /ซ้าย/.test(m[0]) ? 'L' : 'R'; return loopCtx ? [mk('spin', {dir: dr, spd: 40})] : [mk('search', {dir: dr})]; });
-    take(/(?:เลี้ยว)?ล้อเดียว\S{0,8}?(ซ้าย|ขวา)?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?ล้อเดียว/, function(m, b){ var a = after(b), d = m[1] || m[2]; return [mk('pivot', {dir: d === 'ซ้าย' ? 'L' : 'R', deg: a && a.deg ? a.deg : a && a.ang ? w(a.ang) * 2 : 570})]; });
+    take(/(?:เลี้ยว)?ล้อเดียว\S{0,8}?(ซ้าย|ขวา)?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?ล้อเดียว/, function(m, b){ var a = after(b), d = m[1] || m[2]; return [mk('pivot', {dir: d === 'ซ้าย' ? 'L' : 'R', deg: a && a.deg ? a.deg : a && a.ang ? w(a.ang) * 2 : 570, ang: a && a.ang ? a.ang : undefined})]; });
     take(/โค้ง\S{0,10}?(ซ้าย|ขวา)(\S{0,6}?(กว้าง|แคบ))?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?(2|สอง)ล้อ/, function(m, b){ var a = after(b), L = (m[1] || m[4]) === 'ซ้าย', wd = m[3] === 'กว้าง' ? 65 : m[3] === 'แคบ' ? 20 : 45, hi = spdOf(t, 80), lo = Math.round(wd * hi / 80);
-      return [mk('curve', {deg: a && a.deg ? a.deg : 900, l: L ? lo : hi, r: L ? hi : lo})]; });
+      return [mk('curve', {deg: a && a.deg ? a.deg : 900, l: L ? lo : hi, r: L ? hi : lo, ang: a && a.ang ? a.ang : undefined})]; });
     take(/(หมุน|เลี้ยว|หัน|กลับตัว)\S{0,8}?(ซ้าย|ขวา|หลัง)?/, function(m, b){ var a = after(b), ang = a && a.ang ? a.ang : m[2] === 'หลัง' || m[1] === 'กลับตัว' ? 180 : m[1] === 'หมุน' && !(a && a.ang) && loopCtx ? 0 : 90;
       if(!ang) return [mk('spin', {dir: m[2] === 'ซ้าย' ? 'L' : 'R', spd: spdOf(t, 40)})];
       return [mk('turnA', {dir: m[2] === 'ซ้าย' ? 'L' : 'R', ang: ang})]; });
