@@ -11701,7 +11701,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v289';
+  var VER = 'v290';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14404,7 +14404,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v289'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v290'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14624,7 +14624,9 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   }
   function leave(){ if(window.__blkProfile) window.__blkProfile.set('wedo'); detach(); }
   function setMode(on){
-    var o = document.getElementById('scOv'); if(!o) return; SB.on = on; o.classList.toggle('sbOn', on);
+    var o = document.getElementById('scOv'); if(!o) return; SB.on = on; o.classList.toggle('sbOn', on); o.classList.remove('sbRing');
+    var bt = o.querySelector('.scBar b'); if(bt && SB.title) bt.textContent = on ? 'โปรแกรมหุ่นยนต์ซูโม่ · ต่อบล็อก' : SB.title;
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30);
     o.querySelectorAll('[data-sbmode]').forEach(function(b){ b.setAttribute('aria-pressed', String((b.dataset.sbmode === 'b') === on)); });
     try{ localStorage.setItem('wedo.sumoTab', on ? 'b' : 'p'); }catch(e){}
     if(on) enterSlot(); else leave();
@@ -14636,14 +14638,27 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
       var wr = document.createElement('div'); wr.id = 'sbWrap';
       wr.innerHTML = '<p class="sbWarn" id="sbWarn" hidden>โค้ดช่องนี้เคยเขียนด้วย Python เอง · ถ้าแก้บล็อก โค้ดจะถูกแทนที่ด้วยโค้ดจากบล็อก</p><div id="sbHost"></div>';
       ta.parentNode.insertBefore(tabs, ta); ta.parentNode.insertBefore(wr, ta);
+      var slots = o.querySelector('.scSlots'), head = document.createElement('div'); head.className = 'sbHead';
+      if(slots){ slots.parentNode.insertBefore(head, slots); head.appendChild(slots); } else ta.parentNode.insertBefore(head, tabs);
+      head.appendChild(tabs);
+      var bar = o.querySelector('.scBar'), bt = bar && bar.querySelector('b');
+      if(bar){ var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'sbRingBtn'; rb.dataset.sbring = '1'; rb.textContent = '▶ ทดลองแข่ง';
+        var first = bar.querySelector('button'); bar.insertBefore(rb, first); }
+      var ctl = o.querySelector('.scCtl');
+      if(ctl){ var bb = document.createElement('button'); bb.type = 'button'; bb.className = 'sbBackBtn'; bb.dataset.sbring = '0'; bb.textContent = '🧱 กลับไปต่อบล็อก'; ctl.insertBefore(bb, ctl.firstChild); }
+      if(bt) SB.title = bt.textContent;
       o.addEventListener('click', function(e){
+        var g = e.target.closest && e.target.closest('[data-sbring]');
+        if(g){ var on = g.dataset.sbring === '1'; o.classList.toggle('sbRing', on); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30);
+          if(on){ setTimeout(function(){ var r = o.querySelector('[data-sc="run"]'); if(r) r.click(); }, 120); } else { var s0 = o.querySelector('[data-sc="stop"]'); if(s0) s0.click(); setTimeout(function(){ try{ window.__blk && window.__blk.changed(); }catch(_){} }, 60); }
+          return; }
         var b = e.target.closest && e.target.closest('[data-sbmode]'); if(b){ setMode(b.dataset.sbmode === 'b'); return; }
         if(e.target.closest && e.target.closest('[data-scs]')){ if(SB.on) setTimeout(enterSlot, 80); }
       });
     }
     var vis = !o.hidden && o.offsetParent !== null || (!o.hidden && getComputedStyle(o).display !== 'none');
     if(vis && !SB.vis){ var pref = null; try{ pref = localStorage.getItem('wedo.sumoTab'); }catch(e){} if(pref === 'b') setTimeout(function(){ setMode(true); }, 120); }
-    if(!vis && SB.vis && SB.on){ SB.on = false; o.classList.remove('sbOn'); leave(); }
+    if(!vis && SB.vis && SB.on){ SB.on = false; o.classList.remove('sbOn', 'sbRing'); leave(); }
     SB.vis = vis;
   }
   setInterval(mount, 400);
@@ -14653,6 +14668,16 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     '#scOv.sbOn .scMain{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}@media (max-width:760px){#scOv.sbOn .scMain{grid-template-columns:1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}}' +
     '#sbHost{flex:1;min-height:240px;min-width:0;display:flex;overflow:hidden}#sbHost>.bwrap{flex:1 1 0;min-height:0;min-width:0;max-width:100%;height:auto}#sbHost #blocklyDiv,#sbHost #wtRoot,#sbHost .wt-bot,#sbHost .wt-strip,#sbHost .wt-tabs{min-width:0}#scOv .sbWarn{margin:0;font-size:13px;font-weight:700;color:#8a3a00;background:#FFF1D6;border:2px solid #F0B85A;border-radius:10px;padding:4px 8px}' +
     'html.sumoblk #sbHost .simpane,html.sumoblk #sbHost [data-b="sim"],html.sumoblk #sbHost [data-b="py"],html.sumoblk #sbHost #vhBottom,html.sumoblk #sbHost .vhbot{display:none!important}' +
+    /* v290: หน้าเต็มแบบ WeDo 2.0 */
+    '#scOv .sbHead{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}#scOv .sbHead .scSlots{flex:1 1 420px;min-width:0}#scOv .sbHead .sbTabs{flex:0 0 auto;width:min(280px,100%);margin:0}' +
+    '#scOv .sbRingBtn,#scOv .sbBackBtn{display:none;min-height:38px!important;padding:0 14px!important;border:2.5px solid #2B1237!important;border-radius:999px!important;font:800 14px Kanit,"Noto Sans Thai",sans-serif!important;cursor:pointer;margin:0!important}' +
+    '#scOv .sbRingBtn{background:#2FBF71!important;color:#fff!important;box-shadow:0 3px 0 #12131a!important}#scOv .sbBackBtn{background:#FFE45C!important;color:#2B1237!important;box-shadow:0 3px 0 #2B1237!important}' +
+    '#scOv.sbOn:not(.sbRing) .sbRingBtn{display:inline-flex;align-items:center}#scOv.sbOn.sbRing .sbBackBtn{display:inline-flex;align-items:center}' +
+    '#scOv.sbOn .scMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}#scOv.sbOn:not(.sbRing) .scRight{display:none!important}#scOv.sbOn:not(.sbRing) #scOut{display:none}' +
+    '#scOv.sbOn.sbRing .scLeft{display:none!important}#scOv.sbOn.sbRing .scRight{display:flex!important}' +
+    '#scOv.sbOn .scSlots button{padding:3px 8px!important;min-height:36px!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#scOv.sbOn .scSlots button i{display:none}' +
+    '#scOv.sbOn #sbHost{min-height:0}#scOv.sbOn .scLeft{gap:6px}' +
+    '@media (max-height:520px){#scOv.sbOn .scSlots button{min-height:30px!important;font-size:12px!important}#scOv.sbOn .sbTabs button{min-height:30px!important;font-size:13px!important}#scOv.sbOn .scMain{padding-top:4px!important;gap:4px!important}}' +
     'html.sumoblk .ghost{z-index:9600!important}html.sumoblk #toast{z-index:9700!important}#scOv #sbHost .bstrip button{padding:0!important}html.sumoblk #sbHost .wtab{font-size:12.5px!important;width:auto!important;min-width:0!important;padding:0 9px!important;background-image:none!important}html.sumoblk #sbHost .wtab::before{content:none!important}';
   document.head.appendChild(st);
   window.__sumoBlocks = {setMode: setMode, parse: parse, gen: gen, state: function(){ return SB; }};
