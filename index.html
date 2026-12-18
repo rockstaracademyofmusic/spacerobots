@@ -5612,6 +5612,151 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('keydown', function(e){ if(e.target && e.target.id === 'aiIn' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); aiRun(); } });
 window.__ai = {parse: aiParse, run: aiRun, use: aiUse};
+
+/* ================= v289: โหมดบล็อกซูโม่ — ใช้ตัวต่อบล็อกเดียวกับ WeDo (ลากต่อสาย/ตัดสาย) แต่มีแต่บล็อกซูโม่ ================= */
+var SU_LR = [['ซ้าย','L'], ['ขวา','R']];
+var SU_SENS = [['👁 คู่แข่งข้างหน้า','front'], ['⚠ ขอบเวที','edge'], ['👈 คู่แข่งทางซ้าย','left'], ['👉 คู่แข่งทางขวา','right'], ['🔙 คู่แข่งข้างหลัง','back']];
+var SU_FN = {front:'see_front()', edge:'edge()', left:'see_left()', right:'see_right()', back:'see_back()'};
+var C_SUSEN = '#7EE0A0';
+function suW(a){ return Math.round(a * 570 / 90); }
+function suPre(p, t){ p.pre = t; return p; }
+function suDec(p, n){ p.dec = n; return p; }
+function suSpin(v, s){ return (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + s + ')'; }
+TILES.su_move = {lab:'เดินตรง', col:C_MOTOR, p:[PN('deg','ระยะ (องศาล้อ)',30,5000,90,720,'°'), PN('spd','ความเร็ว',10,100,10,80,'%')], code:function(v){ return 'move(' + v.deg + ', ' + v.spd + ')'; }};
+TILES.su_back = {lab:'ถอยตรง', col:C_MOTOR, p:[PN('deg','ระยะ (องศาล้อ)',30,5000,90,360,'°'), PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'move(' + v.deg + ', -' + v.spd + ')'; }};
+TILES.su_turn = {lab:'เลี้ยว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('ang','มุมที่หุ่นหัน',5,360,5,45,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
+  code:function(v){ return (v.dir === 'L' ? 'turn_left(' : 'turn_right(') + suW(v.ang) + ', ' + v.spd + ')    # เลี้ยว' + (v.dir === 'L' ? 'ซ้าย ' : 'ขวา ') + v.ang + '°'; }};
+TILES.su_pivot = {lab:'เลี้ยวล้อเดียว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('deg','ระยะ (องศาล้อ)',30,5000,90,570,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
+  code:function(v){ return 'move_tank(' + v.deg + ', ' + (v.dir === 'L' ? '0, ' + v.spd : v.spd + ', 0') + ')    # เลี้ยวล้อเดียว' + (v.dir === 'L' ? 'ซ้าย' : 'ขวา'); }};
+TILES.su_curve = {lab:'เลี้ยวโค้ง 2 ล้อ', col:C_MOTOR, p:[PN('deg','ระยะ (องศาล้อ)',30,5000,90,900,'°'), suPre(PN('l','ล้อซ้าย',-100,100,10,80,'%'), 'ซ้าย'), suPre(PN('r','ล้อขวา',-100,100,10,40,'%'), 'ขวา')],
+  code:function(v){ return 'move_tank(' + v.deg + ', ' + v.l + ', ' + v.r + ')'; }};
+TILES.su_fwd = {lab:'พุ่งไปเรื่อยๆ', col:C_MOTOR, p:[PN('spd','ความเร็ว',10,100,10,100,'%')], code:function(v){ return 'forward(' + v.spd + ')'; }};
+TILES.su_bwd = {lab:'ถอยไปเรื่อยๆ', col:C_MOTOR, p:[PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'backward(' + v.spd + ')'; }};
+TILES.su_spin = {lab:'หมุนตัวไปเรื่อยๆ', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('spd','ความเร็ว',10,100,10,40,'%')], code:function(v){ return suSpin(v, v.spd); }};
+TILES.su_stop = {lab:'หยุด', col:C_MOTOR, p:[], code:function(){ return 'stop()'; }};
+TILES.su_wait = {lab:'รอ', col:C_CTRL, p:[suDec(PN('sec','นาน',0.1,30,0.1,0.5,'วิ'), 1)], code:function(v){ return 'wait(' + v.sec + ')'; }};
+TILES.su_if = {lab:'ถ้าเห็น', col:C_SUSEN, p:[PO('s','อัลตราโซนิกเห็น',SU_SENS,'front')], open:true, pair:'if', code:function(v){ return 'if ' + (SU_FN[v.s] || 'see_front()') + ':'; }};
+TILES.su_wait_see = {lab:'รอจนเห็น', col:C_SUSEN, p:[PO('s','อัลตราโซนิกเห็น',SU_SENS,'front')], code:function(v){ return ['while not ' + (SU_FN[v.s] || 'see_front()') + ':', '    wait(0.02)']; }};
+TILES.su_search = {lab:'หมุนหาคู่ต่อสู้', col:C_SUSEN, p:[PO('dir','ทาง',SU_LR,'R'), PN('spd','ความเร็ว',10,100,10,40,'%')],
+  code:function(v){ return ['while not see_front():    # หมุนรอบตัวจนเห็นคู่ต่อสู้', '    ' + suSpin(v, v.spd), 'stop()']; }};
+TILES.su_hunt = {lab:'ล่าคู่ต่อสู้', col:C_SUSEN, p:[PO('how','หาโดย',[['หมุนรอบตัวหา','spin'], ['เดินตรงไปหา','go']],'spin'), suPre(PN('atk','แรงพุ่ง',10,100,10,100,'%'), 'พุ่ง'), suPre(PN('srch','แรงตอนหา',10,100,10,40,'%'), 'หา')],
+  code:function(v){ return ['while True:    # ล่าคู่ต่อสู้ (ทำตลอด)', '    if edge():    # ถึงขอบ ห้ามตก', '        backward(70)', '        wait(0.4)', '        turn_right(570, 70)',
+    '    elif see_front():    # อัลตราโซนิกเห็นคู่แข่ง', '        forward(' + v.atk + ')', '    else:', '        ' + (v.how === 'go' ? 'forward(' + v.srch + ')' : 'spin_right(' + v.srch + ')')]; }};
+ICON.su_move = function(){ return ICON.go({v:{dir:1}}); };
+ICON.su_back = function(){ return ICON.go({v:{dir:-1}}); };
+ICON.su_turn = function(t){ return ICON.turn({v:{dir:(t.v && t.v.dir === 'L') ? 1 : -1}}); };
+ICON.su_pivot = function(t){ return (t.v && t.v.dir === 'L') ? ic('<circle cx="23" cy="24" r="3.5" fill="#fff"/><path d="M23 20.5V11a9 9 0 0 0-14 1"/><path d="M8 5v7h7"/>') : ic('<circle cx="9" cy="24" r="3.5" fill="#fff"/><path d="M9 20.5V11a9 9 0 0 1 14 1"/><path d="M24 5v7h-7"/>'); };
+ICON.su_curve = ic('<path d="M6 28c0-12 8-20 20-20"/><path d="M21 3l5 5-5 5"/><circle cx="6" cy="28" r="2.5" fill="#fff"/>');
+ICON.su_fwd = ic('<path d="M16 28V5M9 12l7-7 7 7M9 20l7-7 7 7"/>');
+ICON.su_bwd = ic('<path d="M16 4v23M9 20l7 7 7-7M9 12l7 7 7-7"/>');
+ICON.su_spin = function(t){ return (t.v && t.v.dir === 'L') ? ic('<path d="M6 16a10 10 0 1 0 4-8"/><path d="M9 3v6h6"/><circle cx="16" cy="16" r="3" fill="#fff"/>') : ic('<path d="M26 16a10 10 0 1 1-4-8"/><path d="M23 3v6h-6"/><circle cx="16" cy="16" r="3" fill="#fff"/>'); };
+ICON.su_stop = ICON.motor_off;
+ICON.su_wait = ICON.wait;
+ICON.su_if = ICON.if_dist;
+ICON.su_wait_see = ICON.wait_near;
+ICON.su_search = ic('<circle cx="13" cy="13" r="8" fill="#fff"/><path d="M19 19l8 8"/><path d="M10 13h6"/>');
+ICON.su_hunt = ic('<path d="M5 5l16 16M27 5L11 21"/><path d="M18 26l6-6M8 20l6 6"/>');
+var HS = function(s, d, ex){ return {s:s, d:d, ex:ex}; };
+HELP.su_move = HS('เดินหน้าตรงตามระยะ', 'ระยะนับเป็นองศาที่ล้อหมุน 360° = ล้อหมุน 1 รอบ หุ่นจะเดินจนครบแล้วไปบล็อกถัดไป', [[['su_move',{deg:720,spd:80}]]]);
+HELP.su_back = HS('ถอยหลังตรงตามระยะ', 'ใช้ตอนเจอขอบเวทีหรือต้องตั้งหลัก ระยะนับเป็นองศาล้อ', [[['su_back',{deg:360,spd:70}]]]);
+HELP.su_turn = HS('เลี้ยวอยู่กับที่ตามมุม', 'เลือกซ้าย/ขวา แล้วตั้งมุมที่อยากให้หุ่นหัน (เริ่มที่ 45°) ใช้มุม ไม่ใช้วินาที', [[['su_turn',{dir:'R',ang:45}]], [['su_turn',{dir:'L',ang:90}]]]);
+HELP.su_pivot = HS('เลี้ยวโดยหมุนล้อข้างเดียว', 'ล้ออีกข้างหยุดนิ่งเป็นจุดหมุน หุ่นจะเลี้ยวกว้างกว่าการเลี้ยวอยู่กับที่', [[['su_pivot',{dir:'L',deg:570}]]]);
+HELP.su_curve = HS('เลี้ยวโค้งด้วย 2 ล้อ', 'ตั้งความเร็วล้อซ้ายและล้อขวาไม่เท่ากัน ล้อที่ช้ากว่าคือทางที่หุ่นโค้งเข้า', [[['su_curve',{deg:900,l:80,r:40}]]]);
+HELP.su_fwd = HS('เปิดล้อเดินหน้าค้างไว้', 'หุ่นวิ่งไปเรื่อยๆ จนเจอบล็อกหยุดหรือคำสั่งอื่น ใช้คู่กับ ถ้าเห็น', [[['su_fwd',{spd:100}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
+HELP.su_bwd = HS('เปิดล้อถอยค้างไว้', 'ถอยไปเรื่อยๆ จนสั่งหยุด', [[['su_bwd',{spd:70}], ['su_wait',{sec:0.5}], ['su_stop',{}]]]);
+HELP.su_spin = HS('หมุนตัวค้างไว้', 'หมุนอยู่กับที่ไปเรื่อยๆ จนสั่งอย่างอื่น', [[['su_spin',{dir:'R',spd:40}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
+HELP.su_stop = HS('หยุดล้อทั้งสอง', 'หยุดหุ่นทันที', [[['su_fwd',{spd:80}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
+HELP.su_wait = HS('รอตามเวลา', 'ล้อยังทำตามคำสั่งก่อนหน้าระหว่างรอ', [[['su_fwd',{spd:80}], ['su_wait',{sec:0.5}], ['su_stop',{}]]]);
+HELP.su_if = HS('ตัดสินใจจากอัลตราโซนิก', 'ถ้าเซนเซอร์เห็นสิ่งที่เลือก ทำบล็อกช่องบน ไม่งั้นทำช่องล่าง ใส่ไว้ในวนตลอดเพื่อเช็กตลอดเวลา', [[['forever',{}], ['su_if',{s:'front'}], ['su_fwd',{spd:100}], ['else',{}], ['su_spin',{dir:'R',spd:40}], ['endif',{}], ['endloop',{}]]]);
+HELP.su_wait_see = HS('รอจนเซนเซอร์เห็น', 'หุ่นทำคำสั่งเดิมค้างไว้จนเห็นแล้วจึงไปบล็อกถัดไป', [[['su_spin',{dir:'R',spd:40}], ['su_wait_see',{s:'front'}], ['su_fwd',{spd:100}]]]);
+HELP.su_search = HS('หมุนรอบตัวหาคู่ต่อสู้', 'หมุนจนอัลตราโซนิกข้างหน้าเห็นคู่ต่อสู้แล้วหยุด ถ้าไม่ใช้บล็อกนี้ จะเดินตรงไปหาเลยก็ได้', [[['su_search',{dir:'R',spd:40}], ['su_fwd',{spd:100}]]]);
+HELP.su_hunt = HS('บล็อกสำเร็จ: ล่าคู่ต่อสู้', 'ทำตลอด: ถึงขอบให้ถอยแล้วเลี้ยวกลับ เห็นคู่แข่งให้พุ่ง ไม่เห็นให้หา (หมุนรอบตัว หรือเดินตรงไปหา)', [[['su_move',{deg:360,spd:80}], ['su_hunt',{how:'spin'}]]]);
+var SUMO_TABS = [
+  {id:'sm', lab:'เคลื่อนที่', col:C_MOTOR, items:['su_move','su_back','su_turn','su_pivot','su_curve','su_fwd','su_bwd','su_spin','su_stop']},
+  {id:'ss', lab:'อัลตราโซนิก · หาคู่', col:C_SUSEN, items:['su_if','su_wait_see','su_search','su_hunt']},
+  {id:'sc', lab:'ควบคุม', col:C_FLOW, items:['start','su_wait','loop','forever']},
+  {id:'fn', lab:'ฟังก์ชัน', col:C_FUNC, items:['func','call']}
+];
+var WEDO_TABS = TABS, BPROF = 'wedo', BPKEY = '', BHOLD = false, WEDO_AIEX = null;
+var SUMO_AIEX = ['เดินตรง 2 รอบ แล้วเลี้ยวขวา 45 องศา แล้วล่าคู่ต่อสู้', 'หมุนหาคู่ต่อสู้ แล้วพุ่งเต็มแรง', 'ถ้าเจอขอบให้ถอยแล้วเลี้ยวขวา ถ้าเห็นคู่แข่งให้พุ่ง ไม่เห็นให้หมุนหา', 'เลี้ยวล้อเดียวซ้าย แล้วโค้งขวา'];
+/* รายการจากผู้ช่วยพิมพ์/พูด (v288) → บล็อก */
+function suTile(k, v){ var t = newTile(k); TILES[k].p.forEach(function(p){ if(v && v[p.k] !== undefined) t.v[p.k] = v[p.k]; }); return t; }
+function suItems(items){
+  var MAP = {move:'su_move', back:'su_back', turnA:'su_turn', pivot:'su_pivot', curve:'su_curve', search:'su_search', hunt:'su_hunt', fwd:'su_fwd', bwd:'su_bwd', spin:'su_spin', stop:'su_stop', wait:'su_wait'};
+  var out = [], st = [];
+  (items || []).forEach(function(it){
+    var v = it.v || {}, t = it.t;
+    if(t === 'if'){ out.push(suTile('su_if', v)); st.push({k:'if', n:1}); return; }
+    if(t === 'elif'){ out.push(newTile('else')); out.push(suTile('su_if', v)); if(st.length) st[st.length - 1].n++; return; }
+    if(t === 'else'){ out.push(newTile('else')); return; }
+    if(t === 'end'){ var top = st.pop(); if(!top) return; if(top.k === 'if'){ for(var k = 0; k < top.n; k++) out.push(newTile('endif')); } else out.push(newTile('endloop')); return; }
+    if(t === 'loop'){ out.push(newTile('forever')); st.push({k:'loop'}); return; }
+    if(t === 'rep'){ out.push(suTile('loop', {n:v.n || 3})); st.push({k:'loop'}); return; }
+    if(t === 'tl' || t === 'tr'){ out.push(suTile('su_turn', {dir:t === 'tl' ? 'L' : 'R', ang:Math.max(5, Math.round((v.deg || 570) * 90 / 570 / 5) * 5), spd:v.spd})); return; }
+    if(t === 'sl' || t === 'sr'){ out.push(suTile('su_spin', {dir:t === 'sl' ? 'L' : 'R', spd:v.spd})); return; }
+    if(t === 'mot'){ out.push(suTile('su_curve', {deg:360, l:v.l, r:v.r})); return; }
+    if(MAP[t]) out.push(suTile(MAP[t], v));
+  });
+  while(st.length){ var tp = st.pop(); if(tp.k === 'if'){ for(var q = 0; q < tp.n; q++) out.push(newTile('endif')); } else out.push(newTile('endloop')); }
+  return out;
+}
+function suSay(row){
+  return row.filter(function(t){ var d = TILES[t.t]; return d && !d.close && !d.mid && !isHead(t.t); }).slice(0, 10).map(function(t){
+    var d = TILES[t.t], bits = d.p.map(function(p){ var v = t.v[p.k]; if(p.t === 'opt'){ var o = p.o.filter(function(x){ return x[1] === v; })[0]; return o ? o[0] : v; } return (p.pre ? p.pre + ' ' : '') + v + (p.u || ''); });
+    return d.lab + (bits.length ? ' · ' + bits.join(' · ') : '');
+  });
+}
+var _aiParse0 = aiParse;
+aiParse = function(raw){
+  if(BPROF !== 'sumo') return _aiParse0(raw);
+  var r = window.__sumoParse ? window.__sumoParse(raw) : {msg:'ยังไม่พร้อม'};
+  if(!r.items) return {msg:r.msg};
+  var row = [newTile('start')].concat(suItems(r.items));
+  return {rows:[row], say:suSay(row)};
+};
+var _aiBox0 = aiBox;
+aiBox = function(){ var h = _aiBox0(); return BPROF === 'sumo' ? h.replace(/placeholder="[^"]*"/, 'placeholder="เช่น เดินตรง 2 รอบ แล้วเลี้ยวขวา 45 องศา แล้วล่าคู่ต่อสู้"').replace(/<span>แล้วกด[^<]*<\/span>/, '<span>แล้วกด “สร้างโค้ด” จะได้บล็อกซูโม่ทันที</span>') : h; };
+var _gen0 = generateFromBlocks;
+generateFromBlocks = function(trace){
+  if(BPROF !== 'sumo') return _gen0(trace);
+  var c = _gen0(false).replace(/^([ \t]*)together\((.*)\)[ \t]*$/gm, function(_, ind, names){ return ind + '# ซูโม่ทำทีละสาย (เรียงจากบนลงล่าง)\n' + names.split(/\s*,\s*/).map(function(n){ return ind + n + '()'; }).join('\n'); });
+  return c.trim() ? 'from sumo import *\n\n' + c : '';
+};
+var _rg0 = refreshGenerated;
+refreshGenerated = function(){ _rg0(); if(BPROF === 'sumo' && !BHOLD && window.__sumoBlkPush) try{ window.__sumoBlkPush(genCode || 'from sumo import *\n'); }catch(e){} };
+var _mut0 = mut;
+mut = function(fn){ BHOLD = false; return _mut0(fn); };
+var _save0 = saveBlocks;
+saveBlocks = function(){ if(BPROF === 'sumo'){ try{ if(BPKEY) store(BPKEY, snap()); }catch(e){} return; } _save0(); };
+function suMigrate(key){
+  var sl = String(key).split('.').pop(), d = null; try{ d = JSON.parse(localStorage.getItem('wedo.sumoblk.' + sl) || 'null'); }catch(e){}
+  if(!d || !d.items || !d.items.length) return null;
+  return [[newTile('start')].concat(suItems(d.items))];
+}
+window.__blkProfile = {
+  get: function(){ return BPROF; },
+  set: function(p, key, hold){
+    if(!ws) return false;
+    if(p === BPROF && (p !== 'sumo' || key === BPKEY)){ if(p === 'sumo') BHOLD = !!hold; return true; }
+    try{ saveBlocks(); }catch(e){}
+    BPROF = p; BPKEY = p === 'sumo' ? key : ''; BHOLD = p === 'sumo' && !!hold;
+    TABS = p === 'sumo' ? SUMO_TABS : WEDO_TABS; S.tab = TABS[0].id; S.palOpen = true;
+    if(WEDO_AIEX === null) WEDO_AIEX = AI_EX.slice();
+    AI_EX.length = 0; Array.prototype.push.apply(AI_EX, p === 'sumo' ? SUMO_AIEX : WEDO_AIEX); AI.res = null; AI.txt = '';
+    document.documentElement.classList.toggle('sumoblk', p === 'sumo');
+    try{ toggleHelp(false); }catch(e){}
+    hist = []; fut = []; S.sel = null; S.pop = false;
+    var js = null; try{ js = store(p === 'sumo' ? BPKEY : 'wedo.tiles2'); }catch(e){}
+    var ok = false; if(js){ try{ restore(js); ok = S.rows.length > 0; }catch(e){} }
+    if(!ok){ var m = p === 'sumo' ? suMigrate(BPKEY) : null, n = m ? normalize(m, null) : null;
+      if(n){ S.rows = n.rows; S.pos = n.pos; } else { S.rows = [[newTile('start')]]; S.pos = [{x:1.5, y:1.5}]; } }
+    changed(); try{ ws.resize(); }catch(e){}
+    return true;
+  },
+  hold: function(){ return BHOLD; },
+  items: suItems
+};
+
 function toggleHelp(on){
   var el = $('wtHelp'); if(!el) return;
   if(on){ drawHelp(); el.hidden = false; el.scrollTop = 0; } else el.hidden = true;
@@ -11556,7 +11701,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v288';
+  var VER = 'v289';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14259,7 +14404,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v288'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v289'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14447,112 +14592,68 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   }
   window.__sumoParse = parse;
 
-  /* ---------- หน้าตาในหน้าเขียนโค้ดซูโม่ ---------- */
-  var SB = {on: false, items: [], sel: -1, slot: 'g'};
-  function key(){ return 'wedo.sumoblk.' + SB.slot; }
+  /* ---------- v289: หน้าเขียนโค้ดซูโม่ · แท็บ 🧱 บล็อก = ตัวต่อบล็อกแบบ WeDo (ลากต่อสาย) ---------- */
+  var SB = {on: false, slot: 'g', home: null, vis: false};
   function curSlot(){ var b = document.querySelector('#scOv [data-scs][aria-selected="true"]'); return b ? b.dataset.scs : SB.slot; }
+  function key(sl){ return 'wedo.sumotiles.' + sl; }
   function hasCode(src){ return !!String(src || '').replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim(); }
-  function load(){ SB.slot = curSlot(); var d = null; try{ d = JSON.parse(localStorage.getItem(key()) || 'null'); }catch(e){} var ta = document.getElementById('scCode');
-    SB.items = d && d.items ? d.items.filter(function(x){ return T[x.t]; }) : []; SB.sync = !!(d && ta && d.code === ta.value) || !hasCode(ta ? ta.value : ''); SB.sel = -1; }
-  function save(){ var ta = document.getElementById('scCode'), code = gen(SB.items); try{ localStorage.setItem(key(), JSON.stringify({items: SB.items, code: code})); }catch(e){}
-    if(ta){ ta.value = code; ta.dispatchEvent(new Event('input', {bubbles: true})); } SB.sync = true; }
-  function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-  function depths(){ var d = 0; return SB.items.map(function(it){ var q = T[it.t], me = d; if(q.close || q.mid) me = Math.max(0, d - 1); if(q.open) d++; if(q.close) d = Math.max(0, d - 1); return me; }); }
-  function chip(it){
-    var d = T[it.t], out = [];
-    if(d.s) out.push(sens(it.v.s)[4]);
-    (d.f || []).forEach(function(q){ var v = it.v[q[0]]; if(Array.isArray(q[3])){ var o = q[3].filter(function(x){ return x[1] === v; })[0]; out.push(o ? o[0] : v); } else out.push(v + (q[5] || '')); });
-    return out.map(function(x){ return '<i>' + esc(x) + '</i>'; }).join('');
+  function bwrap(){ return SB.bw || (SB.bw = document.querySelector('#paneBlocks .bwrap')); }
+  function attach(){
+    var wr = document.getElementById('sbHost'), b = bwrap(); if(!wr || !b || !window.__blkProfile) return false;
+    if(!SB.home) SB.home = {p: b.parentNode, n: b.nextSibling};
+    if(b.parentNode !== wr) wr.appendChild(b);
+    return true;
   }
-  function editBar(){
-    if(SB.sel < 0 || !SB.items[SB.sel]) return '<p class="sbHint">แตะบล็อกด้านบนเพื่อเพิ่ม · แตะบล็อกในโปรแกรมเพื่อแก้ค่า (บล็อกใหม่จะต่อหลังตัวที่เลือก)</p>';
-    var it = SB.items[SB.sel], d = T[it.t], i = SB.sel, h = '<div class="sbEdit" style="--c:' + d.c + '"><b>' + d.ic + ' ' + d.lab + '</b>';
-    if(d.s) h += '<label>เงื่อนไข <select data-sbs="' + i + '">' + SENS.map(function(x){ return '<option value="' + x[0] + '"' + (it.v.s === x[0] ? ' selected' : '') + '>' + x[3] + ' ' + x[1] + '</option>'; }).join('') + '</select></label>';
-    (d.f || []).forEach(function(q){
-      if(Array.isArray(q[3])) h += '<label>' + q[1] + ' <select data-sbo="' + i + ':' + q[0] + '">' + q[3].map(function(o){ return '<option value="' + o[1] + '"' + (it.v[q[0]] === o[1] ? ' selected' : '') + '>' + o[0] + '</option>'; }).join('') + '</select></label>';
-      else h += '<label>' + q[1] + ' <input type="number" inputmode="decimal" data-sbf="' + i + ':' + q[0] + '" value="' + esc(it.v[q[0]]) + '" min="' + q[3] + '" max="' + q[4] + '" step="' + (q[0] === 'sec' ? 0.1 : q[0] === 'ang' ? 5 : 1) + '"> ' + (q[5] || '') + '</label>';
-    });
-    if(it.t === 'turnA') h += '<small>เลี้ยวอยู่กับที่ · ' + it.v.ang + '° = ล้อหมุน ' + w(it.v.ang) + '°</small>';
-    return h + '<span class="sbOps"><button type="button" data-sbm="' + i + ':-1" aria-label="เลื่อนไปทางซ้าย">◀</button><button type="button" data-sbm="' + i + ':1" aria-label="เลื่อนไปทางขวา">▶</button><button type="button" data-sbx="' + i + '" aria-label="ลบบล็อก">🗑</button></span></div>';
+  function detach(){ var b = bwrap(); if(b && SB.home && b.parentNode !== SB.home.p) SB.home.p.insertBefore(b, SB.home.n); }
+  function warn(on){ var w = document.getElementById('sbWarn'); if(w) w.hidden = !on; }
+  window.__sumoBlkPush = function(code){
+    if(!SB.on) return;
+    var ta = document.getElementById('scCode'); if(!ta) return;
+    if(ta.value !== code){ ta.value = code; ta.dispatchEvent(new Event('input', {bubbles: true})); }
+    try{ localStorage.setItem(key(SB.slot) + '.code', code); }catch(e){}
+    warn(false);
+  };
+  function enterSlot(){
+    SB.slot = curSlot();
+    if(!attach()){ var h = document.getElementById('sbHost'); if(h) h.innerHTML = '<p class="sbWarn">ตัวต่อบล็อกยังไม่พร้อม ลองปิดแล้วเปิดใหม่</p>'; return; }
+    var ta = document.getElementById('scCode'), cur = ta ? ta.value : '', last = null;
+    try{ last = localStorage.getItem(key(SB.slot) + '.code'); }catch(e){}
+    var hold = hasCode(cur) && cur !== last;
+    window.__blkProfile.set('sumo', key(SB.slot), hold);
+    warn(hold);
   }
-  function draw(){
-    var wr = document.getElementById('sbWrap'); if(!wr) return;
-    var h = '<div class="sbAi"><b>🪄 พิมพ์หรือพูดว่าอยากให้หุ่นซูโม่ทำอะไร</b><div class="sbAiRow"><textarea id="sbAiIn" rows="2" placeholder="เช่น เดินตรง 2 รอบ แล้วเลี้ยวขวา 45 องศา แล้วล่าคู่ต่อสู้"></textarea>' +
-      '<button type="button" class="micBtn" data-sb="mic" title="กดแล้วพูดสั่ง" aria-label="พูดสั่งด้วยไมค์">🎤</button><button type="button" class="sbGo" data-sb="ai">✨ สร้าง</button></div><div id="sbAiOut"></div></div>';
-    if(!SB.sync) h += '<p class="sbWarn">โค้ดในช่องนี้เขียนด้วย Python เอง · ถ้าเริ่มใช้บล็อก โค้ดเดิมจะถูกเขียนทับ <button type="button" data-sb="fresh">เริ่มบล็อกใหม่</button></p>';
-    h += '<div class="sbPal">' + PAL.map(function(g){ return '<div class="sbG"><small>' + g[0] + '</small><div class="sbGt">' + g[1].map(function(t){ var d = T[t]; return '<button type="button" class="sbT" data-sbadd="' + t + '" style="--c:' + d.c + '"><span class="ic">' + d.ic + '</span><span class="lb">' + d.lab + '</span></button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
-    var dp = depths();
-    h += '<div class="sbProg" role="list" aria-label="โปรแกรมหุ่นซูโม่"><div class="sbT sbStart" aria-hidden="true"><span class="ic">▶</span><span class="lb">เริ่ม</span></div>' +
-      SB.items.map(function(it, i){ var d = T[it.t]; return '<button type="button" role="listitem" class="sbT sbP' + (SB.sel === i ? ' sel' : '') + (d.open ? ' op' : '') + (d.close ? ' cl' : '') + (d.mid ? ' md' : '') + '" data-sbi="' + i + '" style="--c:' + d.c + ';--d:' + dp[i] + '"><span class="ic">' + d.ic + '</span><span class="lb">' + d.lab + '</span>' + chip(it) + '</button>'; }).join('') + '</div>' + editBar();
-    wr.innerHTML = h;
-  }
-  function insert(list){
-    if(!SB.sync){ SB.items = []; SB.sync = true; }
-    var at = SB.sel >= 0 ? SB.sel + 1 : SB.items.length;
-    SB.items.splice.apply(SB.items, [at, 0].concat(list)); SB.sel = at + (T[list[0].t].open ? 0 : list.length - 1); save(); draw();
-  }
+  function leave(){ if(window.__blkProfile) window.__blkProfile.set('wedo'); detach(); }
   function setMode(on){
     var o = document.getElementById('scOv'); if(!o) return; SB.on = on; o.classList.toggle('sbOn', on);
     o.querySelectorAll('[data-sbmode]').forEach(function(b){ b.setAttribute('aria-pressed', String((b.dataset.sbmode === 'b') === on)); });
-    if(on){ load(); draw(); }
+    try{ localStorage.setItem('wedo.sumoTab', on ? 'b' : 'p'); }catch(e){}
+    if(on) enterSlot(); else leave();
   }
   function mount(){
-    var o = document.getElementById('scOv'), ta = document.getElementById('scCode'); if(!o || !ta || o.querySelector('#sbWrap')) return;
-    var tabs = document.createElement('div'); tabs.className = 'sbTabs'; tabs.innerHTML = '<button type="button" data-sbmode="b" aria-pressed="false">🧱 บล็อก</button><button type="button" data-sbmode="p" aria-pressed="true">🐍 Python</button>';
-    var wr = document.createElement('div'); wr.id = 'sbWrap';
-    ta.parentNode.insertBefore(tabs, ta); ta.parentNode.insertBefore(wr, ta);
-    o.addEventListener('click', function(e){
-      var t = e.target, b;
-      if((b = t.closest('[data-sbmode]'))){ setMode(b.dataset.sbmode === 'b'); return; }
-      if((b = t.closest('[data-scs]'))){ if(SB.on) setTimeout(function(){ load(); draw(); }, 60); return; }
-      if(!SB.on) return;
-      if((b = t.closest('[data-sbadd]'))){ var k = b.dataset.sbadd, d = T[k]; insert(d.open ? [mk(k), mk('end')] : [mk(k)]); return; }
-      if((b = t.closest('[data-sbx]'))){ var i = +b.dataset.sbx, d2 = T[SB.items[i].t];
-        if(d2.open){ var dep = 0, j = i; for(; j < SB.items.length; j++){ var q = T[SB.items[j].t]; if(q.open) dep++; if(q.close){ dep--; if(!dep) break; } } SB.items.splice(i, j - i + 1); }
-        else SB.items.splice(i, 1);
-        SB.sel = -1; save(); draw(); return; }
-      if((b = t.closest('[data-sbm]'))){ var p = b.dataset.sbm.split(':'), a = +p[0], n = a + (+p[1]); if(n < 0 || n >= SB.items.length) return; var x = SB.items[a]; SB.items[a] = SB.items[n]; SB.items[n] = x; SB.sel = n; save(); draw(); return; }
-      if((b = t.closest('[data-sbi]'))){ var si = +b.dataset.sbi; SB.sel = SB.sel === si ? -1 : si; draw(); return; }
-      if((b = t.closest('[data-sb]'))){ var act = b.dataset.sb;
-        if(act === 'fresh'){ SB.items = []; SB.sync = true; save(); draw(); return; }
-        if(act === 'mic'){ window.__mic(b, document.getElementById('sbAiIn'), function(){ var g = o.querySelector('[data-sb="ai"]'); if(g) g.click(); }); return; }
-        if(act === 'ai'){ var r = parse(document.getElementById('sbAiIn').value), out = document.getElementById('sbAiOut');
-          if(!r.items){ out.innerHTML = '<p class="sbWarn">🤔 ' + esc(r.msg) + '</p>'; return; }
-          SB.prev = r.items; out.innerHTML = '<p class="sbNote">โค้ดจะเป็นแบบนี้:</p><pre>' + esc(gen(r.items).split('\n').slice(3).join('\n')) + '</pre><div class="sbBtns"><button type="button" data-sb="use">✅ ใช้เป็นบล็อก (แทนของเดิม)</button><button type="button" data-sb="addai">➕ ต่อท้าย</button></div>'; return; }
-        if(act === 'use' || act === 'addai'){ if(!SB.prev) return; if(act === 'use'){ SB.items = []; SB.sel = -1; } var v = document.getElementById('sbAiIn').value; insert(JSON.parse(JSON.stringify(SB.prev))); SB.sel = -1; draw(); var ii = document.getElementById('sbAiIn'); if(ii) ii.value = v; return; }
-      }
-    });
-    o.addEventListener('change', function(e){ var t = e.target, p, it;
-      if(t.dataset.sbf){ p = t.dataset.sbf.split(':'); it = SB.items[+p[0]]; var q = (T[it.t].f || []).filter(function(x){ return x[0] === p[1]; })[0], v = parseFloat(t.value); if(isNaN(v)) v = q[2]; it.v[p[1]] = Math.max(q[3], Math.min(q[4], v)); save(); draw(); }
-      else if(t.dataset.sbo){ p = t.dataset.sbo.split(':'); SB.items[+p[0]].v[p[1]] = t.value; save(); draw(); }
-      else if(t.dataset.sbs){ SB.items[+t.dataset.sbs].v.s = t.value; save(); draw(); }
-    });
-    o.addEventListener('keydown', function(e){ if(e.target && e.target.closest && e.target.closest('#sbWrap')) e.stopPropagation(); if(e.target && e.target.id === 'sbAiIn' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); var g = o.querySelector('[data-sb="ai"]'); if(g) g.click(); } }, true);
+    var o = document.getElementById('scOv'), ta = document.getElementById('scCode'); if(!o || !ta) return;
+    if(!o.querySelector('#sbWrap')){
+      var tabs = document.createElement('div'); tabs.className = 'sbTabs'; tabs.innerHTML = '<button type="button" data-sbmode="b" aria-pressed="false">🧱 ต่อบล็อก</button><button type="button" data-sbmode="p" aria-pressed="true">🐍 Python</button>';
+      var wr = document.createElement('div'); wr.id = 'sbWrap';
+      wr.innerHTML = '<p class="sbWarn" id="sbWarn" hidden>โค้ดช่องนี้เคยเขียนด้วย Python เอง · ถ้าแก้บล็อก โค้ดจะถูกแทนที่ด้วยโค้ดจากบล็อก</p><div id="sbHost"></div>';
+      ta.parentNode.insertBefore(tabs, ta); ta.parentNode.insertBefore(wr, ta);
+      o.addEventListener('click', function(e){
+        var b = e.target.closest && e.target.closest('[data-sbmode]'); if(b){ setMode(b.dataset.sbmode === 'b'); return; }
+        if(e.target.closest && e.target.closest('[data-scs]')){ if(SB.on) setTimeout(enterSlot, 80); }
+      });
+    }
+    var vis = !o.hidden && o.offsetParent !== null || (!o.hidden && getComputedStyle(o).display !== 'none');
+    if(vis && !SB.vis){ var pref = null; try{ pref = localStorage.getItem('wedo.sumoTab'); }catch(e){} if(pref === 'b') setTimeout(function(){ setMode(true); }, 120); }
+    if(!vis && SB.vis && SB.on){ SB.on = false; o.classList.remove('sbOn'); leave(); }
+    SB.vis = vis;
   }
-  setInterval(mount, 700);
+  setInterval(mount, 400);
   var st = document.createElement('style');
-  st.textContent = '#scOv .sbTabs{display:flex;gap:6px;margin:6px 0}#scOv .sbTabs button{flex:1;min-height:34px!important;padding:0!important;border:2.5px solid #2B1237;border-radius:12px;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #2B1237!important;margin:0!important}#scOv .sbTabs button[aria-pressed=true]{background:#FFE45C!important}#scOv .sbTabs button[aria-pressed=false]{background:#fff!important}' +
-    '#scOv #sbWrap{display:none}#scOv.sbOn #sbWrap{display:flex;flex-direction:column;gap:8px;flex:1;min-height:200px;overflow:auto;padding-bottom:4px}#scOv.sbOn #scCode{display:none!important}' +
-    '#scOv .sbAi{background:linear-gradient(135deg,#FFF6D6,#FFE6F3);border:2.5px solid #2B1237;border-radius:14px;padding:6px 8px}#scOv .sbAi b{font-size:14px}#scOv .sbAiRow{display:flex;gap:6px;margin-top:6px}#scOv .sbAiRow textarea{flex:1;min-width:0;height:44px;min-height:44px;border:2.5px solid #2B1237;border-radius:10px;padding:6px 8px;font:600 14px inherit;font-family:inherit;resize:vertical;background:#fff!important;color:#2B1237!important}' +
-    '#scOv .sbGo,#scOv .sbBtns button,#scOv .sbWarn button{min-height:44px!important;padding:0 12px!important;border:2.5px solid #2B1237;border-radius:12px;background:#E0107E!important;color:#fff!important;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #2B1237!important;margin:0!important}#scOv .sbBtns{display:flex;gap:6px;flex-wrap:wrap}#scOv .sbBtns button+button{background:#fff!important;color:#2B1237!important}' +
-    '#scOv .sbAi .micBtn{width:44px!important;min-height:44px!important;padding:0!important;background:#fff!important;margin:0!important}#scOv .sbAi .micBtn.rec{background:#FF4D6D!important}' +
-    '#sbAiOut pre{margin:6px 0;padding:8px;border-radius:10px;background:#1d0f2b;color:#f7ecff;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}.sbNote{margin:6px 0 0;font-size:12.5px;font-weight:800}' +
-    '#scOv .sbWarn{margin:0;font-size:13px;font-weight:700;color:#8a3a00}#scOv .sbWarn button{min-height:32px!important;font-size:12px;margin-left:6px!important}' +
-    '#scOv .sbPal{display:flex;flex-direction:column;gap:4px}#scOv .sbG small{display:block;font-weight:800;color:#6b5a7d;font-size:11.5px;margin:2px 0}#scOv .sbGt{display:flex;flex-wrap:wrap;gap:6px}' +
-    /* บล็อกสี่เหลี่ยมแบบ WeDo */
-    '#scOv .sbT{position:relative;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:84px;min-height:74px!important;padding:6px 4px 5px!important;margin:0!important;border:2.5px solid #2B1237!important;border-radius:14px!important;background:var(--c)!important;color:#fff!important;cursor:pointer;box-shadow:0 3px 0 #2B1237!important;font-family:inherit;text-align:center;vertical-align:top;transform:none!important}' +
-    '#scOv .sbT .ic{font-size:22px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}#scOv .sbT .lb{font:800 11.5px/1.15 inherit;font-family:inherit;text-shadow:0 1px 0 rgba(0,0,0,.25)}' +
-    '#scOv .sbT i{display:block;max-width:100%;font-style:normal;font:800 10.5px/1.25 inherit;font-family:inherit;background:#fff;color:#2B1237;border-radius:999px;padding:1px 6px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '#scOv .sbProg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 4px;padding:8px;border:2.5px dashed #C9B8DA;border-radius:14px;background:#FFFDF5;min-height:96px;flex:none}' +
-    '#scOv .sbProg .sbT{width:92px;min-height:86px!important;border-bottom-width:calc(2.5px + var(--d) * 4px)!important;border-bottom-color:#59C059!important}' +
-    '#scOv .sbProg .sbT::after{content:"";position:absolute;right:-7px;top:50%;width:10px;height:14px;margin-top:-7px;background:var(--c);border:2.5px solid #2B1237;border-left:0;border-radius:0 7px 7px 0;z-index:1}' +
-    '#scOv .sbProg .sbT.op{border-left-width:8px!important}#scOv .sbProg .sbT.cl{border-right-width:8px!important;width:64px}#scOv .sbProg .sbT.sel{outline:4px solid #E0107E;outline-offset:2px}' +
-    '#scOv .sbStart{background:#FF4FA0!important;cursor:default}' +
-    '#scOv .sbEdit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:2.5px solid #2B1237;border-left:10px solid var(--c);border-radius:12px;background:#fff}#scOv .sbEdit b{font-size:14px}' +
-    '#scOv .sbEdit label{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#5b4a6d}#scOv .sbEdit input{width:70px;min-height:32px;height:32px;border:2px solid #2B1237;border-radius:8px;padding:0 6px;font:800 14px inherit;font-family:inherit;background:#fff!important;color:#2B1237!important}' +
-    '#scOv .sbEdit select{min-height:32px;border:2px solid #2B1237;border-radius:8px;font:700 13px inherit;font-family:inherit;background:#fff!important;color:#2B1237!important}#scOv .sbEdit small{font-size:11.5px;color:#7a6a8c}' +
-    '#scOv .sbOps{margin-left:auto;display:flex;gap:4px}#scOv .sbOps button{width:34px!important;height:32px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #2B1237;border-radius:8px;background:#fff!important;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #2B1237!important}#scOv .sbOps button:last-child{background:#FFE1E7!important}' +
-    '#scOv .sbHint{margin:0;font-size:12.5px;color:#7a6a8c}';
+  st.textContent = '#scOv .sbTabs{display:flex;gap:6px;margin:6px 0}#scOv .sbTabs button{flex:1;min-height:36px!important;padding:0!important;border:2.5px solid #2B1237;border-radius:12px;font:800 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #2B1237!important;margin:0!important;color:#2B1237!important}#scOv .sbTabs button[aria-pressed=true]{background:#FFE45C!important}#scOv .sbTabs button[aria-pressed=false]{background:#fff!important}' +
+    '#scOv #sbWrap{display:none}#scOv.sbOn #sbWrap{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}#scOv.sbOn #scCode{display:none!important}#scOv.sbOn .scHelp{display:none}' +
+    '#scOv.sbOn .scMain{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}@media (max-width:760px){#scOv.sbOn .scMain{grid-template-columns:1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}}' +
+    '#sbHost{flex:1;min-height:240px;min-width:0;display:flex;overflow:hidden}#sbHost>.bwrap{flex:1 1 0;min-height:0;min-width:0;max-width:100%;height:auto}#sbHost #blocklyDiv,#sbHost #wtRoot,#sbHost .wt-bot,#sbHost .wt-strip,#sbHost .wt-tabs{min-width:0}#scOv .sbWarn{margin:0;font-size:13px;font-weight:700;color:#8a3a00;background:#FFF1D6;border:2px solid #F0B85A;border-radius:10px;padding:4px 8px}' +
+    'html.sumoblk #sbHost .simpane,html.sumoblk #sbHost [data-b="sim"],html.sumoblk #sbHost [data-b="py"],html.sumoblk #sbHost #vhBottom,html.sumoblk #sbHost .vhbot{display:none!important}' +
+    'html.sumoblk .ghost{z-index:9600!important}html.sumoblk #toast{z-index:9700!important}#scOv #sbHost .bstrip button{padding:0!important}html.sumoblk #sbHost .wtab{font-size:12.5px!important;width:auto!important;min-width:0!important;padding:0 9px!important;background-image:none!important}html.sumoblk #sbHost .wtab::before{content:none!important}';
   document.head.appendChild(st);
   window.__sumoBlocks = {setMode: setMode, parse: parse, gen: gen, state: function(){ return SB; }};
 })();
