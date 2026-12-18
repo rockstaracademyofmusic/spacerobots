@@ -2788,6 +2788,20 @@ html.vhbot:not(.phoneUI) .bside #vhBottom #vHub .vcell{flex:1 1 0;min-height:56p
 #gateForm .gsep::before,#gateForm .gsep::after{content:"";flex:1;height:2px;background:#E6DDF0;border-radius:2px}
 #gateForm .gver{margin-top:10px!important;font-size:11px;opacity:.6;text-align:center}
 @media (max-height:460px){#gate{overflow-y:auto!important;align-items:flex-start!important}#gateForm{margin:8px auto!important}#gateForm .gbot{display:none!important}#gateForm h1{margin:0!important}#gateForm .gbtn{min-height:44px;margin-top:8px}#gateForm .greg{min-height:40px;margin-top:8px}#gateForm #oaBtn{min-height:36px;margin-top:6px!important}#gateForm .gsep{margin-top:8px}}
+
+/* v286 โหมด WeDo 2.0: แถวปุ่มด้านบนเป็นชุดเดียวกัน · ไม่มีหน้าบังคับ / สนามแข่ง / หน้าหลัก */
+html.mWedo #row1 > #btnDrive3,html.mWedo #row1 > #btnLobby,html.mWedo #btnDrive3,html.mWedo #btnLobby{display:none!important}
+html.mWedo #row1{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:3px solid #2B1237;border-radius:18px;padding:5px 6px;box-shadow:0 4px 0 #2B1237}
+html.mWedo #row1 > button{height:38px;min-height:38px!important;border:2.5px solid #2B1237!important;border-radius:12px!important;background:#FFE45C!important;color:#2B1237!important;font-weight:800!important;font-size:14px!important;padding:0 12px!important;box-shadow:0 2px 0 #2B1237!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;white-space:nowrap;transform:none!important}
+html.mWedo #row1 > button:hover{background:#FFD21F!important}
+html.mWedo #row1 > button:active{transform:translateY(2px)!important;box-shadow:0 0 0 #2B1237!important}
+html.mWedo #row1 > #btnMode{background:#2B1237!important;color:#FFE45C!important}
+html.mWedo #row1 .hubchips{margin:0 2px}
+/* โหมด Competition: ไม่มีหน้าเขียนโปรแกรม / ห้องสมุดโค้ด */
+html.mComp .pzmenu [data-pz="code"],html.mComp .pzmenu [data-pz="lib"]{display:none!important}
+html.mComp .pzmenu{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#btnMode2{background:#2B1237!important;color:#FFE45C!important}
+html.mWedo #btnMode2{display:none!important}
 </style>
 </head>
 <body>
@@ -11542,7 +11556,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v285';
+  var VER = 'v286';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14245,7 +14259,38 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v285'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v286'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
+<script>
+(function(){
+  var root = document.documentElement;
+  var WEDO_BLOCK = /^#(lobby|arena|builder|wardrobe|game|drive|rep)(\b|$)/;
+  function mode(){ try{ return window.__level && window.__level.mode && window.__level.mode(); }catch(e){ return null; } }
+  function guard(){
+    var m = mode(), h = location.hash || '';
+    root.classList.toggle('mWedo', m === 'junior'); root.classList.toggle('mComp', m === 'senior');
+    if(!m || root.classList.contains('locked')) return;
+    if(m === 'junior' && WEDO_BLOCK.test(h)) location.hash = '';
+    else if(m === 'senior' && (h === '' || h === '#' || /^#lib(\b|$)/.test(h))) location.hash = '#lobby';
+  }
+  addEventListener('hashchange', guard); setInterval(guard, 400); guard();
+  function setup(){
+    /* WeDo: ปุ่มเลือกโหมดอยู่แถวเดียวกับปุ่มอื่น */
+    var r1 = document.getElementById('row1'), bm = document.getElementById('btnMode');
+    if(r1 && bm && bm.parentNode !== r1) r1.insertBefore(bm, r1.firstChild);
+    /* Competition: ปุ่มเลือกโหมดในหน้าล็อบบี้ */
+    var top = document.querySelector('#pztop, .pztop');
+    if(top && !top.querySelector('#btnMode2')){ var old = document.getElementById('btnMode2'); if(old) old.remove();
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'btnMode2'; b.className = 'pzdemo pzmode'; b.title = 'กลับไปหน้าเลือก WeDo 2.0 หรือ Competition';
+      b.textContent = '🔁 🏆 Competition'; b.addEventListener('click', function(){ if(window.__level) window.__level.ask(); });
+      var lb = top.querySelector('.langBtn'); top.insertBefore(b, lb || top.firstChild);
+    }
+  }
+  setInterval(setup, 700); setup();
+  /* เลือกโหมดใหม่ → ไปหน้าของโหมดนั้น */
+  document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv], #fsGate [data-lv]'); if(!p) return;
+    var k = p.getAttribute('data-lv'); setTimeout(function(){ location.hash = k === 'senior' ? '#lobby' : ''; guard(); }, 150); });
+})();
+</script>
 </body>
 </html>
