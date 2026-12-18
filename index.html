@@ -11556,7 +11556,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v287';
+  var VER = 'v288';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14259,7 +14259,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v287'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v288'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14322,48 +14322,60 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   }, 600);
 })();
 
-/* ================= v287: บล็อกหุ่นซูโม่ (Competition) → สร้างโค้ด Python ของซูโม่ ================= */
+/* ================= v288: บล็อกสำเร็จหุ่นซูโม่ (หน้าตาแบบบล็อก WeDo แต่เป็นของซูโม่) → โค้ด Python ซูโม่ ================= */
 (function(){
-  var SENS = [['edge', 'เจอขอบเวที', 'edge()'], ['front', 'เห็นคู่แข่งข้างหน้า', 'see_front()'], ['left', 'เห็นคู่แข่งทางซ้าย', 'see_left()'], ['right', 'เห็นคู่แข่งทางขวา', 'see_right()'], ['back', 'เห็นคู่แข่งข้างหลัง', 'see_back()']];
+  var SENS = [['front', 'เห็นคู่แข่งข้างหน้า', 'see_front()', '👁', 'เห็นหน้า'], ['edge', 'เจอขอบเวที', 'edge()', '⚠', 'เจอขอบ'], ['left', 'เห็นคู่แข่งทางซ้าย', 'see_left()', '👈', 'เห็นซ้าย'], ['right', 'เห็นคู่แข่งทางขวา', 'see_right()', '👉', 'เห็นขวา'], ['back', 'เห็นคู่แข่งข้างหลัง', 'see_back()', '🔙', 'เห็นหลัง']];
   function sens(k){ return SENS.filter(function(x){ return x[0] === k; })[0] || SENS[0]; }
-  /* ชนิดบล็อก: lab = ป้าย · f = ช่องตัวเลข [คีย์, ป้าย, ค่าเริ่ม, ต่ำสุด, สูงสุด] · py = โค้ด */
+  var LR = [['ซ้าย', 'L'], ['ขวา', 'R']];
+  function w(a){ return Math.round(a * 570 / 90); }   /* มุมหุ่น → องศาล้อ (570 ≈ 90°) */
+  /* f: [คีย์, ป้าย, ค่าเริ่ม, ต่ำสุด, สูงสุด, หน่วย] หรือ [คีย์, ป้าย, ค่าเริ่ม, [[ป้าย, ค่า]...]] */
   var T = {
-    move:  {c: '#4C97FF', g: 'm', lab: '⬆ เดินตรงตามระยะ', f: [['deg', 'องศาล้อ', 720, 0, 5000], ['spd', 'ความเร็ว', 80, 0, 100]], py: function(v){ return 'move(' + v.deg + ', ' + v.spd + ')'; }},
-    back:  {c: '#4C97FF', g: 'm', lab: '⬇ ถอยตามระยะ', f: [['deg', 'องศาล้อ', 360, 0, 5000], ['spd', 'ความเร็ว', 70, 0, 100]], py: function(v){ return 'move(' + v.deg + ', -' + v.spd + ')'; }},
-    tl:    {c: '#4C97FF', g: 'm', lab: '↶ เลี้ยวซ้าย', f: [['deg', 'องศาล้อ (570≈90°)', 570, 0, 3000], ['spd', 'ความเร็ว', 60, 0, 100]], py: function(v){ return 'turn_left(' + v.deg + ', ' + v.spd + ')'; }},
-    tr:    {c: '#4C97FF', g: 'm', lab: '↷ เลี้ยวขวา', f: [['deg', 'องศาล้อ (570≈90°)', 570, 0, 3000], ['spd', 'ความเร็ว', 60, 0, 100]], py: function(v){ return 'turn_right(' + v.deg + ', ' + v.spd + ')'; }},
-    curve: {c: '#4C97FF', g: 'm', lab: '⤴ เดินโค้ง', f: [['deg', 'องศาล้อ', 900, 0, 5000], ['l', 'ล้อซ้าย', 80, -100, 100], ['r', 'ล้อขวา', 45, -100, 100]], py: function(v){ return 'move_tank(' + v.deg + ', ' + v.l + ', ' + v.r + ')'; }},
-    fwd:   {c: '#9966FF', g: 'r', lab: '⏩ เดินหน้าเรื่อยๆ', f: [['spd', 'ความเร็ว', 100, 0, 100]], py: function(v){ return 'forward(' + v.spd + ')'; }},
-    bwd:   {c: '#9966FF', g: 'r', lab: '⏪ ถอยเรื่อยๆ', f: [['spd', 'ความเร็ว', 70, 0, 100]], py: function(v){ return 'backward(' + v.spd + ')'; }},
-    sl:    {c: '#9966FF', g: 'r', lab: '⟲ หมุนซ้ายเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100]], py: function(v){ return 'spin_left(' + v.spd + ')'; }},
-    sr:    {c: '#9966FF', g: 'r', lab: '⟳ หมุนขวาเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100]], py: function(v){ return 'spin_right(' + v.spd + ')'; }},
-    mot:   {c: '#9966FF', g: 'r', lab: '⚙ ล้อซ้าย/ขวา', f: [['l', 'ซ้าย', 80, -100, 100], ['r', 'ขวา', 45, -100, 100]], py: function(v){ return 'motors(' + v.l + ', ' + v.r + ')'; }},
-    stop:  {c: '#FF6680', g: 'r', lab: '■ หยุด', f: [], py: function(){ return 'stop()'; }},
-    wait:  {c: '#FFAB19', g: 'c', lab: '⏱ รอ', f: [['sec', 'วินาที', 0.5, 0, 30]], py: function(v){ return 'wait(' + v.sec + ')'; }},
-    loop:  {c: '#FFAB19', g: 'c', lab: '🔁 ทำซ้ำตลอด', f: [], open: 1, py: function(){ return 'while True:'; }},
-    rep:   {c: '#FFAB19', g: 'c', lab: '🔂 ทำซ้ำ', f: [['n', 'รอบ', 3, 1, 100]], open: 1, py: function(v){ return 'for i in range(' + v.n + '):'; }},
-    'if':  {c: '#59C059', g: 'c', lab: '❓ ถ้า', s: 1, open: 1, f: [], py: function(v){ return 'if ' + sens(v.s)[2] + ':'; }},
-    elif:  {c: '#59C059', g: 'c', lab: '↪ ไม่งั้นถ้า', s: 1, mid: 1, f: [], py: function(v){ return 'elif ' + sens(v.s)[2] + ':'; }},
-    'else':{c: '#59C059', g: 'c', lab: '↪ ไม่งั้น', mid: 1, f: [], py: function(){ return 'else:'; }},
-    end:   {c: '#8a7a96', g: '', lab: '◼ จบ', f: [], close: 1, py: function(){ return ''; }}
+    move:  {c: '#4C97FF', ic: '⬆', lab: 'เดินตรง', f: [['deg', 'ระยะ', 720, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 80, 0, 100, '%']], py: function(v){ return 'move(' + v.deg + ', ' + v.spd + ')'; }},
+    back:  {c: '#4C97FF', ic: '⬇', lab: 'ถอยตรง', f: [['deg', 'ระยะ', 360, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 70, 0, 100, '%']], py: function(v){ return 'move(' + v.deg + ', -' + v.spd + ')'; }},
+    turnA: {c: '#3373CC', ic: '↻', lab: 'เลี้ยวตามมุม', f: [['dir', 'ทาง', 'R', LR], ['ang', 'มุม', 45, 0, 360, '°'], ['spd', 'ความเร็ว', 60, 0, 100, '%']],
+            py: function(v){ return (v.dir === 'L' ? 'turn_left(' : 'turn_right(') + w(v.ang) + ', ' + v.spd + ')    # เลี้ยว ' + v.ang + '°'; }},
+    pivot: {c: '#3373CC', ic: '↪', lab: 'เลี้ยวล้อเดียว', f: [['dir', 'ทาง', 'R', LR], ['deg', 'ระยะ', 570, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 60, 0, 100, '%']],
+            py: function(v){ return 'move_tank(' + v.deg + ', ' + (v.dir === 'L' ? '0, ' + v.spd : v.spd + ', 0') + ')    # เลี้ยวล้อเดียว' + (v.dir === 'L' ? 'ซ้าย' : 'ขวา'); }},
+    curve: {c: '#3373CC', ic: '⤴', lab: 'เลี้ยว 2 ล้อ (โค้ง)', f: [['deg', 'ระยะ', 900, 0, 5000, '°ล้อ'], ['l', 'ล้อซ้าย', 80, -100, 100, '%'], ['r', 'ล้อขวา', 45, -100, 100, '%']], py: function(v){ return 'move_tank(' + v.deg + ', ' + v.l + ', ' + v.r + ')'; }},
+    search:{c: '#E6A100', ic: '🔍', lab: 'หมุนรอบตัวหาคู่ต่อสู้', f: [['dir', 'ทาง', 'R', LR], ['spd', 'ความเร็ว', 40, 0, 100, '%']],
+            py: function(v){ return 'while not see_front():    # หมุนหาจนเห็นคู่ต่อสู้\n    ' + (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + v.spd + ')\nstop()'; }},
+    hunt:  {c: '#E6A100', ic: '⚔', lab: 'ล่าคู่ต่อสู้ (ทำตลอด)', f: [['how', 'หาโดย', 'spin', [['หมุนรอบตัว', 'spin'], ['เดินตรงไปหา', 'go']]], ['atk', 'แรงพุ่ง', 100, 0, 100, '%'], ['srch', 'แรงตอนหา', 40, 0, 100, '%']],
+            py: function(v){ return 'while True:    # ล่าคู่ต่อสู้\n    if edge():    # ถึงขอบ ห้ามตก\n        backward(70)\n        wait(0.4)\n        turn_right(570, 70)\n    elif see_front():    # อัลตราโซนิกเห็นคู่แข่ง\n        forward(' + v.atk + ')\n    else:\n        ' + (v.how === 'go' ? 'forward(' + v.srch + ')' : 'spin_right(' + v.srch + ')'); }},
+    'if':  {c: '#59C059', ic: '❓', lab: 'ถ้า', s: 1, open: 1, f: [], py: function(v){ return 'if ' + sens(v.s)[2] + ':'; }},
+    elif:  {c: '#59C059', ic: '↪', lab: 'ไม่งั้นถ้า', s: 1, mid: 1, f: [], py: function(v){ return 'elif ' + sens(v.s)[2] + ':'; }},
+    'else':{c: '#59C059', ic: '↪', lab: 'ไม่งั้น', mid: 1, f: [], py: function(){ return 'else:'; }},
+    end:   {c: '#59C059', ic: '◼', lab: 'จบ', close: 1, f: [], py: function(){ return ''; }},
+    fwd:   {c: '#9966FF', ic: '⏩', lab: 'พุ่งไปข้างหน้า', f: [['spd', 'ความเร็ว', 100, 0, 100, '%']], py: function(v){ return 'forward(' + v.spd + ')'; }},
+    bwd:   {c: '#9966FF', ic: '⏪', lab: 'ถอยไปเรื่อยๆ', f: [['spd', 'ความเร็ว', 70, 0, 100, '%']], py: function(v){ return 'backward(' + v.spd + ')'; }},
+    spin:  {c: '#9966FF', ic: '⟳', lab: 'หมุนไปเรื่อยๆ', f: [['dir', 'ทาง', 'R', LR], ['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + v.spd + ')'; }},
+    stop:  {c: '#FF6680', ic: '■', lab: 'หยุด', f: [], py: function(){ return 'stop()'; }},
+    wait:  {c: '#FFAB19', ic: '⏱', lab: 'รอ', f: [['sec', 'เวลา', 0.5, 0, 30, 'วิ']], py: function(v){ return 'wait(' + v.sec + ')'; }},
+    loop:  {c: '#FFAB19', ic: '🔁', lab: 'ทำซ้ำตลอด', open: 1, f: [], py: function(){ return 'while True:'; }},
+    rep:   {c: '#FFAB19', ic: '🔂', lab: 'ทำซ้ำ', open: 1, f: [['n', 'รอบ', 3, 1, 100, 'รอบ']], py: function(v){ return 'for i in range(' + v.n + '):'; }},
+    /* แบบเก่า (v287) ยังเปิดได้ */
+    tl:    {c: '#3373CC', ic: '↶', lab: 'เลี้ยวซ้าย', f: [['deg', 'ระยะ', 570, 0, 3000, '°ล้อ'], ['spd', 'ความเร็ว', 60, 0, 100, '%']], py: function(v){ return 'turn_left(' + v.deg + ', ' + v.spd + ')'; }, old: 1},
+    tr:    {c: '#3373CC', ic: '↷', lab: 'เลี้ยวขวา', f: [['deg', 'ระยะ', 570, 0, 3000, '°ล้อ'], ['spd', 'ความเร็ว', 60, 0, 100, '%']], py: function(v){ return 'turn_right(' + v.deg + ', ' + v.spd + ')'; }, old: 1},
+    sl:    {c: '#9966FF', ic: '⟲', lab: 'หมุนซ้ายเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return 'spin_left(' + v.spd + ')'; }, old: 1},
+    sr:    {c: '#9966FF', ic: '⟳', lab: 'หมุนขวาเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return 'spin_right(' + v.spd + ')'; }, old: 1},
+    mot:   {c: '#9966FF', ic: '⚙', lab: 'ล้อซ้าย/ขวา', f: [['l', 'ซ้าย', 80, -100, 100, '%'], ['r', 'ขวา', 45, -100, 100, '%']], py: function(v){ return 'motors(' + v.l + ', ' + v.r + ')'; }}
   };
-  var PAL = [['ตามระยะ (หยุดเอง)', ['move', 'back', 'tl', 'tr', 'curve']], ['วิ่งไปเรื่อยๆ', ['fwd', 'bwd', 'sl', 'sr', 'mot', 'stop']], ['ควบคุม / เซนเซอร์', ['wait', 'loop', 'rep', 'if', 'elif', 'else']]];
+  var PAL = [['เคลื่อนที่ (ใช้ระยะองศาล้อ)', ['move', 'back', 'turnA', 'pivot', 'curve']], ['อัลตราโซนิก · ตัดสินใจ · หาคู่ต่อสู้', ['if', 'elif', 'else', 'search', 'hunt']], ['อื่นๆ', ['fwd', 'bwd', 'spin', 'stop', 'wait', 'loop', 'rep']]];
   function mk(t, v){ var d = T[t], o = {t: t, v: {}}; (d.f || []).forEach(function(f){ o.v[f[0]] = f[2]; }); if(d.s) o.v.s = 'front'; if(v) for(var k in v) o.v[k] = v[k]; return o; }
-  /* บล็อก → โค้ด Python */
+  function pad(n){ return new Array(Math.max(0, n) + 1).join('    '); }
   function gen(items){
     var L = ['from sumo import *', '', '# โค้ดนี้สร้างจากบล็อก (แก้ในแท็บ Python ได้)'], dep = 0, need = [];
+    function put(n, txt){ String(txt).split('\n').forEach(function(x){ L.push(pad(n) + x); }); }
     items.forEach(function(it){
       var d = T[it.t]; if(!d) return;
       if(d.close){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); need.pop(); dep = Math.max(0, dep - 1); return; }
-      if(d.mid){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); L.push(pad(dep - 1) + d.py(it.v)); need[need.length - 1] = true; return; }
+      if(d.mid){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); put(dep - 1, d.py(it.v)); need[need.length - 1] = true; return; }
       if(need.length) need[need.length - 1] = false;
-      L.push(pad(dep) + d.py(it.v));
+      put(dep, d.py(it.v));
       if(d.open){ dep++; need.push(true); }
     });
     while(need.length){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); need.pop(); dep--; }
     return L.join('\n') + '\n';
   }
-  function pad(n){ return new Array(Math.max(0, n) + 1).join('    '); }
   window.__sumoGen = gen;
 
   /* ---------- ผู้ช่วย: พิมพ์/พูดภาษาไทย → บล็อกซูโม่ ---------- */
@@ -14376,18 +14388,19 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   function acts(t, loopCtx){
     var hits = [], used = [];
     function take(re, fn){ var m, g = new RegExp(re.source, 'g'); while((m = g.exec(t))){ var a = m.index, b = a + m[0].length; if(used.some(function(u){ return a < u[1] && b > u[0]; })) continue; used.push([a, b]); var r = fn(m, b); if(r) hits.push({at: a, list: r}); } }
-    function after(b){ var s0 = t.slice(b, b + 16), m; if((m = s0.match(/^\D{0,6}?(\d+(?:\.\d+)?)(วิ|วินาที)/))) return {sec: +m[1]}; if((m = s0.match(/^\D{0,6}?(\d+(?:\.\d+)?)รอบ(?:ล้อ)?/))) return {deg: Math.round(+m[1] * 360)}; if((m = s0.match(/^\D{0,6}?(\d+)องศา/))) return {ang: +m[1]}; return null; }
+    function after(b){ var s0 = t.slice(b, b + 16), m; if((m = s0.match(/^\D{0,6}?(\d+(?:\.\d+)?)(วิ|วินาที)/))) return {sec: +m[1]}; if((m = s0.match(/^\D{0,6}?(\d+(?:\.\d+)?)รอบ(?:ล้อ)?/))) return {deg: Math.round(+m[1] * 360)}; if((m = s0.match(/^\D{0,6}?(\d+)(?:องศา|ดีกรี|°)/))) return {ang: +m[1]}; return null; }
     take(/รอ\D{0,3}?(\d+(?:\.\d+)?)(?:วิ|วินาที)/, function(m){ return [mk('wait', {sec: +m[1]})]; });
-    take(/โค้ง\S{0,10}?(ซ้าย|ขวา)(\S{0,6}?(กว้าง|แคบ))?/, function(m, b){ var a = after(b), L = m[1] === 'ซ้าย', w = m[3] === 'กว้าง' ? 65 : m[3] === 'แคบ' ? 20 : 45, hi = spdOf(t, 80), lo = Math.round(w * hi / 80);
-      if(a && a.deg) return [mk('curve', {deg: a.deg, l: L ? lo : hi, r: L ? hi : lo})];
-      if(loopCtx && !a) return [mk('mot', {l: L ? lo : hi, r: L ? hi : lo})];
-      return [mk('curve', {deg: 900, l: L ? lo : hi, r: L ? hi : lo})]; });
-    take(/(หมุน|ปั่น)(?:\S{0,8}?(ซ้าย|ขวา))?/, function(m, b){ var a = after(b), L = m[2] === 'ซ้าย', s0 = spdOf(t, 40);
-      if(a && a.ang) return [mk(L ? 'tl' : 'tr', {deg: Math.round(a.ang * 570 / 90), spd: 60})];
-      var o = [mk(L ? 'sl' : 'sr', {spd: s0})]; if(a && a.sec) o.push(mk('wait', {sec: a.sec}), mk('stop')); return o; });
-    take(/(เลี้ยว|หัน|กลับตัว)\S{0,8}?(ซ้าย|ขวา|หลัง)?/, function(m, b){ var a = after(b), d = m[2] === 'หลัง' || m[1] === 'กลับตัว' ? 1140 : a && a.ang ? Math.round(a.ang * 570 / 90) : 570; return [mk(m[2] === 'ซ้าย' ? 'tl' : 'tr', {deg: d, spd: 60})]; });
-    take(/ถอย(?:หลัง)?/, function(m, b){ var a = after(b), s0 = spdOf(t, 70); if(a && a.deg) return [mk('back', {deg: a.deg, spd: s0})]; var o = [mk('bwd', {spd: s0})]; if(a && a.sec) o.push(mk('wait', {sec: a.sec}), mk('stop')); else if(loopCtx) o.push(mk('wait', {sec: 0.4})); return o; });
-    take(/(พุ่ง|ดัน|ชน|เดินหน้า|เดินตรง|เดิน|วิ่ง|ไปข้างหน้า|โจมตี)(?:ไปข้างหน้า|ไปหน้า|ตรงไป|ไป)?/, function(m, b){ var a = after(b), s0 = spdOf(t, /พุ่ง|ดัน|ชน|โจมตี/.test(m[1]) ? 100 : 80); if(a && a.deg) return [mk('move', {deg: a.deg, spd: s0})]; var o = [mk('fwd', {spd: s0})]; if(a && a.sec) o.push(mk('wait', {sec: a.sec}), mk('stop')); return o; });
+    take(/ล่า(?:คู่ต่อสู้|คู่แข่ง|ศัตรู)?(?:\S{0,6}?(เดินตรงไปหา|เดินตรง|ตรงไป|หมุนหา|หมุนรอบตัว))?/, function(m){ return [mk('hunt', {how: /เดินตรง|ตรงไป/.test(m[1] || '') ? 'go' : 'spin'})]; });
+    take(/(หมุน|ปั่น)\S{0,10}?หา(คู่ต่อสู้|คู่แข่ง|ศัตรู)?|หา(คู่ต่อสู้|คู่แข่ง|ศัตรู)/, function(m){ var dr = /ซ้าย/.test(m[0]) ? 'L' : 'R'; return loopCtx ? [mk('spin', {dir: dr, spd: 40})] : [mk('search', {dir: dr})]; });
+    take(/(?:เลี้ยว)?ล้อเดียว\S{0,8}?(ซ้าย|ขวา)?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?ล้อเดียว/, function(m, b){ var a = after(b), d = m[1] || m[2]; return [mk('pivot', {dir: d === 'ซ้าย' ? 'L' : 'R', deg: a && a.deg ? a.deg : a && a.ang ? w(a.ang) * 2 : 570})]; });
+    take(/โค้ง\S{0,10}?(ซ้าย|ขวา)(\S{0,6}?(กว้าง|แคบ))?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?(2|สอง)ล้อ/, function(m, b){ var a = after(b), L = (m[1] || m[4]) === 'ซ้าย', wd = m[3] === 'กว้าง' ? 65 : m[3] === 'แคบ' ? 20 : 45, hi = spdOf(t, 80), lo = Math.round(wd * hi / 80);
+      return [mk('curve', {deg: a && a.deg ? a.deg : 900, l: L ? lo : hi, r: L ? hi : lo})]; });
+    take(/(หมุน|เลี้ยว|หัน|กลับตัว)\S{0,8}?(ซ้าย|ขวา|หลัง)?/, function(m, b){ var a = after(b), ang = a && a.ang ? a.ang : m[2] === 'หลัง' || m[1] === 'กลับตัว' ? 180 : m[1] === 'หมุน' && !(a && a.ang) && loopCtx ? 0 : 90;
+      if(!ang) return [mk('spin', {dir: m[2] === 'ซ้าย' ? 'L' : 'R', spd: spdOf(t, 40)})];
+      return [mk('turnA', {dir: m[2] === 'ซ้าย' ? 'L' : 'R', ang: ang})]; });
+    take(/ถอย(?:หลัง)?/, function(m, b){ var a = after(b), s0 = spdOf(t, 70); if(a && a.deg) return [mk('back', {deg: a.deg, spd: s0})]; if(loopCtx) return [mk('bwd', {spd: s0}), mk('wait', {sec: a && a.sec ? a.sec : 0.4})]; return [mk('back', {deg: 360, spd: s0})]; });
+    take(/(พุ่ง|ดัน|ชน|เดินหน้า|เดินตรง|เดิน|วิ่ง|ไปข้างหน้า|โจมตี)(?:ไปข้างหน้า|ไปหน้า|ตรงไป|ไป)?/, function(m, b){ var a = after(b), atk = /พุ่ง|ดัน|ชน|โจมตี/.test(m[1]), s0 = spdOf(t, atk ? 100 : 80);
+      if(a && a.deg) return [mk('move', {deg: a.deg, spd: s0})]; if(atk || loopCtx) return [mk('fwd', {spd: s0})]; return [mk('move', {deg: 720, spd: s0})]; });
     take(/(?:^|[^ไ])(หยุด)/, function(){ return [mk('stop')]; });
     hits.sort(function(a, b){ return a.at - b.at; }); var out = []; hits.forEach(function(h){ out = out.concat(h.list); }); return out;
   }
@@ -14397,7 +14410,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     if(/(เห็น|เจอ|มี)\S{0,10}?(ทาง)?ซ้าย/.test(t)) return 'left';
     if(/(เห็น|เจอ|มี)\S{0,10}?(ทาง)?ขวา/.test(t)) return 'right';
     if(/(เห็น|เจอ|มี)\S{0,10}?(ข้าง)?หลัง/.test(t)) return 'back';
-    if(/(เห็น|เจอ|ใกล้)\S{0,12}?(คู่แข่ง|ศัตรู|หุ่น|ฝ่ายตรงข้าม|ข้างหน้า|ของ)|^(เห็น|เจอ)/.test(t)) return 'front';
+    if(/(เห็น|เจอ|ใกล้)\S{0,12}?(คู่แข่ง|คู่ต่อสู้|ศัตรู|หุ่น|ฝ่ายตรงข้าม|ข้างหน้า|ของ)|^(เห็น|เจอ)/.test(t)) return 'front';
     return null;
   }
   function parse(raw){
@@ -14409,7 +14422,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
       sg = sg.replace(/^(ถ้า|เมื่อ|หาก|พอ)/, '');
       var ci = sg.indexOf('ให้'), cT = ci >= 0 ? sg.slice(0, ci) : '', aT = ci >= 0 ? sg.slice(ci + 2) : sg;
       var c = cT ? cond(cT) : null;
-      if(!c && ci < 0){ var lead = sg.match(/^(เจอขอบ\S{0,4}|ถึงขอบ\S{0,4}|ใกล้ขอบ|เห็น\S{0,14}?(คู่แข่ง|ศัตรู|ซ้าย|ขวา|หลัง|ข้างหน้า)|ไม่เห็น\S{0,8}|ไม่เจอ\S{0,8})/); if(lead){ c = cond(lead[0]); aT = sg.slice(lead[0].length); } }
+      if(!c && ci < 0){ var lead = sg.match(/^(เจอขอบ\S{0,4}|ถึงขอบ\S{0,4}|ใกล้ขอบ|เห็น\S{0,14}?(คู่แข่ง|คู่ต่อสู้|ศัตรู|ซ้าย|ขวา|หลัง|ข้างหน้า)|ไม่เห็น\S{0,8}|ไม่เจอ\S{0,8})/); if(lead){ c = cond(lead[0]); aT = sg.slice(lead[0].length); } }
       if(!c && cT){ aT = sg; }
       var a = acts(aT.replace(/^แล้ว/, ''), loopCtx);
       if(c === 'else'){ other = (other || []).concat(a); pend = a.length ? null : {else: 1}; return; }
@@ -14421,7 +14434,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     });
     rules = rules.filter(function(r){ return r.a.length; });
     var items = pre.slice();
-    if(rules.length || /ตลอด|วนไป/.test(t)){
+    if(rules.length || (/ตลอด|วนไป/.test(t) && !pre.some(function(x){ return x.t === 'hunt'; }))){
       rules.sort(function(a, b){ return (a.s === 'edge' ? 0 : 1) - (b.s === 'edge' ? 0 : 1); });
       items.push(mk('loop'));
       rules.forEach(function(r, k){ items.push(mk(k ? 'elif' : 'if', {s: r.s})); items = items.concat(r.a); });
@@ -14429,7 +14442,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
       if(rules.length) items.push(mk('end'));
       items.push(mk('end'));
     }else if(other) items = items.concat(other);
-    if(!items.length) return {msg: 'ยังไม่เข้าใจ ลองใช้คำว่า เดินหน้า พุ่ง ถอย เลี้ยวซ้าย หมุนขวา โค้งซ้าย หยุด รอ 1 วินาที ถ้าเจอขอบ ถ้าเห็นคู่แข่ง ทำซ้ำตลอด'};
+    if(!items.length) return {msg: 'ยังไม่เข้าใจ ลองใช้คำว่า เดินตรง 2 รอบ · เลี้ยวขวา 45 องศา · เลี้ยวล้อเดียวซ้าย · โค้งขวา · หมุนหาคู่ต่อสู้ · ล่าคู่ต่อสู้ · ถ้าเห็นคู่แข่งให้พุ่ง · ถ้าเจอขอบให้ถอย'};
     return {items: items};
   }
   window.__sumoParse = parse;
@@ -14437,32 +14450,46 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   /* ---------- หน้าตาในหน้าเขียนโค้ดซูโม่ ---------- */
   var SB = {on: false, items: [], sel: -1, slot: 'g'};
   function key(){ return 'wedo.sumoblk.' + SB.slot; }
-  function curSlot(){ var b = document.querySelector('#scOv [data-scs][aria-selected="true"]') || document.querySelector('#scOv [data-scs].on'); return b ? b.dataset.scs : SB.slot; }
-  function load(){ SB.slot = curSlot(); var d = null; try{ d = JSON.parse(localStorage.getItem(key()) || 'null'); }catch(e){} var ta = document.getElementById('scCode');
-    SB.items = d && d.items ? d.items : []; SB.sync = !!(d && ta && d.code === ta.value) || !hasCode(ta ? ta.value : ''); SB.sel = -1; }
+  function curSlot(){ var b = document.querySelector('#scOv [data-scs][aria-selected="true"]'); return b ? b.dataset.scs : SB.slot; }
   function hasCode(src){ return !!String(src || '').replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim(); }
+  function load(){ SB.slot = curSlot(); var d = null; try{ d = JSON.parse(localStorage.getItem(key()) || 'null'); }catch(e){} var ta = document.getElementById('scCode');
+    SB.items = d && d.items ? d.items.filter(function(x){ return T[x.t]; }) : []; SB.sync = !!(d && ta && d.code === ta.value) || !hasCode(ta ? ta.value : ''); SB.sel = -1; }
   function save(){ var ta = document.getElementById('scCode'), code = gen(SB.items); try{ localStorage.setItem(key(), JSON.stringify({items: SB.items, code: code})); }catch(e){}
     if(ta){ ta.value = code; ta.dispatchEvent(new Event('input', {bubbles: true})); } SB.sync = true; }
   function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-  function depthAt(i){ var d = 0; for(var k = 0; k < i; k++){ var q = T[SB.items[k].t]; if(q.open) d++; if(q.close) d = Math.max(0, d - 1); } var me = T[SB.items[i].t]; if(me.close || me.mid) d = Math.max(0, d - 1); return d; }
+  function depths(){ var d = 0; return SB.items.map(function(it){ var q = T[it.t], me = d; if(q.close || q.mid) me = Math.max(0, d - 1); if(q.open) d++; if(q.close) d = Math.max(0, d - 1); return me; }); }
+  function chip(it){
+    var d = T[it.t], out = [];
+    if(d.s) out.push(sens(it.v.s)[4]);
+    (d.f || []).forEach(function(q){ var v = it.v[q[0]]; if(Array.isArray(q[3])){ var o = q[3].filter(function(x){ return x[1] === v; })[0]; out.push(o ? o[0] : v); } else out.push(v + (q[5] || '')); });
+    return out.map(function(x){ return '<i>' + esc(x) + '</i>'; }).join('');
+  }
+  function editBar(){
+    if(SB.sel < 0 || !SB.items[SB.sel]) return '<p class="sbHint">แตะบล็อกด้านบนเพื่อเพิ่ม · แตะบล็อกในโปรแกรมเพื่อแก้ค่า (บล็อกใหม่จะต่อหลังตัวที่เลือก)</p>';
+    var it = SB.items[SB.sel], d = T[it.t], i = SB.sel, h = '<div class="sbEdit" style="--c:' + d.c + '"><b>' + d.ic + ' ' + d.lab + '</b>';
+    if(d.s) h += '<label>เงื่อนไข <select data-sbs="' + i + '">' + SENS.map(function(x){ return '<option value="' + x[0] + '"' + (it.v.s === x[0] ? ' selected' : '') + '>' + x[3] + ' ' + x[1] + '</option>'; }).join('') + '</select></label>';
+    (d.f || []).forEach(function(q){
+      if(Array.isArray(q[3])) h += '<label>' + q[1] + ' <select data-sbo="' + i + ':' + q[0] + '">' + q[3].map(function(o){ return '<option value="' + o[1] + '"' + (it.v[q[0]] === o[1] ? ' selected' : '') + '>' + o[0] + '</option>'; }).join('') + '</select></label>';
+      else h += '<label>' + q[1] + ' <input type="number" inputmode="decimal" data-sbf="' + i + ':' + q[0] + '" value="' + esc(it.v[q[0]]) + '" min="' + q[3] + '" max="' + q[4] + '" step="' + (q[0] === 'sec' ? 0.1 : q[0] === 'ang' ? 5 : 1) + '"> ' + (q[5] || '') + '</label>';
+    });
+    if(it.t === 'turnA') h += '<small>เลี้ยวอยู่กับที่ · ' + it.v.ang + '° = ล้อหมุน ' + w(it.v.ang) + '°</small>';
+    return h + '<span class="sbOps"><button type="button" data-sbm="' + i + ':-1" aria-label="เลื่อนไปทางซ้าย">◀</button><button type="button" data-sbm="' + i + ':1" aria-label="เลื่อนไปทางขวา">▶</button><button type="button" data-sbx="' + i + '" aria-label="ลบบล็อก">🗑</button></span></div>';
+  }
   function draw(){
-    var w = document.getElementById('sbWrap'); if(!w) return;
-    var h = '<div class="sbAi"><b>🪄 พิมพ์หรือพูดว่าอยากให้หุ่นซูโม่ทำอะไร</b><div class="sbAiRow"><textarea id="sbAiIn" rows="2" placeholder="เช่น พุ่งไปข้างหน้า ถ้าเจอขอบให้ถอยแล้วเลี้ยวขวา ถ้าเห็นคู่แข่งให้พุ่งเต็มแรง ไม่เห็นให้หมุนหา"></textarea>' +
+    var wr = document.getElementById('sbWrap'); if(!wr) return;
+    var h = '<div class="sbAi"><b>🪄 พิมพ์หรือพูดว่าอยากให้หุ่นซูโม่ทำอะไร</b><div class="sbAiRow"><textarea id="sbAiIn" rows="2" placeholder="เช่น เดินตรง 2 รอบ แล้วเลี้ยวขวา 45 องศา แล้วล่าคู่ต่อสู้"></textarea>' +
       '<button type="button" class="micBtn" data-sb="mic" title="กดแล้วพูดสั่ง" aria-label="พูดสั่งด้วยไมค์">🎤</button><button type="button" class="sbGo" data-sb="ai">✨ สร้าง</button></div><div id="sbAiOut"></div></div>';
     if(!SB.sync) h += '<p class="sbWarn">โค้ดในช่องนี้เขียนด้วย Python เอง · ถ้าเริ่มใช้บล็อก โค้ดเดิมจะถูกเขียนทับ <button type="button" data-sb="fresh">เริ่มบล็อกใหม่</button></p>';
-    h += '<div class="sbPal">' + PAL.map(function(g){ return '<div class="sbG"><small>' + g[0] + '</small>' + g[1].map(function(t){ return '<button type="button" data-sbadd="' + t + '" style="--c:' + T[t].c + '">' + T[t].lab + '</button>'; }).join('') + '</div>'; }).join('') + '</div>';
-    h += '<div class="sbProg" role="list" aria-label="โปรแกรมบล็อก">' + (SB.items.length ? '' : '<p class="sbEmpty">แตะบล็อกด้านบนเพื่อเพิ่ม · แตะบล็อกในโปรแกรมเพื่อเลือก (บล็อกใหม่จะต่อจากตัวที่เลือก)</p>') +
-      SB.items.map(function(it, i){ var d = T[it.t]; if(!d) return '';
-        var f = (d.f || []).map(function(q){ return '<label>' + q[1] + ' <input type="number" data-sbf="' + i + ':' + q[0] + '" value="' + esc(it.v[q[0]]) + '" min="' + q[3] + '" max="' + q[4] + '" step="' + (q[0] === 'sec' ? 0.1 : 1) + '"></label>'; }).join('');
-        if(d.s) f = '<select data-sbs="' + i + '">' + SENS.map(function(x){ return '<option value="' + x[0] + '"' + (it.v.s === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' + f;
-        return '<div class="sbRow' + (SB.sel === i ? ' sel' : '') + '" role="listitem" data-sbi="' + i + '" style="--c:' + d.c + ';margin-left:' + depthAt(i) * 22 + 'px"><span class="sbL">' + d.lab + '</span>' + f +
-          '<span class="sbOps"><button type="button" data-sbm="' + i + ':-1" aria-label="เลื่อนขึ้น">▲</button><button type="button" data-sbm="' + i + ':1" aria-label="เลื่อนลง">▼</button><button type="button" data-sbx="' + i + '" aria-label="ลบ">✕</button></span></div>'; }).join('') + '</div>';
-    w.innerHTML = h;
+    h += '<div class="sbPal">' + PAL.map(function(g){ return '<div class="sbG"><small>' + g[0] + '</small><div class="sbGt">' + g[1].map(function(t){ var d = T[t]; return '<button type="button" class="sbT" data-sbadd="' + t + '" style="--c:' + d.c + '"><span class="ic">' + d.ic + '</span><span class="lb">' + d.lab + '</span></button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+    var dp = depths();
+    h += '<div class="sbProg" role="list" aria-label="โปรแกรมหุ่นซูโม่"><div class="sbT sbStart" aria-hidden="true"><span class="ic">▶</span><span class="lb">เริ่ม</span></div>' +
+      SB.items.map(function(it, i){ var d = T[it.t]; return '<button type="button" role="listitem" class="sbT sbP' + (SB.sel === i ? ' sel' : '') + (d.open ? ' op' : '') + (d.close ? ' cl' : '') + (d.mid ? ' md' : '') + '" data-sbi="' + i + '" style="--c:' + d.c + ';--d:' + dp[i] + '"><span class="ic">' + d.ic + '</span><span class="lb">' + d.lab + '</span>' + chip(it) + '</button>'; }).join('') + '</div>' + editBar();
+    wr.innerHTML = h;
   }
   function insert(list){
     if(!SB.sync){ SB.items = []; SB.sync = true; }
     var at = SB.sel >= 0 ? SB.sel + 1 : SB.items.length;
-    SB.items.splice.apply(SB.items, [at, 0].concat(list)); SB.sel = at + list.length - 1; save(); draw();
+    SB.items.splice.apply(SB.items, [at, 0].concat(list)); SB.sel = at + (T[list[0].t].open ? 0 : list.length - 1); save(); draw();
   }
   function setMode(on){
     var o = document.getElementById('scOv'); if(!o) return; SB.on = on; o.classList.toggle('sbOn', on);
@@ -14472,8 +14499,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   function mount(){
     var o = document.getElementById('scOv'), ta = document.getElementById('scCode'); if(!o || !ta || o.querySelector('#sbWrap')) return;
     var tabs = document.createElement('div'); tabs.className = 'sbTabs'; tabs.innerHTML = '<button type="button" data-sbmode="b" aria-pressed="false">🧱 บล็อก</button><button type="button" data-sbmode="p" aria-pressed="true">🐍 Python</button>';
-    var w = document.createElement('div'); w.id = 'sbWrap';
-    ta.parentNode.insertBefore(tabs, ta); ta.parentNode.insertBefore(w, ta);
+    var wr = document.createElement('div'); wr.id = 'sbWrap';
+    ta.parentNode.insertBefore(tabs, ta); ta.parentNode.insertBefore(wr, ta);
     o.addEventListener('click', function(e){
       var t = e.target, b;
       if((b = t.closest('[data-sbmode]'))){ setMode(b.dataset.sbmode === 'b'); return; }
@@ -14483,45 +14510,49 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
       if((b = t.closest('[data-sbx]'))){ var i = +b.dataset.sbx, d2 = T[SB.items[i].t];
         if(d2.open){ var dep = 0, j = i; for(; j < SB.items.length; j++){ var q = T[SB.items[j].t]; if(q.open) dep++; if(q.close){ dep--; if(!dep) break; } } SB.items.splice(i, j - i + 1); }
         else SB.items.splice(i, 1);
-        SB.sel = Math.min(SB.sel, SB.items.length - 1); save(); draw(); return; }
+        SB.sel = -1; save(); draw(); return; }
       if((b = t.closest('[data-sbm]'))){ var p = b.dataset.sbm.split(':'), a = +p[0], n = a + (+p[1]); if(n < 0 || n >= SB.items.length) return; var x = SB.items[a]; SB.items[a] = SB.items[n]; SB.items[n] = x; SB.sel = n; save(); draw(); return; }
+      if((b = t.closest('[data-sbi]'))){ var si = +b.dataset.sbi; SB.sel = SB.sel === si ? -1 : si; draw(); return; }
       if((b = t.closest('[data-sb]'))){ var act = b.dataset.sb;
         if(act === 'fresh'){ SB.items = []; SB.sync = true; save(); draw(); return; }
         if(act === 'mic'){ window.__mic(b, document.getElementById('sbAiIn'), function(){ var g = o.querySelector('[data-sb="ai"]'); if(g) g.click(); }); return; }
         if(act === 'ai'){ var r = parse(document.getElementById('sbAiIn').value), out = document.getElementById('sbAiOut');
           if(!r.items){ out.innerHTML = '<p class="sbWarn">🤔 ' + esc(r.msg) + '</p>'; return; }
           SB.prev = r.items; out.innerHTML = '<p class="sbNote">โค้ดจะเป็นแบบนี้:</p><pre>' + esc(gen(r.items).split('\n').slice(3).join('\n')) + '</pre><div class="sbBtns"><button type="button" data-sb="use">✅ ใช้เป็นบล็อก (แทนของเดิม)</button><button type="button" data-sb="addai">➕ ต่อท้าย</button></div>'; return; }
-        if(act === 'use' || act === 'addai'){ if(!SB.prev) return; if(act === 'use'){ SB.items = []; SB.sel = -1; } var v = document.getElementById('sbAiIn').value; insert(JSON.parse(JSON.stringify(SB.prev))); var ii = document.getElementById('sbAiIn'); if(ii) ii.value = v; return; }
+        if(act === 'use' || act === 'addai'){ if(!SB.prev) return; if(act === 'use'){ SB.items = []; SB.sel = -1; } var v = document.getElementById('sbAiIn').value; insert(JSON.parse(JSON.stringify(SB.prev))); SB.sel = -1; draw(); var ii = document.getElementById('sbAiIn'); if(ii) ii.value = v; return; }
       }
-      if((b = t.closest('.sbRow')) && !t.closest('input,select,button')){ var si = +b.dataset.sbi; SB.sel = SB.sel === si ? -1 : si; draw(); }
     });
-    o.addEventListener('change', function(e){ var t = e.target;
-      if(t.dataset.sbf){ var p = t.dataset.sbf.split(':'), it = SB.items[+p[0]], q = (T[it.t].f || []).filter(function(x){ return x[0] === p[1]; })[0], v = parseFloat(t.value); if(isNaN(v)) v = q[2]; v = Math.max(q[3], Math.min(q[4], v)); it.v[p[1]] = v; save(); draw(); }
-      else if(t.dataset.sbs){ SB.items[+t.dataset.sbs].v.s = t.value; save(); }
+    o.addEventListener('change', function(e){ var t = e.target, p, it;
+      if(t.dataset.sbf){ p = t.dataset.sbf.split(':'); it = SB.items[+p[0]]; var q = (T[it.t].f || []).filter(function(x){ return x[0] === p[1]; })[0], v = parseFloat(t.value); if(isNaN(v)) v = q[2]; it.v[p[1]] = Math.max(q[3], Math.min(q[4], v)); save(); draw(); }
+      else if(t.dataset.sbo){ p = t.dataset.sbo.split(':'); SB.items[+p[0]].v[p[1]] = t.value; save(); draw(); }
+      else if(t.dataset.sbs){ SB.items[+t.dataset.sbs].v.s = t.value; save(); draw(); }
     });
-    o.addEventListener('keydown', function(e){ if(e.target && (e.target.id === 'sbAiIn' || e.target.closest && e.target.closest('#sbWrap'))) e.stopPropagation(); if(e.target && e.target.id === 'sbAiIn' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); var g = o.querySelector('[data-sb="ai"]'); if(g) g.click(); } }, true);
+    o.addEventListener('keydown', function(e){ if(e.target && e.target.closest && e.target.closest('#sbWrap')) e.stopPropagation(); if(e.target && e.target.id === 'sbAiIn' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); var g = o.querySelector('[data-sb="ai"]'); if(g) g.click(); } }, true);
   }
   setInterval(mount, 700);
   var st = document.createElement('style');
-  st.textContent = '.sbTabs{display:flex;gap:6px;margin:6px 0}.sbTabs button{flex:1;min-height:38px;border:2.5px solid #2B1237;border-radius:12px;background:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer}.sbTabs button[aria-pressed=true]{background:#FFE45C;box-shadow:0 2px 0 #2B1237}' +
-    '#scOv #sbWrap{display:none}#scOv.sbOn #sbWrap{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}#scOv.sbOn #scCode{display:none!important}' +
-    '.sbAi{background:linear-gradient(135deg,#FFF6D6,#FFE6F3);border:2.5px solid #2B1237;border-radius:14px;padding:8px}.sbAi b{font-size:14px}.sbAiRow{display:flex;gap:6px;margin-top:6px}.sbAiRow textarea{flex:1;min-width:0;min-height:46px;border:2.5px solid #2B1237;border-radius:10px;padding:6px 8px;font:600 14px inherit;font-family:inherit;resize:vertical}' +
-    '.sbGo,.sbBtns button,.sbWarn button{min-height:44px;padding:0 12px;border:2.5px solid #2B1237;border-radius:12px;background:#E0107E;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer}.sbBtns{display:flex;gap:6px;flex-wrap:wrap}.sbBtns button+button{background:#fff;color:#2B1237}' +
+  st.textContent = '#scOv .sbTabs{display:flex;gap:6px;margin:6px 0}#scOv .sbTabs button{flex:1;min-height:34px!important;padding:0!important;border:2.5px solid #2B1237;border-radius:12px;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #2B1237!important;margin:0!important}#scOv .sbTabs button[aria-pressed=true]{background:#FFE45C!important}#scOv .sbTabs button[aria-pressed=false]{background:#fff!important}' +
+    '#scOv #sbWrap{display:none}#scOv.sbOn #sbWrap{display:flex;flex-direction:column;gap:8px;flex:1;min-height:200px;overflow:auto;padding-bottom:4px}#scOv.sbOn #scCode{display:none!important}' +
+    '#scOv .sbAi{background:linear-gradient(135deg,#FFF6D6,#FFE6F3);border:2.5px solid #2B1237;border-radius:14px;padding:6px 8px}#scOv .sbAi b{font-size:14px}#scOv .sbAiRow{display:flex;gap:6px;margin-top:6px}#scOv .sbAiRow textarea{flex:1;min-width:0;height:44px;min-height:44px;border:2.5px solid #2B1237;border-radius:10px;padding:6px 8px;font:600 14px inherit;font-family:inherit;resize:vertical;background:#fff!important;color:#2B1237!important}' +
+    '#scOv .sbGo,#scOv .sbBtns button,#scOv .sbWarn button{min-height:44px!important;padding:0 12px!important;border:2.5px solid #2B1237;border-radius:12px;background:#E0107E!important;color:#fff!important;font:800 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #2B1237!important;margin:0!important}#scOv .sbBtns{display:flex;gap:6px;flex-wrap:wrap}#scOv .sbBtns button+button{background:#fff!important;color:#2B1237!important}' +
+    '#scOv .sbAi .micBtn{width:44px!important;min-height:44px!important;padding:0!important;background:#fff!important;margin:0!important}#scOv .sbAi .micBtn.rec{background:#FF4D6D!important}' +
     '#sbAiOut pre{margin:6px 0;padding:8px;border-radius:10px;background:#1d0f2b;color:#f7ecff;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}.sbNote{margin:6px 0 0;font-size:12.5px;font-weight:800}' +
-    '.sbWarn{margin:0;font-size:13px;font-weight:700;color:#8a3a00}.sbWarn button{min-height:32px;font-size:12px;margin-left:6px}' +
-    '.sbPal{display:flex;flex-direction:column;gap:6px}.sbG{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sbG small{width:100%;font-weight:800;color:#6b5a7d}.sbG button{border:2px solid #2B1237;border-radius:10px;background:var(--c);color:#fff;font:800 12.5px inherit;font-family:inherit;padding:5px 9px;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.25)}' +
-    '.sbProg{display:flex;flex-direction:column;gap:4px;padding:6px;border:2.5px dashed #C9B8DA;border-radius:12px;background:#fff;min-height:80px}.sbEmpty{margin:0;font-size:13px;color:#7a6a8c}' +
-    '.sbRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:2px solid #2B1237;border-left:8px solid var(--c);border-radius:10px;background:#fff;font-size:13px;cursor:pointer}.sbRow.sel{outline:3px solid #E0107E;outline-offset:1px}' +
-    '.sbL{font-weight:900;color:#2B1237}.sbRow label{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#5b4a6d}.sbRow input{width:62px;min-height:30px;border:2px solid #2B1237;border-radius:8px;padding:0 4px;font:700 13px inherit;font-family:inherit}.sbRow select{min-height:30px;border:2px solid #2B1237;border-radius:8px;font:700 12.5px inherit;font-family:inherit}' +
-    '.sbOps{margin-left:auto;display:flex;gap:3px}.sbOps button{width:28px;height:28px;border:2px solid #2B1237;border-radius:8px;background:#fff;font-size:11px;cursor:pointer}.sbOps button:last-child{background:#FFE1E7}';
-  st.textContent += '#scOv .sbTabs button,#scOv .sbG button,#scOv .sbOps button,#scOv .sbGo,#scOv .sbBtns button,#scOv .sbWarn button,#scOv .sbAi .micBtn{box-shadow:0 2px 0 #2B1237!important;transform:none!important;margin:0!important}' +
-    '#scOv .sbG button{background:var(--c)!important;color:#fff!important;min-height:30px!important;padding:3px 9px!important;border-radius:10px!important;font-size:12.5px!important;border:2px solid #2B1237!important}' +
-    '#scOv .sbTabs button{min-height:34px!important;padding:0!important}#scOv .sbTabs button[aria-pressed=true]{background:#FFE45C!important}#scOv .sbTabs button[aria-pressed=false]{background:#fff!important}' +
-    '#scOv .sbGo{background:#E0107E!important;color:#fff!important;min-height:44px!important}#scOv .sbAi .micBtn{width:44px!important;min-height:44px!important;padding:0!important;background:#fff!important}#scOv .sbAi .micBtn.rec{background:#FF4D6D!important}' +
-    '#scOv .sbAiRow textarea{background:#fff!important;color:#2B1237!important;min-height:44px!important;height:44px}' +
-    '#scOv .sbOps button{width:26px!important;height:26px!important;min-height:0!important;padding:0!important;border-radius:7px!important;font-size:11px!important;background:#fff!important}#scOv .sbOps button:last-child{background:#FFE1E7!important}' +
-    '#scOv .sbRow input{width:60px!important;min-height:28px!important;height:28px;background:#fff!important;color:#2B1237!important}#scOv .sbRow select{min-height:28px!important;background:#fff!important;color:#2B1237!important}' +
-    '#scOv.sbOn #sbWrap{min-height:200px}#scOv .sbProg{flex:none;min-height:120px}#scOv .sbAi{padding:6px 8px}#scOv .sbPal{gap:4px}#scOv .sbG small{font-size:11.5px}';
+    '#scOv .sbWarn{margin:0;font-size:13px;font-weight:700;color:#8a3a00}#scOv .sbWarn button{min-height:32px!important;font-size:12px;margin-left:6px!important}' +
+    '#scOv .sbPal{display:flex;flex-direction:column;gap:4px}#scOv .sbG small{display:block;font-weight:800;color:#6b5a7d;font-size:11.5px;margin:2px 0}#scOv .sbGt{display:flex;flex-wrap:wrap;gap:6px}' +
+    /* บล็อกสี่เหลี่ยมแบบ WeDo */
+    '#scOv .sbT{position:relative;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:84px;min-height:74px!important;padding:6px 4px 5px!important;margin:0!important;border:2.5px solid #2B1237!important;border-radius:14px!important;background:var(--c)!important;color:#fff!important;cursor:pointer;box-shadow:0 3px 0 #2B1237!important;font-family:inherit;text-align:center;vertical-align:top;transform:none!important}' +
+    '#scOv .sbT .ic{font-size:22px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}#scOv .sbT .lb{font:800 11.5px/1.15 inherit;font-family:inherit;text-shadow:0 1px 0 rgba(0,0,0,.25)}' +
+    '#scOv .sbT i{display:block;max-width:100%;font-style:normal;font:800 10.5px/1.25 inherit;font-family:inherit;background:#fff;color:#2B1237;border-radius:999px;padding:1px 6px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#scOv .sbProg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 4px;padding:8px;border:2.5px dashed #C9B8DA;border-radius:14px;background:#FFFDF5;min-height:96px;flex:none}' +
+    '#scOv .sbProg .sbT{width:92px;min-height:86px!important;border-bottom-width:calc(2.5px + var(--d) * 4px)!important;border-bottom-color:#59C059!important}' +
+    '#scOv .sbProg .sbT::after{content:"";position:absolute;right:-7px;top:50%;width:10px;height:14px;margin-top:-7px;background:var(--c);border:2.5px solid #2B1237;border-left:0;border-radius:0 7px 7px 0;z-index:1}' +
+    '#scOv .sbProg .sbT.op{border-left-width:8px!important}#scOv .sbProg .sbT.cl{border-right-width:8px!important;width:64px}#scOv .sbProg .sbT.sel{outline:4px solid #E0107E;outline-offset:2px}' +
+    '#scOv .sbStart{background:#FF4FA0!important;cursor:default}' +
+    '#scOv .sbEdit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:2.5px solid #2B1237;border-left:10px solid var(--c);border-radius:12px;background:#fff}#scOv .sbEdit b{font-size:14px}' +
+    '#scOv .sbEdit label{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#5b4a6d}#scOv .sbEdit input{width:70px;min-height:32px;height:32px;border:2px solid #2B1237;border-radius:8px;padding:0 6px;font:800 14px inherit;font-family:inherit;background:#fff!important;color:#2B1237!important}' +
+    '#scOv .sbEdit select{min-height:32px;border:2px solid #2B1237;border-radius:8px;font:700 13px inherit;font-family:inherit;background:#fff!important;color:#2B1237!important}#scOv .sbEdit small{font-size:11.5px;color:#7a6a8c}' +
+    '#scOv .sbOps{margin-left:auto;display:flex;gap:4px}#scOv .sbOps button{width:34px!important;height:32px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #2B1237;border-radius:8px;background:#fff!important;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #2B1237!important}#scOv .sbOps button:last-child{background:#FFE1E7!important}' +
+    '#scOv .sbHint{margin:0;font-size:12.5px;color:#7a6a8c}';
   document.head.appendChild(st);
   window.__sumoBlocks = {setMode: setMode, parse: parse, gen: gen, state: function(){ return SB; }};
 })();
