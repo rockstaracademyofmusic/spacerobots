@@ -2806,6 +2806,8 @@ html.mWedo #btnMode2{display:none!important}
 /* v297 รูปตัวต่อเลโก้บนปุ่ม WeDo 2.0 */
 .fsg .fsIco{display:inline-flex;vertical-align:middle;margin-right:4px}.fsg .fsIco svg{width:34px;height:auto;display:block}
 .lvE svg{width:78px;height:auto;display:block;margin:0 auto}
+
+.vpm .pmrs{min-height:40px;border:2.5px solid #2B1237;border-radius:12px;background:#E3F6FF;font:800 13px inherit;font-family:inherit;color:#2B1237;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3546,7 +3548,7 @@ async function connectHub(i){
       filters:[{services:[UUID.DEVICE_SERVICE]}],
       optionalServices:[UUID.IO_SERVICE, '0000180a-0000-1000-8000-00805f9b34fb', '0000180f-0000-1000-8000-00805f9b34fb']
     });
-    if(window.__reFs) window.__reFs(); /* v306: เลือกฮับแล้ว กลับเต็มจอทันที */
+    /* v308: ไม่สลับเต็มจอระหว่างกำลังต่อ (ทำให้ข้อมูลพอร์ตหาย) — กลับเต็มจอหลังต่อเสร็จ */
     setStatus('กำลังเชื่อมต่อ…','busy');
     dev.addEventListener('gattserverdisconnected', function(){ onDisconnected(H); });
     var other = hubs[H.idx === 1 ? 1 : 0];
@@ -3603,7 +3605,8 @@ async function connectHub(i){
     else{ toast('ต่อฮับไม่สำเร็จ (' + ((e && e.message) || e) + ') ลองปิดแอป LEGO WeDo หรืออุปกรณ์อื่นที่ต่ออยู่ กดปุ่มบนฮับให้ไฟกะพริบ แล้วกดเชื่อมต่อใหม่', 'err', 12000); mascot('oops', 'ต่อฮับไม่สำเร็จ ลองกด “เชื่อมต่อฮับ” อีกครั้งนะ', 6000); log('เชื่อมต่อไม่สำเร็จ: ' + (e && e.message || e), 'err'); dlog('ผิดพลาด', 'เชื่อมต่อ: ' + (e && e.name) + ' ' + (e && e.message || e)); }
   }
   refreshConn();
-  setTimeout(function(){ if(window.__reFs) window.__reFs(); }, 300); /* v305: ต่อเสร็จ/ยกเลิก → กลับเต็มจออัตโนมัติ */
+  setTimeout(function(){ if(window.__reFs) window.__reFs(); }, 300);
+  [2500, 6000].forEach(function(ms){ setTimeout(function(){ try{ if(H.connected && H.attChar && !H.portInfo[1] && !H.portInfo[2]) resyncPorts(null); }catch(e){} }, ms); }); /* v308 */ /* v305: ต่อเสร็จ/ยกเลิก → กลับเต็มจออัตโนมัติ */
 }
 function battSvg(n){
   /* ไอคอนแบต 3 ขีด วางตั้ง: ขีดบนสุดเขียว กลางเหลือง ล่างสุดแดง ขีดที่ไม่มีไฟเป็นสีเทา (n = จำนวนขีดที่ติด นับจากล่างขึ้นบน) */
@@ -4673,6 +4676,14 @@ function updateRt(){
     el.hidden = !h;
   });
 }
+window.__setRealPort = function(p, k){ /* v308: เลือกอุปกรณ์ของฮับจริงเอง */
+  var H = p > 2 ? cdHub() : abHub(); if(!H || !H.connected) return false; var pp = p > 2 ? p - 2 : p;
+  if(k === 'm'){ H.portInfo[pp] = IO_TYPE[1]; H.sensors[pp] = {type: 0, v: [0, 0], got: false, born: Date.now()}; }
+  else if(k === 'd' || k === 't'){ var ty = k === 'd' ? 0x23 : 0x22; H.portInfo[pp] = IO_TYPE[ty] || (k === 'd' ? 'Motion Sensor' : 'Tilt Sensor'); H.sensors[pp] = {type: ty, v: [k === 'd' ? 10 : 0, 0], got: false, born: Date.now(), manual: 1}; try{ pollValue(H, 0); enableSensor(H, pp, ty, 0); }catch(e){} }
+  else { H.portInfo[pp] = 'ไม่มีอุปกรณ์'; H.sensors[pp] = {type: 0, v: [0, 0], got: false}; H.motorState[pp] = 0; }
+  try{ renderPorts(); renderSensors(); if(window.__vhSens) window.__vhSens(); if(window.renderScene) window.renderScene(); }catch(e){}
+  return true;
+};
 window.__portKind = function(p){ var H = p > 2 ? cdHub() : abHub(); if(!H || !H.connected) return null; if(p > 2) p -= 2; var t = H.sensors[p] && H.sensors[p].type; if(t === 0x23) return 'd'; if(t === 0x22) return 't'; if(H.portInfo[p] === IO_TYPE[1]) return 'm'; return ''; };
 window.__portVal = function(p){ var H = p > 2 ? cdHub() : abHub(); if(!H || !H.connected) return null; var s0 = H.sensors[p > 2 ? p - 2 : p]; return s0 ? {type: s0.type, v: s0.v, got: !!s0.got, code: s0.code} : null; };
 window.__hubOn = function(n){ var c = connHubs(); return !!c[n]; };
@@ -8987,7 +8998,8 @@ document.addEventListener('click', function(ev){
     if(e.target.closest('[data-dd],[data-tc]')) return;
     var un = e.target.closest('[data-vun]'); if(un) e.stopPropagation(); if(un){ var pu = +un.dataset.vun; add('🔌 ถอด ' + (DEVN[PLUG[pu]] || 'อุปกรณ์') + ' ออกจากพอร์ต ' + PL(pu)); PLUG[pu] = ''; S.m[pu] = 0; savePlug(); draw(); e.preventDefault(); return; }
     var b = e.target.closest('[data-vdev]'); if(b && !live()){ dg = {k: b.dataset.vdev, x: e.clientX, y: e.clientY, el: null}; e.preventDefault(); return; }
-    var pt = e.target.closest('[data-vport]'); if(!pt || live()) return; var pp = +pt.dataset.vport;
+    var pt = e.target.closest('[data-vport]'); if(!pt) return; var pp = +pt.dataset.vport;
+    if(live()){ e.preventDefault(); openPM(pp, true); return; } /* v308: ฮับจริงก็แตะเลือกอุปกรณ์ได้ */
     if(pick){ plugAt(pp, pick); return; }
     if(!PLUG[pp]){ e.preventDefault(); portTap(pp); return; }
     if(PLUG[pp]){ dg = {k: PLUG[pp], from: pp, x: e.clientX, y: e.clientY, el: null}; e.preventDefault(); } /* v236: จับอุปกรณ์ที่เสียบอยู่ ลากออก = ถอด · ลากไปอีกพอร์ต = ย้าย */
@@ -9010,7 +9022,7 @@ document.addEventListener('click', function(ev){
     else add('ปล่อยนอกพอร์ต · ลากไปวางบนพอร์ต A หรือ B');
   });
   /* v273: แตะพอร์ต = เมนูเสียบ/ถอด · แตะสองครั้งที่พอร์ตที่มีอุปกรณ์ = ถอดทันที */
-  var lastTap = {p: 0, t: 0}, pmEl = null, pmPort = 0;
+  var lastTap = {p: 0, t: 0}, pmEl = null, pmPort = 0, pmReal = false;
   function unplug(p){ if(!PLUG[p]) return; add('🔌 ถอด ' + (DEVN[PLUG[p]] || 'อุปกรณ์') + ' ออกจากพอร์ต ' + PL(p)); PLUG[p] = ''; S.m[p] = 0; savePlug(); draw(); }
   function closePM(){ if(pmEl){ pmEl.remove(); pmEl = null; pmPort = 0; } }
   function portTap(p){
@@ -9019,14 +9031,14 @@ document.addEventListener('click', function(ev){
     if(PLUG[p] && lastTap.p === p && now - lastTap.t < 450){ lastTap = {p: 0, t: 0}; closePM(); unplug(p); return; }
     lastTap = {p: p, t: now}; openPM(p);
   }
-  function openPM(p){
-    closePM(); pmPort = p;
-    var k = PLUG[p], ic = function(x){ try{ return window.__miniIcon ? window.__miniIcon(x).replace('class="vci"', 'class="pmi"') : ''; }catch(e){ return ''; } };
+  function openPM(p, real){
+    closePM(); pmPort = p; pmReal = !!real;
+    var k = real ? kind(p) : PLUG[p], ic = function(x){ try{ return window.__miniIcon ? window.__miniIcon(x).replace('class="vci"', 'class="pmi"') : ''; }catch(e){ return ''; } };
     var NM = {m: 'มอเตอร์', d: 'Motion Sensor', t: 'Tilt Sensor'}, h = '<div class="pmh"><b>พอร์ต ' + PL(p) + '</b><button type="button" data-pm="close" aria-label="ปิด">✕</button></div>';
     if(k) h += '<div class="pmnow">' + ic(k) + '<span>เสียบ <b>' + NM[k] + '</b> อยู่</span></div><button type="button" class="pmx" data-pm="x">✂️ ถอดสายออก</button><small>เปลี่ยนเป็น:</small>';
     else h += '<small>เสียบอะไรที่พอร์ตนี้?</small>';
     h += '<div class="pmrow">' + ['m', 'd', 't'].filter(function(x){ return x !== k; }).map(function(x){ return '<button type="button" data-pm="' + x + '">' + ic(x) + '<span>' + NM[x] + '</span></button>'; }).join('') + '</div>';
-    h += '<p class="pmtip">💡 แตะพอร์ตที่มีอุปกรณ์ 2 ครั้งเร็วๆ = ถอดสายทันที</p>';
+    h += real ? '<button type="button" class="pmrs" data-pm="rs">🔄 ให้ฮับรายงานอุปกรณ์ใหม่</button><p class="pmtip">🔗 ฮับจริง: ถ้ายังไม่ขึ้นว่าเสียบอะไร เลือกเองได้เลย (เซนเซอร์จะเริ่มส่งค่าทันที)</p>' : '<p class="pmtip">💡 แตะพอร์ตที่มีอุปกรณ์ 2 ครั้งเร็วๆ = ถอดสายทันที</p>';
     pmEl = document.createElement('div'); pmEl.className = 'vpm'; pmEl.setAttribute('role', 'dialog'); pmEl.innerHTML = h; document.body.appendChild(pmEl);
     var cell = box.querySelector('[data-vport="' + p + '"]'), r = cell ? cell.getBoundingClientRect() : {left: innerWidth / 2, right: innerWidth / 2, top: 80}, w = pmEl.offsetWidth, hh = pmEl.offsetHeight;
     var x = r.left - w - 8; if(x < 6) x = Math.min(innerWidth - w - 6, r.right + 8); if(x < 6) x = 6;
@@ -9034,6 +9046,8 @@ document.addEventListener('click', function(ev){
     pmEl.style.left = x + 'px'; pmEl.style.top = y + 'px';
     pmEl.addEventListener('click', function(e){ var b = e.target.closest('[data-pm]'); if(!b) return; var a = b.dataset.pm, pp = pmPort;
       if(a === 'close'){ closePM(); return; }
+      if(pmReal){ closePM(); if(a === 'rs'){ if(window.__resyncPorts) window.__resyncPorts(); add('🔄 ขอรายการอุปกรณ์จากฮับจริงใหม่'); return; }
+        if(window.__setRealPort && window.__setRealPort(pp, a === 'x' ? '' : a)){ add(a === 'x' ? '🔌 พอร์ต ' + PL(pp) + ': ไม่มีอุปกรณ์' : '🔌 พอร์ต ' + PL(pp) + ' (ฮับจริง) = ' + DEVN[a]); setTimeout(draw, 80); } return; }
       if(a === 'x'){ closePM(); unplug(pp); return; }
       closePM(); if(PLUG[pp]) add('🔁 เปลี่ยนพอร์ต ' + PL(pp) + ' เป็น ' + DEVN[a]); plugAt(pp, a); });
   }
@@ -11737,7 +11751,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v307';
+  var VER = 'v308';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14478,7 +14492,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v307'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v308'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
