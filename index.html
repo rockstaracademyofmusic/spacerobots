@@ -11714,7 +11714,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v295';
+  var VER = 'v296';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14417,7 +14417,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v295'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v296'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14743,14 +14743,51 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 .phDlg .row .ok{background:#2FBF71;color:#fff}.phDlg .row .del{background:#FF5F7E;color:#fff;margin-right:auto}
 .phDlg .plat{padding:8px 10px;border-radius:12px;background:#FFF6D6;border:2px solid #F0B85A;margin:8px 0}
 .phDlg details{margin-top:6px}.phDlg summary{cursor:pointer;font-weight:700}
+
+#prjHome .ph-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#FFD6EA 0%,#F4DDFF 48%,#D9ECFF 100%)!important}
+#prjHome .ph-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(224,16,126,.16) 1.6px,transparent 1.8px);background-size:22px 22px;pointer-events:none}
+#prjHome .ph-sky{position:absolute;inset:0;pointer-events:none}
+#prjHome .ph-sky svg{position:absolute;height:auto}
+#prjHome .ph-pl1{width:clamp(90px,11vw,150px);right:6%;top:12%;animation:phFl 7s ease-in-out infinite}
+#prjHome .ph-pl2{width:clamp(44px,5vw,70px);left:8%;top:14%;animation:phFl 6s ease-in-out infinite reverse}
+#prjHome .ph-rk{width:clamp(44px,5vw,66px);right:14%;bottom:10%;transform:rotate(28deg);animation:phRk 4s ease-in-out infinite}
+#prjHome .ph-br1{width:clamp(44px,5vw,64px);left:6%;bottom:16%;transform:rotate(-14deg);animation:phFl 5.5s ease-in-out infinite}
+#prjHome .ph-br2{width:clamp(40px,4.4vw,58px);left:22%;top:8%;transform:rotate(12deg);animation:phFl 6.5s ease-in-out infinite reverse}
+#prjHome .ph-br3{width:clamp(24px,2.6vw,34px);right:30%;bottom:8%;transform:rotate(-8deg);animation:phFl 5s ease-in-out infinite}
+#prjHome .st{position:absolute;font-style:normal;color:#FFC83D;text-shadow:0 0 0 #2B1237,1px 1px 0 #2B1237;animation:phTw 2.4s ease-in-out infinite}
+#prjHome .s1{left:16%;top:40%;font-size:22px}#prjHome .s2{left:34%;bottom:14%;font-size:16px;animation-delay:.6s;color:#FF4FA0}#prjHome .s3{right:24%;top:10%;font-size:26px;animation-delay:1.1s;color:#fff}
+#prjHome .s4{right:4%;bottom:34%;font-size:18px;animation-delay:.3s}#prjHome .s5{left:44%;top:7%;font-size:18px;animation-delay:1.6s;color:#3D8BFF}#prjHome .s6{right:40%;top:30%;font-size:12px;animation-delay:.9s;color:#FF4FA0}#prjHome .s7{left:3%;top:62%;font-size:14px;animation-delay:1.3s;color:#fff}
+#prjHome .ph-bot,#prjHome .ph-say{position:relative;z-index:1}
+#prjHome .ph-say{background:#fff;border:3px solid #2B1237;border-radius:22px;box-shadow:4px 4px 0 #2B1237;padding:14px 18px;max-width:min(470px,100%)}
+#prjHome .ph-say::before{content:"";position:absolute;left:-15px;top:36px;border:12px solid transparent;border-right-color:#2B1237;border-left:0}
+#prjHome .ph-say::after{content:"";position:absolute;left:-10px;top:38px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+#prjHome .ph-say h1{color:#E0107E}
+#prjHome .ph-tips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#prjHome .ph-tips span{padding:3px 10px;border-radius:999px;border:2px solid #2B1237;background:#FFF6D6;font-size:13px;font-weight:800;color:#2B1237}
+#prjHome .ph-tips span:nth-child(2){background:#E3F6FF}#prjHome .ph-tips span:nth-child(3){background:#E6F9EE}
+@keyframes phFl{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes phRk{0%,100%{translate:0 0}50%{translate:-6px -12px}}
+@keyframes phTw{0%,100%{opacity:1;scale:1}50%{opacity:.35;scale:.7}}
+@media (prefers-reduced-motion:reduce){#prjHome .ph-sky *{animation:none!important}}
+@media (max-width:700px){#prjHome .ph-say::before,#prjHome .ph-say::after{display:none}#prjHome .ph-br2,#prjHome .s5,#prjHome .s6{display:none}}
+@media (max-height:520px){#prjHome .ph-br2{display:none}#prjHome .ph-hero{flex:0 0 auto!important;padding-top:8px!important;padding-bottom:10px!important;gap:14px!important}#prjHome .ph-say h1{font-size:20px!important}#prjHome .ph-say p{font-size:13px!important}#prjHome .ph-say{padding:8px 12px}#prjHome .ph-tips{display:none}#prjHome .ph-pl1{width:80px;top:6%}#prjHome .ph-rk{display:none}}
 @media (max-height:520px){#prjHome .ph-hero{min-height:0;padding-top:0;padding-bottom:8px}#prjHome .ph-bot{width:110px}#prjHome .ph-hero h1{font-size:22px}#prjHome .ph-hero p{font-size:14px}#prjHome .ph-card{height:150px}}
 </style>
 <div id="prjHome" hidden role="region" aria-label="โปรเจกต์ของฉัน">
   <div class="ph-top"><div class="ph-brand"><b>SPACE ROBOTS</b><span>WeDo 2.0</span></div>
     <div class="ph-r"><span id="phUser"></span><button type="button" data-ph="inst">⬇ ติดตั้งแอป</button><button type="button" data-ph="mode">🔁 เปลี่ยนโหมด</button></div></div>
   <div class="ph-hero">
+    <div class="ph-sky" aria-hidden="true">
+      <svg class="ph-pl1" viewBox="0 0 120 80"><ellipse cx="60" cy="44" rx="56" ry="13" fill="none" stroke="#2B1237" stroke-width="5"/><circle cx="60" cy="40" r="28" fill="#FFC83D" stroke="#2B1237" stroke-width="5"/><path d="M40 30c8-6 22-8 34-2" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M6 44c10 9 98 9 108 0" fill="none" stroke="#FF4FA0" stroke-width="5"/></svg>
+      <svg class="ph-pl2" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#7EE0C0" stroke="#2B1237" stroke-width="5"/><circle cx="22" cy="24" r="5" fill="#4CC3A0"/><circle cx="37" cy="36" r="7" fill="#4CC3A0"/></svg>
+      <svg class="ph-rk" viewBox="0 0 70 110"><path d="M35 4c16 14 22 34 18 62H17C13 38 19 18 35 4z" fill="#fff" stroke="#2B1237" stroke-width="5" stroke-linejoin="round"/><circle cx="35" cy="38" r="9" fill="#62C6FF" stroke="#2B1237" stroke-width="4"/><path d="M17 50L5 72l14-4M53 50l12 22-14-4" fill="#FF4FA0" stroke="#2B1237" stroke-width="4" stroke-linejoin="round"/><path d="M25 70c0 14 5 22 10 30 5-8 10-16 10-30z" fill="#FFC83D" stroke="#2B1237" stroke-width="4" stroke-linejoin="round"/></svg>
+      <svg class="ph-br1" viewBox="0 0 64 44"><rect x="3" y="14" width="58" height="27" rx="5" fill="#FF4FA0" stroke="#2B1237" stroke-width="4"/><rect x="11" y="4" width="14" height="12" rx="3" fill="#FF4FA0" stroke="#2B1237" stroke-width="4"/><rect x="39" y="4" width="14" height="12" rx="3" fill="#FF4FA0" stroke="#2B1237" stroke-width="4"/></svg>
+      <svg class="ph-br2" viewBox="0 0 64 44"><rect x="3" y="14" width="58" height="27" rx="5" fill="#3D8BFF" stroke="#2B1237" stroke-width="4"/><rect x="11" y="4" width="14" height="12" rx="3" fill="#3D8BFF" stroke="#2B1237" stroke-width="4"/><rect x="39" y="4" width="14" height="12" rx="3" fill="#3D8BFF" stroke="#2B1237" stroke-width="4"/></svg>
+      <svg class="ph-br3" viewBox="0 0 36 44"><rect x="3" y="14" width="30" height="27" rx="5" fill="#2FBF71" stroke="#2B1237" stroke-width="4"/><rect x="11" y="4" width="14" height="12" rx="3" fill="#2FBF71" stroke="#2B1237" stroke-width="4"/></svg>
+      <i class="st s1">✦</i><i class="st s2">✦</i><i class="st s3">✧</i><i class="st s4">✦</i><i class="st s5">✧</i><i class="st s6">✦</i><i class="st s7">✦</i>
+    </div>
     <div id="phBot" class="ph-bot" aria-hidden="true"></div>
-    <div><h1 id="phHi">โปรเจกต์ของฉัน</h1><p>เลือกโปรเจกต์เพื่อเขียนโปรแกรมต่อ หรือกด ➕ เพื่อเริ่มโปรเจกต์ใหม่ · งานจะบันทึกให้อัตโนมัติ และเป็นของคุณคนเดียว</p></div>
+    <div class="ph-say"><h1 id="phHi">โปรเจกต์ของฉัน</h1><p>เลือกโปรเจกต์เพื่อเขียนโปรแกรมต่อ หรือกด ➕ เพื่อเริ่มโปรเจกต์ใหม่ · งานจะบันทึกให้อัตโนมัติ และเป็นของคุณคนเดียว</p><div class="ph-tips"><span>🧱 ต่อบล็อก</span><span>🐍 เขียน Python</span><span>🔌 ต่อฮับ WeDo</span></div></div>
   </div>
   <div class="ph-band"><div class="ph-h"><h2>โปรเจกต์ของฉัน</h2><span class="ph-n" id="phN">0/5</span><span class="ph-st" id="phSt">—</span></div><div class="ph-cards" id="phCards"></div></div>
 </div>
