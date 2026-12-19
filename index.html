@@ -11724,7 +11724,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v298';
+  var VER = 'v299';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14427,7 +14427,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v298'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v299'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14998,6 +14998,68 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     });
   }
   window.__installApp = install;
+})();
+</script>
+
+<script>
+/* ================= v299: เปลี่ยนชื่อฮับ WeDo 2.0 ================= */
+(function(){
+  var SVC = '00001523-1212-efde-1523-785feabcd123', NAME = '00001524-1212-efde-1523-785feabcd123', MAXB = 14;
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function bytes(s){ try{ return new TextEncoder().encode(s).length; }catch(e){ return s.length; } }
+  function api(){ return window.__hubsApi; }
+  function conn(){ try{ return (api().hubs() || []).filter(function(h){ return h && h.connected && h.device; }); }catch(e){ return []; } }
+  function label(h, list){ return list.length > 1 ? (h === list[1] ? 'ฮับ 2 (C·D)' : 'ฮับ 1 (A·B)') : 'ฮับ'; }
+  function curName(h){ return (h.device && h.device.name) || String(h.name || 'WeDo 2.0').split(' · ')[0]; }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  async function writeName(h, name){
+    var srv = h.device.gatt; if(!srv.connected) throw new Error('ฮับหลุดการเชื่อมต่อ');
+    var ch = h.nameChar; if(!ch){ var ds = await srv.getPrimaryService(SVC); ch = await ds.getCharacteristic(NAME); h.nameChar = ch; }
+    var data = new TextEncoder().encode(name), err = null;
+    for(var k = 0; k < 4; k++){
+      try{ if(ch.writeValueWithResponse) await ch.writeValueWithResponse(data); else await ch.writeValue(data); return; }
+      catch(e){ err = e; await sleep(250); } /* ฮับกำลังรับคำสั่งอื่นอยู่ → ลองใหม่ */
+    }
+    throw err;
+  }
+  function toast(m){ var t = $('toast'); if(!t) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 3200); }
+  function dlg(html, wire){ var d = document.createElement('div'); d.className = 'phDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(d);
+    d.addEventListener('click', function(e){ if(e.target === d || (e.target.closest && e.target.closest('[data-x]'))) d.remove(); }); if(wire) wire(d); return d; }
+  function open(){
+    var list = conn();
+    if(!list.length){ dlg('<h3>✏️ เปลี่ยนชื่อฮับ</h3><p>ต้อง<b>ต่อฮับ WeDo 2.0</b> ก่อน แล้วกดปุ่มนี้อีกครั้ง</p><p style="font-size:14px;color:#6b5a7d">ชื่อใหม่จะถูกบันทึกไว้ในตัวฮับเลย ปิดเปิดฮับแล้วชื่อก็ยังอยู่ และเครื่องอื่นก็เห็นชื่อนี้ตอนเลือกฮับ</p><div class="row"><button type="button" class="ok" data-x="1">ตกลง</button></div>'); return; }
+    var h = list[0];
+    var pick = list.length > 1 ? '<label for="hnHub">เลือกฮับ</label><select id="hnHub" style="width:100%;min-height:44px;border:3px solid #2B1237;border-radius:12px;font:700 16px Kanit,sans-serif;margin-bottom:8px">' + list.map(function(x, i){ return '<option value="' + i + '">' + label(x, list) + ' · ' + esc(curName(x)) + '</option>'; }).join('') + '</select>' : '<p>ชื่อตอนนี้: <b id="hnCur">' + esc(curName(h)) + '</b></p>';
+    dlg('<h3>✏️ เปลี่ยนชื่อฮับ</h3>' + pick + '<label for="hnIn">ชื่อใหม่ (เช่น ชื่อสถาบัน ชื่อทีม หรือชื่อเล่น)</label><input id="hnIn" maxlength="14" autocomplete="off" placeholder="เช่น SpaceRobot01">' +
+      '<p id="hnLen" style="font-size:13px;color:#6b5a7d;margin:6px 0 0">ยาวได้ไม่เกิน 14 ตัวอักษรภาษาอังกฤษ (ภาษาไทยใส่ได้ประมาณ 4 ตัว)</p>' +
+      '<p style="font-size:13px;color:#6b5a7d">ชื่อจะถูกบันทึกในตัวฮับ ปิดเปิดฮับแล้วยังอยู่ · ถ้ารายการเลือกฮับยังขึ้นชื่อเดิม ให้ปิดเปิดบลูทูธหรือรีเฟรชหน้า</p>' +
+      '<div class="row"><button type="button" data-x="1">ยกเลิก</button><button type="button" class="ok" id="hnOk">💾 บันทึกชื่อลงฮับ</button></div>', function(d){
+      var inp = d.querySelector('#hnIn'), sel = d.querySelector('#hnHub'), lenEl = d.querySelector('#hnLen'), ok = d.querySelector('#hnOk');
+      function target(){ return sel ? list[+sel.value] : h; }
+      inp.value = curName(target()); setTimeout(function(){ inp.focus(); inp.select(); }, 60);
+      if(sel) sel.onchange = function(){ inp.value = curName(target()); check(); };
+      function check(){ var v = inp.value.trim(), b = bytes(v), bad = !v || b > MAXB || /[\u0000-\u001f]/.test(v);
+        lenEl.textContent = (b > MAXB ? '⚠️ ยาวเกินไป ' : '') + 'ใช้ไป ' + b + '/' + MAXB + ' ไบต์ · ภาษาอังกฤษ/ตัวเลข 1 ตัว = 1 · ภาษาไทย 1 ตัว = 3'; lenEl.style.color = b > MAXB ? '#C21F3A' : '#6b5a7d'; ok.disabled = bad; return !bad; }
+      inp.addEventListener('input', check); check();
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') ok.click(); });
+      ok.onclick = async function(){
+        if(!check()) return; var hub = target(), v = inp.value.trim(); ok.disabled = true; ok.textContent = '⏳ กำลังบันทึก…';
+        try{
+          await writeName(hub, v);
+          var bat = String(hub.name || '').split(' · ').slice(1).join(' · '); hub.name = v + (bat ? ' · ' + bat : ''); hub.customName = v;
+          try{ api().refresh(); }catch(e){}
+          d.remove(); toast('เปลี่ยนชื่อฮับเป็น “' + v + '” แล้ว ✅');
+        }catch(e){ ok.disabled = false; ok.textContent = '💾 บันทึกชื่อลงฮับ'; lenEl.style.color = '#C21F3A'; lenEl.textContent = '⚠️ บันทึกไม่สำเร็จ (' + ((e && e.message) || e) + ') ลองใหม่อีกครั้ง หรือหยุดโปรแกรมก่อนแล้วค่อยเปลี่ยนชื่อ'; }
+      };
+    });
+  }
+  window.__hubRename = open;
+  setInterval(function(){
+    var chips = $('hubChips'); if(!chips || $('btnHubName')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'btnHubName'; b.textContent = '✏️ ชื่อฮับ'; b.title = 'เปลี่ยนชื่อฮับ WeDo 2.0 (บันทึกในตัวฮับ)';
+    b.addEventListener('click', open); chips.parentNode.insertBefore(b, chips.nextSibling);
+  }, 800);
 })();
 </script>
 </body>
