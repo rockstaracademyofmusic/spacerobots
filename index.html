@@ -3546,6 +3546,7 @@ async function connectHub(i){
       filters:[{services:[UUID.DEVICE_SERVICE]}],
       optionalServices:[UUID.IO_SERVICE, '0000180a-0000-1000-8000-00805f9b34fb', '0000180f-0000-1000-8000-00805f9b34fb']
     });
+    if(window.__reFs) window.__reFs(); /* v306: เลือกฮับแล้ว กลับเต็มจอทันที */
     setStatus('กำลังเชื่อมต่อ…','busy');
     dev.addEventListener('gattserverdisconnected', function(){ onDisconnected(H); });
     var other = hubs[H.idx === 1 ? 1 : 0];
@@ -11736,7 +11737,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v305';
+  var VER = 'v306';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14167,6 +14168,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   function fsChip(on){ if(on && !fsEl()) armRe(); }
   window.__reFs = function(){ if(fsEl() || !wasFs) return; goFs().then(lockEsc, function(){ armRe(); }); };
+  window.addEventListener('focus', function(){ if(!fsEl() && wasFs && Date.now() < bleUntil) setTimeout(function(){ if(!fsEl()) goFs().then(lockEsc, function(){ armRe(); }); }, 120); }); /* v306 */
   /* ออกจากเต็มจอ = ออกจากเกม (ยกเว้นตอนกำลังเลือกอุปกรณ์บลูทูธ ซึ่งบางเบราว์เซอร์จะออกจากเต็มจอเอง) */
   function out(){ wasFs = false; if(window.__wedoLogout) window.__wedoLogout(); }
   var pend = 0;
@@ -14475,7 +14477,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v305'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v306'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
