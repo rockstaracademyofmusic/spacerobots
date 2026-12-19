@@ -2390,6 +2390,32 @@ html.phoneUI:not(.blocksmode):not(.arena):not(.dbg) main>.side #vHub{height:100%
 /* v212: ปุ่มเริ่ม 4 โปรแกรม · แท็บ 4 โปรแกรมในหน้าเขียนโค้ด */
 #smGo4{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px}
 #smGo4[hidden]{display:none}
+#smGo4 button:disabled{display:none}
+/* ===== v335: หน้าต่อบล็อกหุ่นซูโม่ (บล็อกใหม่ 4 แบบ) ===== */
+#scOv .bkPal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#scOv .bkPal button{min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;background:var(--c);color:#fff;font-size:13px;line-height:1.15;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+#scOv .bkPal button i{font-style:normal;font-size:20px;line-height:1}
+#scOv .bkPal button:disabled{opacity:.35;cursor:not-allowed}
+#bkList{flex:1;min-height:0;overflow:auto;margin:0;padding:2px;list-style:none;display:flex;flex-direction:column;gap:6px}
+#bkList .bkEmpty{padding:18px;text-align:center;color:#5B4A6B;border:2.5px dashed #C9B8DA;border-radius:14px;font-weight:700}
+#bkList .bkC{display:flex;align-items:stretch;gap:8px;background:#fff;border:2.5px solid #2B1237;border-left:10px solid var(--c);border-radius:14px;padding:6px 8px;box-shadow:0 3px 0 #2B1237}
+#bkList .bkN{flex:none;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+#bkList .bkB{flex:1;min-width:0}
+#bkList .bkB b{display:flex;align-items:center;gap:6px;font-size:15px}
+#bkList .bkB b i{font-style:normal;font-size:18px;color:var(--c)}
+#bkList .bkFs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px}
+#bkList .bkF{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+#bkList .bkF input{width:70px;font:800 15px Kanit,"Noto Sans Thai",sans-serif;border:2px solid #2B1237;border-radius:9px;padding:2px 6px;text-align:center;background:#FFF8E6;color:#2B1237}
+#bkList .bkF em{font-style:normal;font-weight:600;color:#5B4A6B}
+#bkList .bkTip{margin:3px 0 0;font-size:12px;color:#8a4a00;font-weight:600}
+#bkList .bkAct{flex:none;display:flex;flex-direction:column;gap:3px;justify-content:center}
+#scOv #bkList .bkAct button{padding:0;width:30px;height:24px;min-height:0;border-radius:8px;font-size:12px;box-shadow:0 2px 0 #2B1237;background:#fff}
+#scOv #bkList .bkAct button:disabled{opacity:.3}
+#scOv #bkList .bkAct button[data-bm=del]{background:#FFD6E2}
+#scOv #scOut{height:auto;min-height:0;margin:0;border:0;background:none;padding:0;font:700 13px/1.4 Kanit,"Noto Sans Thai",sans-serif;color:#2F7D4F}
+#scOv #scOut.warn{color:#8a6a00}#scOv #scOut.err{color:#B4235A}
+@media (max-height:500px){#scOv .bkPal button{flex-direction:row;justify-content:center;padding:4px;font-size:12px}#scOv .bkPal button i{font-size:16px}#bkList .bkC{padding:4px 6px}#bkList .bkF input{width:60px;font-size:14px}}
+
 #smGo4 button{width:72px;height:72px;border-radius:50%;border:4px solid #2B1237;background:var(--c);color:#2B1237;font:900 22px/1 "Lilita One",Kanit,sans-serif;cursor:pointer;box-shadow:0 5px 0 #2B1237;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;filter:saturate(.45) brightness(.92)}
 #smGo4 button b{font-size:24px}
 #smGo4.ready button{filter:none;animation:smGoP2 .7s ease-in-out infinite alternate}
@@ -5892,188 +5918,8 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){ if(e.target && e.target.id === 'aiIn' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); aiRun(); } });
 window.__ai = {parse: aiParse, run: aiRun, use: aiUse};
 
-/* ================= v289: โหมดบล็อกซูโม่ — ใช้ตัวต่อบล็อกเดียวกับ WeDo (ลากต่อสาย/ตัดสาย) แต่มีแต่บล็อกซูโม่ ================= */
-var SU_LR = [['ซ้าย','L'], ['ขวา','R']];
-var SU_SENS = [['👁 คู่แข่งข้างหน้า','front'], ['⚠ ขอบเวที','edge'], ['👈 คู่แข่งทางซ้าย','left'], ['👉 คู่แข่งทางขวา','right'], ['🔙 คู่แข่งข้างหลัง','back']];
-var SU_FN = {front:'see_front()', edge:'edge()', left:'see_left()', right:'see_right()', back:'see_back()'};
-var C_SUSEN = '#7EE0A0';
-function suW(a){ return Math.round(a * 570 / 90); }
-function suAng(v, d){ var a = Number(v.ang); if(!isFinite(a) || a <= 0){ a = v.deg !== undefined ? Math.max(5, Math.round(Number(v.deg) * 90 / 1140 / 5) * 5) : d; } return a; }
-function suPre(p, t){ p.pre = t; return p; }
-function suDec(p, n){ p.dec = n; return p; }
-function suSpin(v, s){ return (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + s + ')'; }
-TILES.su_move = {lab:'เดินตรง', col:C_MOTOR, p:[PN('deg','ระยะ (ดีกรี · 360 = ล้อหมุน 1 รอบ)',30,5000,90,720,' ดีกรี'), PN('spd','ความเร็ว',10,100,10,80,'%')], code:function(v){ return 'move(' + v.deg + ', ' + v.spd + ')    # เดินตรง ' + v.deg + ' ดีกรี'; }};
-TILES.su_back = {lab:'ถอยตรง', col:C_MOTOR, p:[PN('deg','ระยะ (ดีกรี · 360 = ล้อหมุน 1 รอบ)',30,5000,90,360,' ดีกรี'), PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'move(' + v.deg + ', -' + v.spd + ')    # ถอยตรง ' + v.deg + ' ดีกรี'; }};
-TILES.su_turn = {lab:'เลี้ยว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('ang','มุมที่หุ่นหัน (องศาจริง)',5,360,45,45,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
-  code:function(v){ return (v.dir === 'L' ? 'turn_left(' : 'turn_right(') + suW(v.ang) + ', ' + v.spd + ')    # เลี้ยว' + (v.dir === 'L' ? 'ซ้าย ' : 'ขวา ') + v.ang + '°'; }};
-TILES.su_pivot = {lab:'เลี้ยวล้อเดียว', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('ang','มุมที่หุ่นหัน (องศาจริง)',5,360,45,90,'°'), PN('spd','ความเร็ว',10,100,10,60,'%')],
-  code:function(v){ var a = suAng(v, 90), d = suW(a) * 2; return 'move_tank(' + d + ', ' + (v.dir === 'L' ? '0, ' + v.spd : v.spd + ', 0') + ')    # เลี้ยวล้อเดียว' + (v.dir === 'L' ? 'ซ้าย ' : 'ขวา ') + a + '°'; }};
-TILES.su_curve = {lab:'เลี้ยวโค้ง 2 ล้อ', col:C_MOTOR, p:[PN('ang','มุมที่หุ่นหัน (องศาจริง)',5,360,45,90,'°'), suPre(PN('l','ล้อซ้าย',-100,100,10,80,'%'), 'ซ้าย'), suPre(PN('r','ล้อขวา',-100,100,10,40,'%'), 'ขวา')],
-  code:function(v){ var a = suAng(v, 90), l = Number(v.l), r = Number(v.r), m = Math.max(Math.abs(l), Math.abs(r));
-    if(!m || l === r) return 'move_tank(' + suW(a) * 2 + ', ' + l + ', ' + r + ')    # ล้อซ้ายเท่าล้อขวา หุ่นจะไม่โค้ง ลองตั้งให้ต่างกัน';
-    var d = Math.round(suW(a) * 2 * m / Math.abs(l - r));
-    return 'move_tank(' + d + ', ' + l + ', ' + r + ')    # โค้ง' + (l > r ? 'ขวา ' : 'ซ้าย ') + a + '°'; }};
-TILES.su_fwd = {lab:'พุ่งไปเรื่อยๆ', col:C_MOTOR, p:[PN('spd','ความเร็ว',10,100,10,100,'%')], code:function(v){ return 'forward(' + v.spd + ')'; }};
-TILES.su_bwd = {lab:'ถอยไปเรื่อยๆ', col:C_MOTOR, p:[PN('spd','ความเร็ว',10,100,10,70,'%')], code:function(v){ return 'backward(' + v.spd + ')'; }};
-TILES.su_spin = {lab:'หมุนตัวไปเรื่อยๆ', col:C_MOTOR, p:[PO('dir','ทาง',SU_LR,'R'), PN('spd','ความเร็ว',10,100,10,40,'%')], code:function(v){ return suSpin(v, v.spd); }};
-TILES.su_stop = {lab:'หยุด', col:C_MOTOR, p:[], code:function(){ return 'stop()'; }};
-TILES.su_wait = {lab:'รอ', col:C_CTRL, p:[suDec(PN('sec','นาน',0.1,30,0.1,0.5,'วิ'), 1)], code:function(v){ return 'wait(' + v.sec + ')'; }};
-TILES.su_if = {lab:'ถ้าเห็น', col:C_SUSEN, p:[PO('s','อัลตราโซนิกเห็น',SU_SENS,'front')], open:true, pair:'if', code:function(v){ return 'if ' + (SU_FN[v.s] || 'see_front()') + ':'; }};
-TILES.su_wait_see = {lab:'รอจนเห็น', col:C_SUSEN, p:[PO('s','อัลตราโซนิกเห็น',SU_SENS,'front')], code:function(v){ return ['while not ' + (SU_FN[v.s] || 'see_front()') + ':', '    wait(0.02)']; }};
-TILES.su_search = {lab:'หมุนหาคู่ต่อสู้', col:C_SUSEN, p:[PO('dir','ทาง',SU_LR,'R'), PN('spd','ความเร็ว',10,100,10,40,'%')],
-  code:function(v){ return ['while not see_front():    # หมุนรอบตัวจนเห็นคู่ต่อสู้', '    ' + suSpin(v, v.spd), 'stop()']; }};
-TILES.su_hunt = {lab:'ล่าคู่ต่อสู้', col:C_SUSEN, p:[PO('how','หาโดย',[['หมุนรอบตัวหา','spin'], ['เดินตรงไปหา','go']],'spin'), suPre(PN('atk','แรงพุ่ง',10,100,10,100,'%'), 'พุ่ง'), suPre(PN('srch','แรงตอนหา',10,100,10,40,'%'), 'หา')],
-  code:function(v){ return ['while True:    # ล่าคู่ต่อสู้ (ทำตลอด)', '    if edge():    # ถึงขอบ ห้ามตก', '        backward(70)', '        wait(0.4)', '        turn_right(570, 70)',
-    '    elif see_front():    # อัลตราโซนิกเห็นคู่แข่ง', '        forward(' + v.atk + ')', '    else:', '        ' + (v.how === 'go' ? 'forward(' + v.srch + ')' : 'spin_right(' + v.srch + ')')]; }};
-ICON.su_move = function(){ return ICON.go({v:{dir:1}}); };
-ICON.su_back = function(){ return ICON.go({v:{dir:-1}}); };
-ICON.su_turn = function(t){ return ICON.turn({v:{dir:(t.v && t.v.dir === 'L') ? 1 : -1}}); };
-ICON.su_pivot = function(t){ return (t.v && t.v.dir === 'L') ? ic('<circle cx="23" cy="24" r="3.5" fill="#fff"/><path d="M23 20.5V11a9 9 0 0 0-14 1"/><path d="M8 5v7h7"/>') : ic('<circle cx="9" cy="24" r="3.5" fill="#fff"/><path d="M9 20.5V11a9 9 0 0 1 14 1"/><path d="M24 5v7h-7"/>'); };
-ICON.su_curve = ic('<path d="M6 28c0-12 8-20 20-20"/><path d="M21 3l5 5-5 5"/><circle cx="6" cy="28" r="2.5" fill="#fff"/>');
-ICON.su_fwd = ic('<path d="M16 28V5M9 12l7-7 7 7M9 20l7-7 7 7"/>');
-ICON.su_bwd = ic('<path d="M16 4v23M9 20l7 7 7-7M9 12l7 7 7-7"/>');
-ICON.su_spin = function(t){ return (t.v && t.v.dir === 'L') ? ic('<path d="M6 16a10 10 0 1 0 4-8"/><path d="M9 3v6h6"/><circle cx="16" cy="16" r="3" fill="#fff"/>') : ic('<path d="M26 16a10 10 0 1 1-4-8"/><path d="M23 3v6h-6"/><circle cx="16" cy="16" r="3" fill="#fff"/>'); };
-ICON.su_stop = ICON.motor_off;
-ICON.su_wait = ICON.wait;
-ICON.su_if = ICON.if_dist;
-ICON.su_wait_see = ICON.wait_near;
-ICON.su_search = ic('<circle cx="13" cy="13" r="8" fill="#fff"/><path d="M19 19l8 8"/><path d="M10 13h6"/>');
-ICON.su_hunt = ic('<path d="M5 5l16 16M27 5L11 21"/><path d="M18 26l6-6M8 20l6 6"/>');
-var HS = function(s, d, ex){ return {s:s, d:d, ex:ex}; };
-HELP.su_move = HS('เดินหน้าตรงตามระยะ', 'ระยะนับเป็นดีกรี 360 ดีกรี = ล้อหมุน 1 รอบ หุ่นจะเดินจนครบแล้วไปบล็อกถัดไป', [[['su_move',{deg:720,spd:80}]]]);
-HELP.su_back = HS('ถอยหลังตรงตามระยะ', 'ใช้ตอนเจอขอบเวทีหรือต้องตั้งหลัก ระยะนับเป็นดีกรี (360 ดีกรี = ล้อหมุน 1 รอบ)', [[['su_back',{deg:360,spd:70}]]]);
-HELP.su_turn = HS('เลี้ยวอยู่กับที่ตามมุม', 'เลือกซ้าย/ขวา แล้วตั้งมุมจริงที่อยากให้หุ่นหัน เช่น 45° 90° 135° 180° ใช้มุม ไม่ใช้วินาที', [[['su_turn',{dir:'R',ang:45}]], [['su_turn',{dir:'L',ang:90}]]]);
-HELP.su_pivot = HS('เลี้ยวโดยหมุนล้อข้างเดียว', 'ล้ออีกข้างหยุดนิ่งเป็นจุดหมุน ตั้งมุมจริงที่อยากให้หุ่นหัน เช่น 45° 90°', [[['su_pivot',{dir:'L',ang:90}]]]);
-HELP.su_curve = HS('เลี้ยวโค้งด้วย 2 ล้อ', 'ตั้งมุมจริงที่หุ่นจะหันเมื่อโค้งจบ (เช่น 90°) และตั้งความเร็วล้อซ้าย/ขวาไม่เท่ากัน ล้อที่ช้ากว่าคือทางที่หุ่นโค้งเข้า', [[['su_curve',{ang:90,l:80,r:40}]]]);
-HELP.su_fwd = HS('เปิดล้อเดินหน้าค้างไว้', 'หุ่นวิ่งไปเรื่อยๆ จนเจอบล็อกหยุดหรือคำสั่งอื่น ใช้คู่กับ ถ้าเห็น', [[['su_fwd',{spd:100}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
-HELP.su_bwd = HS('เปิดล้อถอยค้างไว้', 'ถอยไปเรื่อยๆ จนสั่งหยุด', [[['su_bwd',{spd:70}], ['su_wait',{sec:0.5}], ['su_stop',{}]]]);
-HELP.su_spin = HS('หมุนตัวค้างไว้', 'หมุนอยู่กับที่ไปเรื่อยๆ จนสั่งอย่างอื่น', [[['su_spin',{dir:'R',spd:40}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
-HELP.su_stop = HS('หยุดล้อทั้งสอง', 'หยุดหุ่นทันที', [[['su_fwd',{spd:80}], ['su_wait',{sec:1}], ['su_stop',{}]]]);
-HELP.su_wait = HS('รอตามเวลา', 'ล้อยังทำตามคำสั่งก่อนหน้าระหว่างรอ', [[['su_fwd',{spd:80}], ['su_wait',{sec:0.5}], ['su_stop',{}]]]);
-HELP.su_if = HS('ตัดสินใจจากอัลตราโซนิก', 'ถ้าเซนเซอร์เห็นสิ่งที่เลือก ทำบล็อกช่องบน ไม่งั้นทำช่องล่าง ใส่ไว้ในวนตลอดเพื่อเช็กตลอดเวลา', [[['forever',{}], ['su_if',{s:'front'}], ['su_fwd',{spd:100}], ['else',{}], ['su_spin',{dir:'R',spd:40}], ['endif',{}], ['endloop',{}]]]);
-HELP.su_wait_see = HS('รอจนเซนเซอร์เห็น', 'หุ่นทำคำสั่งเดิมค้างไว้จนเห็นแล้วจึงไปบล็อกถัดไป', [[['su_spin',{dir:'R',spd:40}], ['su_wait_see',{s:'front'}], ['su_fwd',{spd:100}]]]);
-HELP.su_search = HS('หมุนรอบตัวหาคู่ต่อสู้', 'หมุนจนอัลตราโซนิกข้างหน้าเห็นคู่ต่อสู้แล้วหยุด ถ้าไม่ใช้บล็อกนี้ จะเดินตรงไปหาเลยก็ได้', [[['su_search',{dir:'R',spd:40}], ['su_fwd',{spd:100}]]]);
-HELP.su_hunt = HS('บล็อกสำเร็จ: ล่าคู่ต่อสู้', 'ทำตลอด: ถึงขอบให้ถอยแล้วเลี้ยวกลับ เห็นคู่แข่งให้พุ่ง ไม่เห็นให้หา (หมุนรอบตัว หรือเดินตรงไปหา)', [[['su_move',{deg:360,spd:80}], ['su_hunt',{how:'spin'}]]]);
-/* ===== v334: การ์ดสูตรสำเร็จซูโม่ (รุ่นจูเนียร์) · 1 การ์ด = ออกตัว + หาคู่ต่อสู้ + เจอแล้วชน (ทำตลอด กันตกขอบ) ===== */
-var C_SUKIT = '#FFB238';
-var SU_DIST = [['ใกล้','8'], ['กลาง','16'], ['ไกล','24']];
-function suKitGo(v, why){ var n = Math.max(4, Math.min(40, +v.d || 16)); return ['forward(80)    # ' + why, 'for i in range(' + n + '):    # เดินไปสักพัก (ถึงขอบหรือเห็นคู่ต่อสู้ก่อน = หยุดเดิน)', '    if edge() or see_front():', '        break', '    wait(0.05)']; }
-var SU_RING = [['วงแคบ','n'], ['วงกว้าง','w']];
-function suKitHunt(srch, atk){ return ['while True:    # หาคู่ต่อสู้ เจอแล้วชน (ทำตลอด)', '    if edge():    # ถึงขอบเวที ห้ามตก', '        backward(70)', '        wait(0.4)', '        turn_right(570, 70)',
-  '    elif see_front():    # เห็นคู่ต่อสู้ → ชนเต็มแรง', '        forward(' + atk + ')', '    else:    # ยังไม่เห็น → หาต่อ', '        ' + srch]; }
-function suKitSpin(dir){ return (dir === 'L' ? 'spin_left' : 'spin_right') + '(45)'; }
-TILES.su_k_str = {lab:'ตรงไป แล้วหา', col:C_SUKIT, p:[PO('d','เดินไปไกลแค่ไหน',SU_DIST,'16'), PN('atk','แรงชน',50,100,10,100,'%')],
-  code:function(v){ return ['# สูตร: ตรงไป → หมุนหา → เจอแล้วชน', ].concat(suKitGo(v, 'ตรงไป'), suKitHunt(suKitSpin('R'), v.atk)); }};
-TILES.su_k_left = {lab:'ซ้าย แล้วหา', col:C_SUKIT, p:[PO('d','เดินไปไกลแค่ไหน',SU_DIST,'16'), PN('atk','แรงชน',50,100,10,100,'%')],
-  code:function(v){ return ['# สูตร: เลี้ยวซ้าย → ตรงไป → หมุนหา → เจอแล้วชน', 'turn_left(' + suW(45) + ', 70)    # เลี้ยวซ้าย 45°'].concat(suKitGo(v, 'ตรงไป'), suKitHunt(suKitSpin('R'), v.atk)); }};
-TILES.su_k_right = {lab:'ขวา แล้วหา', col:C_SUKIT, p:[PO('d','เดินไปไกลแค่ไหน',SU_DIST,'16'), PN('atk','แรงชน',50,100,10,100,'%')],
-  code:function(v){ return ['# สูตร: เลี้ยวขวา → ตรงไป → หมุนหา → เจอแล้วชน', 'turn_right(' + suW(45) + ', 70)    # เลี้ยวขวา 45°'].concat(suKitGo(v, 'ตรงไป'), suKitHunt(suKitSpin('L'), v.atk)); }};
-TILES.su_k_ring = {lab:'วงกลม แล้วหา', col:C_SUKIT, p:[PO('dir','วนไปทาง',SU_LR,'R'), PO('w','ขนาดวง',SU_RING,'w'), PN('atk','แรงชน',50,100,10,100,'%')],
-  code:function(v){ var hi = 80, lo = v.w === 'n' ? 25 : 50, m = v.dir === 'L' ? 'motors(' + lo + ', ' + hi + ')' : 'motors(' + hi + ', ' + lo + ')';
-    return ['# สูตร: เดินเป็นวงกลม → เจอแล้วชน'].concat(suKitGo({d:8}, 'ออกจากจุดเริ่มก่อน'), suKitHunt(m + '    # เดินวงกลม' + (v.dir === 'L' ? 'ซ้าย' : 'ขวา'), v.atk)); }};
-ICON.su_k_str = ic('<path d="M16 28V9"/><path d="M10 15l6-6 6 6"/><circle cx="16" cy="6" r="3" fill="#fff"/>');
-ICON.su_k_left = ic('<path d="M22 28V18a6 6 0 0 0-6-6H8"/><path d="M13 7l-5 5 5 5"/><circle cx="6" cy="12" r="2.6" fill="#fff"/>');
-ICON.su_k_right = ic('<path d="M10 28V18a6 6 0 0 1 6-6h8"/><path d="M19 7l5 5-5 5"/><circle cx="26" cy="12" r="2.6" fill="#fff"/>');
-ICON.su_k_ring = ic('<path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M24 3v6h-6"/><circle cx="16" cy="16" r="3" fill="#fff"/>');
-HELP.su_k_str = HS('สูตรสำเร็จ: ตรงไปแล้วหา', 'หุ่นเดินตรงไปข้างหน้า แล้วหมุนหาคู่ต่อสู้ เห็นเมื่อไหร่ก็พุ่งชน ถ้าถึงขอบเวทีจะถอยกลับเอง ใช้การ์ดเดียวก็แข่งได้เลย', [[['start',{}], ['su_k_str',{d:'16',atk:100}]]]);
-HELP.su_k_left = HS('สูตรสำเร็จ: เลี้ยวซ้ายแล้วหา', 'หุ่นเลี้ยวซ้ายนิดหนึ่ง เดินตรงไป แล้วหมุนหาคู่ต่อสู้ เห็นแล้วพุ่งชน ช่วยหลบการชนตรงๆ ตอนเริ่ม', [[['start',{}], ['su_k_left',{d:'16',atk:100}]]]);
-HELP.su_k_right = HS('สูตรสำเร็จ: เลี้ยวขวาแล้วหา', 'หุ่นเลี้ยวขวานิดหนึ่ง เดินตรงไป แล้วหมุนหาคู่ต่อสู้ เห็นแล้วพุ่งชน ช่วยหลบการชนตรงๆ ตอนเริ่ม', [[['start',{}], ['su_k_right',{d:'16',atk:100}]]]);
-HELP.su_k_ring = HS('สูตรสำเร็จ: เดินวงกลมแล้วหา', 'หุ่นเดินเป็นวงกลมรอบเวทีไปเรื่อยๆ เห็นคู่ต่อสู้เมื่อไหร่ก็พุ่งชน ถึงขอบแล้วถอยกลับเอง เลือกวนซ้ายหรือขวา วงแคบหรือกว้างได้', [[['start',{}], ['su_k_ring',{dir:'R',w:'w',atk:100}]]]);
-var SUMO_TAB_KIT = {id:'sk', lab:'⭐ สูตรสำเร็จ', col:C_SUKIT, items:['su_k_str','su_k_left','su_k_right','su_k_ring']};
-var SUMO_TABS_JR = [SUMO_TAB_KIT];
-var SUMO_TABS = [
-  SUMO_TAB_KIT,
-  {id:'sm', lab:'เคลื่อนที่', col:C_MOTOR, items:['su_move','su_back','su_turn','su_pivot','su_curve','su_fwd','su_bwd','su_spin','su_stop']},
-  {id:'ss', lab:'อัลตราโซนิก · หาคู่', col:C_SUSEN, items:['su_if','su_wait_see','su_search','su_hunt']},
-  {id:'sc', lab:'ควบคุม', col:C_FLOW, items:['start','su_wait','loop','forever']},
-  {id:'fn', lab:'ฟังก์ชัน', col:C_FUNC, items:['func','call']}
-];
-var WEDO_TABS = TABS, BPROF = 'wedo', BPKEY = '', BHOLD = false, WEDO_AIEX = null;
-var SUMO_AIEX = ['เดินตรง 2 รอบ แล้วเลี้ยวขวา 45 องศา แล้วล่าคู่ต่อสู้', 'หมุนหาคู่ต่อสู้ แล้วพุ่งเต็มแรง', 'ถ้าเจอขอบให้ถอยแล้วเลี้ยวขวา ถ้าเห็นคู่แข่งให้พุ่ง ไม่เห็นให้หมุนหา', 'เลี้ยวล้อเดียวซ้าย แล้วโค้งขวา'];
-/* รายการจากผู้ช่วยพิมพ์/พูด (v288) → บล็อก */
-function suTile(k, v){ var t = newTile(k); TILES[k].p.forEach(function(p){ if(v && v[p.k] !== undefined) t.v[p.k] = v[p.k]; }); return t; }
-function suItems(items){
-  var MAP = {move:'su_move', back:'su_back', turnA:'su_turn', pivot:'su_pivot', curve:'su_curve', search:'su_search', hunt:'su_hunt', fwd:'su_fwd', bwd:'su_bwd', spin:'su_spin', stop:'su_stop', wait:'su_wait'};
-  var out = [], st = [];
-  (items || []).forEach(function(it){
-    var v = it.v || {}, t = it.t;
-    if(t === 'if'){ out.push(suTile('su_if', v)); st.push({k:'if', n:1}); return; }
-    if(t === 'elif'){ out.push(newTile('else')); out.push(suTile('su_if', v)); if(st.length) st[st.length - 1].n++; return; }
-    if(t === 'else'){ out.push(newTile('else')); return; }
-    if(t === 'end'){ var top = st.pop(); if(!top) return; if(top.k === 'if'){ for(var k = 0; k < top.n; k++) out.push(newTile('endif')); } else out.push(newTile('endloop')); return; }
-    if(t === 'loop'){ out.push(newTile('forever')); st.push({k:'loop'}); return; }
-    if(t === 'rep'){ out.push(suTile('loop', {n:v.n || 3})); st.push({k:'loop'}); return; }
-    if(t === 'tl' || t === 'tr'){ out.push(suTile('su_turn', {dir:t === 'tl' ? 'L' : 'R', ang:Math.max(5, Math.round((v.deg || 570) * 90 / 570 / 5) * 5), spd:v.spd})); return; }
-    if(t === 'sl' || t === 'sr'){ out.push(suTile('su_spin', {dir:t === 'sl' ? 'L' : 'R', spd:v.spd})); return; }
-    if(t === 'mot'){ out.push(suTile('su_curve', {deg:360, l:v.l, r:v.r})); return; }
-    if(t === 'pivot'){ out.push(suTile('su_pivot', {dir:v.dir, spd:v.spd, ang:v.ang ? v.ang : v.deg && v.deg !== 570 ? Math.max(5, Math.round(v.deg * 90 / 1140 / 5) * 5) : 90})); return; }
-    if(t === 'curve'){ var l0 = Number(v.l), r0 = Number(v.r), m0 = Math.max(Math.abs(l0), Math.abs(r0)), a0 = v.ang || 90;
-      if(!v.ang && v.deg && v.deg !== 900 && l0 !== r0 && m0){ a0 = Math.max(5, Math.round(v.deg * Math.abs(l0 - r0) / m0 * 90 / 1140 / 5) * 5); }
-      out.push(suTile('su_curve', {ang:a0, l:l0, r:r0})); return; }
-    if(MAP[t]) out.push(suTile(MAP[t], v));
-  });
-  while(st.length){ var tp = st.pop(); if(tp.k === 'if'){ for(var q = 0; q < tp.n; q++) out.push(newTile('endif')); } else out.push(newTile('endloop')); }
-  return out;
-}
-function suSay(row){
-  return row.filter(function(t){ var d = TILES[t.t]; return d && !d.close && !d.mid && !isHead(t.t); }).slice(0, 10).map(function(t){
-    var d = TILES[t.t], bits = d.p.map(function(p){ var v = t.v[p.k]; if(p.t === 'opt'){ var o = p.o.filter(function(x){ return x[1] === v; })[0]; return o ? o[0] : v; } return (p.pre ? p.pre + ' ' : '') + v + (p.u || ''); });
-    return d.lab + (bits.length ? ' · ' + bits.join(' · ') : '');
-  });
-}
-var _aiParse0 = aiParse;
-aiParse = function(raw){
-  if(BPROF !== 'sumo') return _aiParse0(raw);
-  var r = window.__sumoParse ? window.__sumoParse(raw) : {msg:'ยังไม่พร้อม'};
-  if(!r.items) return {msg:r.msg};
-  var row = [newTile('start')].concat(suItems(r.items));
-  return {rows:[row], say:suSay(row)};
-};
-var _aiBox0 = aiBox;
-aiBox = function(){ var h = _aiBox0(); return BPROF === 'sumo' ? h.replace(/placeholder="[^"]*"/, 'placeholder="เช่น เดินตรง 2 รอบ แล้วเลี้ยวขวา 45 องศา แล้วล่าคู่ต่อสู้"').replace(/<span>แล้วกด[^<]*<\/span>/, '<span>แล้วกด “สร้างโค้ด” จะได้บล็อกซูโม่ทันที</span>') : h; };
-var _gen0 = generateFromBlocks;
-generateFromBlocks = function(trace){
-  if(BPROF !== 'sumo') return _gen0(trace);
-  var c = _gen0(false).replace(/^([ \t]*)together\((.*)\)[ \t]*$/gm, function(_, ind, names){ return ind + '# ซูโม่ทำทีละสาย (เรียงจากบนลงล่าง)\n' + names.split(/\s*,\s*/).map(function(n){ return ind + n + '()'; }).join('\n'); });
-  return c.trim() ? 'from sumo import *\n\n' + c : '';
-};
-var _rg0 = refreshGenerated;
-refreshGenerated = function(){ _rg0(); if(BPROF === 'sumo' && !BHOLD && window.__sumoBlkPush) try{ window.__sumoBlkPush(genCode || 'from sumo import *\n'); }catch(e){} };
-var _mut0 = mut;
-mut = function(fn){ BHOLD = false; return _mut0(fn); };
-var _save0 = saveBlocks;
-saveBlocks = function(){ if(BPROF === 'sumo'){ try{ if(BPKEY) store(BPKEY, snap()); }catch(e){} return; } _save0(); };
-function suMigrate(key){
-  var sl = String(key).split('.').pop(), d = null; try{ d = JSON.parse(localStorage.getItem('wedo.sumoblk.' + sl) || 'null'); }catch(e){}
-  if(!d || !d.items || !d.items.length) return null;
-  return [[newTile('start')].concat(suItems(d.items))];
-}
-window.__blkProfile = {
-  get: function(){ return BPROF; },
-  set: function(p, key, hold){
-    if(!ws) return false;
-    if(p === BPROF && (p !== 'sumo' || key === BPKEY)){ if(p === 'sumo') BHOLD = !!hold; return true; }
-    try{ saveBlocks(); }catch(e){}
-    BPROF = p; BPKEY = p === 'sumo' ? key : ''; BHOLD = p === 'sumo' && !!hold;
-    TABS = p === 'sumo' ? ((window.__isJunior && window.__isJunior()) ? SUMO_TABS_JR : SUMO_TABS) : WEDO_TABS; S.tab = TABS[0].id; S.palOpen = true;
-    if(WEDO_AIEX === null) WEDO_AIEX = AI_EX.slice();
-    AI_EX.length = 0; Array.prototype.push.apply(AI_EX, p === 'sumo' ? SUMO_AIEX : WEDO_AIEX); AI.res = null; AI.txt = '';
-    document.documentElement.classList.toggle('sumoblk', p === 'sumo');
-    try{ toggleHelp(false); }catch(e){}
-    hist = []; fut = []; S.sel = null; S.pop = false;
-    var js = null; try{ js = store(p === 'sumo' ? BPKEY : 'wedo.tiles2'); }catch(e){}
-    var ok = false; if(js){ try{ restore(js); ok = S.rows.length > 0; }catch(e){} }
-    if(ok && p === 'sumo') S.rows.forEach(function(r){ r.forEach(function(t){ var d = TILES[t.t]; if(!d || !d.p) return; t.v = t.v || {};
-      if((t.t === 'su_pivot' || t.t === 'su_curve') && t.v.ang === undefined) t.v.ang = suAng(t.v, 90);
-      d.p.forEach(function(q){ if(t.v[q.k] === undefined) t.v[q.k] = Array.isArray(q.d) ? q.d.slice() : q.d; }); }); });
-    if(!ok){ var m = p === 'sumo' ? suMigrate(BPKEY) : null, n = m ? normalize(m, null) : null;
-      if(n){ S.rows = n.rows; S.pos = n.pos; } else { S.rows = [[newTile('start')]]; S.pos = [{x:1.5, y:1.5}]; } }
-    changed(); try{ ws.resize(); }catch(e){}
-    return true;
-  },
-  hold: function(){ return BHOLD; },
-  items: suItems
-};
+/* v335: ระบบบล็อกซูโม่แบบเก่า (ใช้ตัวต่อ WeDo) ถูกยกเลิก · ซูโม่ใช้หน้าบล็อกใหม่ของตัวเอง */
+window.__blkProfile = {get: function(){ return 'wedo'; }, set: function(){ return false; }, hold: function(){ return false; }, items: function(){ return []; }};
 
 function toggleHelp(on){
   var el = $('wtHelp'); if(!el) return;
@@ -12038,7 +11884,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v334';
+  var VER = 'v335';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -13102,15 +12948,40 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   /* v206: โค้ด Python ของหุ่นซูโม่ (บันทึกในเครื่องของผู้เล่นแต่ละคน) */
   /* v212: โปรแกรม 4 ช่อง (สีเขียว แดง เหลือง ส้ม) · ตอนแข่งกดปุ่มสีไหน = เริ่มโปรแกรมนั้น */
   var SLOTS = [{k: 'g', c: '#2FBF71', n: 'เขียว', e: '🟢'}, {k: 'r', c: '#FF4D4D', n: 'แดง', e: '🔴'}, {k: 'y', c: '#FFC21F', n: 'เหลือง', e: '🟡'}, {k: 'o', c: '#FF8A2A', n: 'ส้ม', e: '🟠'}];
-  function CKEY(k){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumocode' + (k && k !== 'g' ? '.' + k : ''); }
-  function loadCode(k){ try{ return localStorage.getItem(CKEY(k || 'g')) || ''; }catch(e){ return ''; } }
-  function loadAll(){ var o = {}; SLOTS.forEach(function(sl){ o[sl.k] = loadCode(sl.k); }); return o; }
-  function saveCode(src, k){ try{ if(src) localStorage.setItem(CKEY(k || 'g'), String(src).slice(0, 8000)); else localStorage.removeItem(CKEY(k || 'g')); }catch(e){} }
+  /* v335: โปรแกรมหุ่นซูโม่ = บล็อกใหม่ 4 แบบเท่านั้น (ตรงไป · เลี้ยวซ้าย · เลี้ยวขวา · หมุนหาแล้วชน) · เก็บเป็นรายการบล็อก แล้วแปลงเป็นคำสั่งภายในตอนแข่ง (ผู้เล่นไม่เห็นโค้ด) */
+  var BK = {
+    go:   {c: '#4C97FF', ic: '⬆', n: 'ตรงไป', f: [['deg', 'ระยะ', 720, 0, 5000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%']]},
+    left: {c: '#7A5CFF', ic: '↰', n: 'เลี้ยวซ้าย', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
+    right:{c: '#7A5CFF', ic: '↱', n: 'เลี้ยวขวา', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
+    hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหาศัตรู เจอแล้วชน', f: [['spd', 'ความเร็วหมุน', 40, 5, 100, '%']], last: 1}
+  };
+  var BK_ORDER = ['go', 'left', 'right', 'hunt'];
+  var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80}}, {t: 'left', v: {deg: 90, spd: 60}}, {t: 'hunt', v: {spd: 40}}];
+  function BKEY(){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumoblk2'; }
+  function bkClean(list){ var out = [], hunt = null; (Array.isArray(list) ? list : []).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {}; d.f.forEach(function(f){ var x = Math.round(Number(b.v && b.v[f[0]])); v[f[0]] = isFinite(x) ? Math.max(f[3], Math.min(f[4], x)) : f[2]; }); if(d.last){ hunt = {t: b.t, v: v}; } else out.push({t: b.t, v: v}); }); if(hunt) out.push(hunt); return out.slice(0, 30); }
+  function loadBlk(){ try{ var j = localStorage.getItem(BKEY()); return j ? bkClean(JSON.parse(j)) : null; }catch(e){ return null; } }
+  function saveBlk(list){ try{ localStorage.setItem(BKEY(), JSON.stringify(bkClean(list))); }catch(e){} }
+  function bkW(a){ return Math.round(a * 570 / 90); }   /* มุมที่หุ่นหัน → ดีกรีล้อ (90° ≈ 570) */
+  function bkGen(list){
+    list = bkClean(list); if(!list.length) return '';
+    var o = ['from sumo import *'];
+    list.forEach(function(b){ var v = b.v;
+      if(b.t === 'go') o.push('move(' + v.deg + ', ' + v.spd + ')');
+      else if(b.t === 'left') o.push('turn_left(' + bkW(v.deg) + ', ' + v.spd + ')');
+      else if(b.t === 'right') o.push('turn_right(' + bkW(v.deg) + ', ' + v.spd + ')');
+      else if(b.t === 'hunt') o.push('while True:', '    if edge():', '        backward(70)', '        wait(0.4)', '        turn_right(570, 70)', '    elif see_front():', '        forward(100)', '    else:', '        spin_right(' + v.spd + ')');
+    });
+    return o.join('\n') + '\n';
+  }
+  function loadCode(k){ if(k && k !== 'g') return ''; var b = loadBlk(); return b ? bkGen(b) : ''; }
+  function loadAll(){ return {g: loadCode('g'), r: '', y: '', o: ''}; }
+  /* ล้างโค้ด Python และบล็อกซูโม่แบบเก่าที่เคยบันทึกไว้ในเครื่อง */
+  try{ for(var q = localStorage.length - 1; q >= 0; q--){ var kq = localStorage.key(q); if(kq && (/\.wedo\.sumocode(\.|$)/.test(kq) || /^wedo\.sumo(tiles|blk)\./.test(kq) || kq === 'wedo.sumoTab')) localStorage.removeItem(kq); } }catch(e){}
   function srcOk(src){ if(!src || !src.replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim() || !window.SumoPy) return false; return window.SumoPy.compile(src).ok; }
   function codeOk(src){ if(src !== undefined) return srcOk(src); var a = loadAll(); return SLOTS.some(function(sl){ return srcOk(a[sl.k]); }); }
   function need(ctl){
     if(!built()){ if(window.__needRobot) window.__needRobot({kind: 's', what: 'สนามซูโม่'}); return false; }
-    if(ctl !== 'joy' && !codeOk()){ ov('<div class="rcard"><h3>🐍 ต้องเขียนโค้ดให้หุ่นซูโม่ก่อน</h3><p>ก่อนลงแข่ง ต้องเขียนโปรแกรม Python ให้หุ่นซูโม่ แล้วกด 💾 บันทึก<br>ตอนแข่ง หุ่นจะทำงานตามโค้ดที่เขียนไว้ · ลองเริ่มจากตัวอย่างในหน้าเขียนโค้ดได้เลย</p><div class="rbtn"><button type="button" data-so="code">🐍 ไปเขียนโค้ด</button><button type="button" data-so="close">ไว้ทีหลัง</button></div></div>'); return false; }
+    if(ctl !== 'joy' && !codeOk()){ ov('<div class="rcard"><h3>🧱 ต่อบล็อกให้หุ่นซูโม่ก่อน</h3><p>ก่อนลงแข่ง ต้องต่อบล็อกโปรแกรมให้หุ่นซูโม่<br>ตอนแข่ง หุ่นจะทำงานตามบล็อกที่ต่อไว้</p><div class="rbtn"><button type="button" data-so="code">🧱 ไปต่อบล็อก</button><button type="button" data-so="close">ไว้ทีหลัง</button></div></div>'); return false; }
     return true;
   }
   /* ให้หุ่นทำงานตามโค้ด: มอเตอร์ซ้าย/ขวา → เดินหน้า/เลี้ยว · เซ็นเซอร์อัลตราโซนิกเห็นได้เฉพาะตัวที่ติดไว้ */
@@ -13128,9 +12999,13 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       see: function(d){
         if(d !== 'front'){ if(!r.sideWarn){ r.sideWarn = 1; if((G.edit || G.embed) && r === G.A) edLog('⚠️ see_' + d + '() ใช้ไม่ได้แล้ว: หุ่นซูโม่มีอัลตราโซนิกด้านหน้าตัวเดียว ใช้ see_front()', 'warn'); } return false; }
         var u = r.cfg && r.cfg.u && r.cfg.u[0]; if(!u || !u.on) return false; var o = r === G.A ? G.B : G.A; if(!o || !moving(o)) return false;
-        var T = TIER[Math.min(4, (r.cfg.uL | 0))], dx = o.x - r.x, dy = o.y - r.y, dist = Math.hypot(dx, dy); if(dist > T.r) return false;
+        /* v335: อัลตราโซนิกอ่านค่าเป็นจังหวะ (ระดับสูง อ่านถี่กว่า) และยิ่งหุ่นหมุนเร็ว ยิ่งเห็นไม่ทัน (ระดับสูง เห็นทันกว่า) · ระดับมาจากที่ซื้อด้วยโทเค็นในโรงประกอบหุ่น */
+        var tier = Math.min(4, (r.cfg.uL | 0)), T = TIER[tier], tn = now(), per = [.12, .1, .08, .065, .05][tier];
+        if(r.seeAt && tn - r.seeAt < per && tn >= r.seeAt) return !!r.seeLast; r.seeAt = tn; r.seeLast = false;
+        var dx = o.x - r.x, dy = o.y - r.y, dist = Math.hypot(dx, dy); if(dist > T.r) return false;
         var df = Math.atan2(Math.sin(Math.atan2(dy, dx) - r.th), Math.cos(Math.atan2(dy, dx) - r.th)); if(Math.abs(df) >= T.a + Math.atan2(RAD, dist)) return false;
-        if(Math.random() > T.p) return false; r.seeT = now(); r.seeD = d; return true; },
+        var spin = Math.abs((r.cl && r.cl.rot) || 0), blur = Math.max(0, Math.min(1, (spin - .3) / .7)) * [.85, .72, .58, .45, .3][tier];
+        if(Math.random() > T.p * (1 - blur)) return false; r.seeLast = true; r.seeT = now(); r.seeD = d; return true; },
       print: onPrint || function(){}
     };
     return window.SumoPy.run(c.ast, api);
@@ -13315,15 +13190,15 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     o = o || {}; lv = Math.max(1, Math.min(3, lv | 0 || 2));
     /* v232: ยังประกอบหุ่น/เขียนโค้ดไม่ครบ → เข้า "โหมดดูก่อน" ได้ ใช้หุ่นและโค้ดตัวอย่าง ไม่ได้โทเค็น */
     var pv = !!o.preview || (!o.src && !o.srcs && !(built() && codeOk()));
-    if(pv){ o.srcs = {g: LIB[0].c, r: LIB[1].c, y: LIB[2].c, o: LIB[0].c}; o.hunt = false; }
+    if(pv){ o.srcs = {g: bkGen(BK_DEF), r: '', y: '', o: ''}; o.hunt = false; }
     var me = pv && !built() ? botCfg(2) : sumoCfg(), bc = botCfg(lv);
     var g = {lv: lv, lim: 180, net: null, A: mkRobot(me, 0, 'คุณ'), B: mkRobot(bc, 1, 'บอท' + ['มือใหม่', 'กลาง', 'เก่ง'][lv - 1]), ai: {t: 0, thr: 0, rot: 0}};
-    g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv;
+    g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv || !!o.test;
     g.B.p.spd *= [.95, 1.04, 1.15][lv - 1]; g.B.p.turn *= [.95, 1.06, 1.22][lv - 1]; g.B.p.tq *= [1, 1.1, 1.28][lv - 1]; g.B.p.gr *= [1, 1.08, 1.2][lv - 1]; /* v301 */
     open(g);
     var ov0 = $('smOv'); ov0.classList.toggle('smEmbed', g.embed); fitEmbed();
     var pb = $('smPrev'); if(!pb){ pb = document.createElement('div'); pb.id = 'smPrev'; pb.setAttribute('role', 'note'); ov0.appendChild(pb); }
-    pb.hidden = !pv; if(pv) pb.innerHTML = '👀 <b>โหมดดูก่อน</b> · ใช้หุ่น' + (built() ? 'ของคุณ' : 'ตัวอย่าง') + 'กับโค้ดตัวอย่าง · ไม่ได้โทเค็น · ประกอบหุ่นซูโม่และเขียนโค้ดเองเพื่อแข่งจริง';
+    pb.hidden = !pv; if(pv) pb.innerHTML = '👀 <b>โหมดดูก่อน</b> · ใช้หุ่น' + (built() ? 'ของคุณ' : 'ตัวอย่าง') + 'กับบล็อกตัวอย่าง · ไม่ได้โทเค็น · ประกอบหุ่นซูโม่และต่อบล็อกเองเพื่อแข่งจริง';
   }
   /* v209: ทดลองรันในหน้าเขียนโค้ด = แข่งจริงกับบอท แสดงในช่องขวาของหน้าเขียนโค้ด */
   function fitEmbed(){ var o = $('smOv'); if(!o || !G || !G.embed) return; var st = document.querySelector('#scOv .scStage'); if(!st) return; var r = st.getBoundingClientRect(); o.style.left = r.left + 'px'; o.style.top = r.top + 'px'; o.style.width = r.width + 'px'; o.style.height = r.height + 'px'; }
@@ -13570,14 +13445,14 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     e.innerHTML = h || ''; e.hidden = !h;
   }
   var LIMS = [180, 300];
-  function rules(lim, ctl){ return '<ul class="fmL"><li>⚫ ซูโม่ 1 : 1 · ⏱ ' + Math.floor(lim / 60) + ' นาที · ' + (ctl === 'joy' ? '🎮 ทั้งสองคนบังคับด้วยจอย' : ctl === 'code' ? '🐍 ทั้งสองคนใช้โค้ด Python อัตโนมัติ' : 'แข่งกับบอท = ใช้โค้ด Python เท่านั้น') + '</li><li>แข่ง <b>2 ใน 3 ยก</b> · ดันคู่แข่งออกนอกวง (หรือคู่แข่งฟาวล์) = ชนะยกนั้น · ชนะ 2 ยกก่อน = ชนะแมตช์ทันที · ถ้า 1-1 ตัดสินกันยกที่ 3</li><li>จุดเกิด 4 สี ชิดขอบเวที · ผลัดกันเลือกก่อนทุกยก · อีกฝ่ายเห็นแล้วค่อยเลือกจุดที่เหลือ</li>' +
-    (ctl === 'joy' ? '<li>นับ 3 2 1 START! แล้วบังคับหุ่นด้วยปุ่มบนจอหรือลูกศร (ก่อน START หุ่นขยับไม่ได้)</li>' : '<li>มีโปรแกรม Python 4 ช่อง (🟢🔴🟡🟠) · นับ 3 2 1 START! แล้วกด<b>ปุ่มสีของโปรแกรม</b>ที่จะใช้ยกนั้น (หรือกดเลข 1–4) · กดก่อนขึ้น START = <b>ฟาวล์</b> อีกฝ่ายชนะยกนั้น</li>') +
+  function rules(lim, ctl){ return '<ul class="fmL"><li>⚫ ซูโม่ 1 : 1 · ⏱ ' + Math.floor(lim / 60) + ' นาที · ' + (ctl === 'joy' ? '🎮 ทั้งสองคนบังคับด้วยจอย' : ctl === 'code' ? '🧱 ทั้งสองคนใช้บล็อกที่ต่อไว้' : 'แข่งกับบอท = หุ่นทำงานตามบล็อกที่ต่อไว้') + '</li><li>แข่ง <b>2 ใน 3 ยก</b> · ดันคู่แข่งออกนอกวง (หรือคู่แข่งฟาวล์) = ชนะยกนั้น · ชนะ 2 ยกก่อน = ชนะแมตช์ทันที · ถ้า 1-1 ตัดสินกันยกที่ 3</li><li>จุดเกิด 4 สี ชิดขอบเวที · ผลัดกันเลือกก่อนทุกยก · อีกฝ่ายเห็นแล้วค่อยเลือกจุดที่เหลือ</li>' +
+    (ctl === 'joy' ? '<li>นับ 3 2 1 START! แล้วบังคับหุ่นด้วยปุ่มบนจอหรือลูกศร (ก่อน START หุ่นขยับไม่ได้)</li>' : '<li>นับ 3 2 1 START! แล้วกด<b>ปุ่ม 🟢</b> (หรือเลข 1) ให้หุ่นเริ่มทำงานตามบล็อก · กดก่อนขึ้น START = <b>ฟาวล์</b> อีกฝ่ายชนะยกนั้น</li>') +
     '<li>🪙 ชนะแมตช์ (2 ใน 3) บอทมือใหม่ได้ 2 · กลาง 3 · เก่ง 4 โทเค็น · ชนะเพื่อนได้ 1 โทเค็น · ออกก่อนจบ = แพ้ทันที ไม่ได้โทเค็น (อีกฝ่ายได้โทเค็นทันที) · หมดเวลาคะแนนเท่ากัน = เสมอ ไม่มีใครได้</li></ul>'; }
   function invite(u){
     if(!P()) return;
     if(M){ ov('<div class="rcard"><h3>มีแมตช์ค้างอยู่</h3><div class="rbtn"><button type="button" data-so="close">ตกลง</button></div></div>'); return; }
     ov('<div class="rcard fmCard"><h3>⚫ เชิญ ' + esc(nm(u)) + ' แข่งซูโม่ 1 : 1</h3><label>⏱ เวลา <select id="so_lim">' + LIMS.map(function(l){ return '<option value="' + l + '"' + (l === 180 ? ' selected' : '') + '>' + l / 60 + ' นาที</option>'; }).join('') + '</select></label>' +
-      '<label>วิธีบังคับ (ทั้งสองคนใช้แบบเดียวกัน) <select id="so_ctl"><option value="code"' + (S.ctl !== 'joy' ? ' selected' : '') + '>🐍 โค้ด Python อัตโนมัติ</option><option value="joy"' + (S.ctl === 'joy' ? ' selected' : '') + '>🎮 จอยบังคับเอง</option></select></label>' +
+      '<label>วิธีบังคับ (ทั้งสองคนใช้แบบเดียวกัน) <select id="so_ctl"><option value="code"' + (S.ctl !== 'joy' ? ' selected' : '') + '>🧱 บล็อกที่ต่อไว้ (อัตโนมัติ)</option><option value="joy"' + (S.ctl === 'joy' ? ' selected' : '') + '>🎮 จอยบังคับเอง</option></select></label>' +
       rules(180, S.ctl) + '<div class="rbtn"><button type="button" data-so="send" data-u="' + esc(u) + '">📨 ส่งคำเชิญ</button><button type="button" data-so="close">ยกเลิก</button></div></div>');
   }
   function send(u){
@@ -13680,119 +13555,85 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   window.__smoOnline = {invite: invite, _M: function(){ return M; }};
 
-  /* ---------- v214: หน้าเขียนโค้ดหุ่นซูโม่ · โค้ดด้านซ้าย · ด้านขวาสลับ สนาม / ห้องสมุดโค้ด (ห้องสมุดคัดลอกไม่ได้ ต้องพิมพ์เอง) ---------- */
-  /* v231: ห้องสมุดโค้ดซูโม่ = 3 อัลกอริทึมตัวอย่างเต็มโปรแกรม (ดูได้ คัดลอกไม่ได้ เด็กต้องพิมพ์เอง) */
-  var LIB = [
-    {t: "อัลกอริทึม 1 · เดินตรง แล้วหมุนขวา/ซ้าย แล้วล่าคู่แข่ง", d: "ออกตัวด้วยการเดินตรงตามระยะ แล้วหมุนขวาหรือซ้าย จากนั้นเข้าสู่การล่า: เห็นคู่แข่งพุ่งความเร็ว 100 · ไม่เห็นหรือพุ่งแล้วหลุดระยะให้หมุนหาต่อ · ถึงขอบเวทีถอยกลับ ห้ามตก", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 720        # ระยะเดินตรง (ดีกรี · 360 = ล้อ 1 รอบ)\nTURN = 570        # หมุน (ดีกรี · 570 = หุ่นหันประมาณ 90°)\nSPEED = 80        # ความเร็วเดินออกตัว (0-100)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove(DIST, SPEED)       # 1) เดินตรงไป\nturn_right(TURN, 60)    # 2) หมุนขวา (อยากหมุนซ้าย เปลี่ยนเป็น turn_left)\nhunt()                  # 3) เริ่มล่าคู่แข่ง"},
-    {t: "อัลกอริทึม 2 · เอียง 45° พุ่ง 1 รอบล้อ ส่ายซ้าย-ขวา แล้วล่าคู่แข่ง", d: "เอียงขวา (หรือซ้าย) 45° แล้วพุ่งไป 1 รอบล้อ ส่ายหาไปซ้ายและขวาข้างละ 45° จากนั้นหมุนหาคู่แข่ง เจอให้พุ่ง ไม่เจอให้หมุนต่อ", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nT45 = 285         # เอียง 45° (ดีกรี · 285 = หุ่นหันประมาณ 45°)\nDIST = 360        # ระยะพุ่ง (ดีกรี · 360 = ล้อ 1 รอบ)\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nturn_right(T45, 60)     # 1) เอียงขวา 45° (เอียงซ้าย ใช้ turn_left)\nmove(DIST, 100)         # 2) พุ่งไปข้างหน้า 1 รอบล้อ\nturn_left(T45 * 2, 60)  # 3) ส่ายหาไปทางซ้าย 45°\nturn_right(T45 * 2, 60) # 4) ส่ายหาไปทางขวา 45°\nhunt()                  # 5) หมุนหาคู่แข่ง เจอแล้วพุ่ง"},
-    {t: "อัลกอริทึม 3 · เดินโค้งเลาะขอบ (โค้งกว้าง/โค้งแคบ) แล้วล่าคู่แข่ง", d: "ปรับความเร็วล้อซ้าย-ขวาให้ต่างกันเพื่อเดินโค้ง: ต่างกันน้อย = โค้งกว้าง · ต่างกันมาก = โค้งแคบ · ใส่ระยะโค้งเป็นดีกรี เสร็จแล้วหมุนหาคู่แข่ง", c: "from sumo import *\n\n# ===== ตั้งค่า (ปรับเองได้) =====\nDIST = 900        # ระยะโค้ง (ดีกรี)\nLEFT = 80         # ความเร็วล้อซ้าย\nRIGHT = 45        # ความเร็วล้อขวา\n#   โค้งกว้าง: ล้อสองข้างต่างกันน้อย เช่น LEFT = 80, RIGHT = 65\n#   โค้งแคบ:  ล้อสองข้างต่างกันมาก เช่น LEFT = 80, RIGHT = 20\n#   โค้งขวา: LEFT มากกว่า RIGHT · โค้งซ้าย: RIGHT มากกว่า LEFT\nSPIN = 40         # ความเร็วหมุนหาคู่แข่ง (0-100)\n\ndef hunt():                 # ล่าคู่แข่ง (ทำซ้ำตลอดจนจบยก)\n    while True:\n        if edge():              # ถึงขอบเวที ห้ามพุ่งตก!\n            backward(70)        # ถอยกลับเข้ามา\n            wait(0.4)\n            turn_right(570, 70) # หันกลับเข้ากลางเวที\n        elif see_front():       # อัลตราโซนิกเห็นคู่แข่ง\n            forward(100)        # พุ่งเข้าใส่เต็มแรง\n            wait(0.15)\n        else:                   # ไม่เห็น (หรือหลุดจากระยะ)\n            spin_right(SPIN)    # หมุนหาต่อ\n\n# ===== ท่าออกตัว =====\nmove_tank(DIST, LEFT, RIGHT)   # 1) เดินโค้งเลาะขอบ\nhunt()                         # 2) หมุนหาคู่แข่ง เจอแล้วพุ่ง"}
-  ];
-  var API_HTML = '<ul class="scApi"><li><code>move(ดีกรี, ความเร็ว)</code> เดินตามระยะ แล้วหยุด (360 = ล้อ 1 รอบ)</li><li><code>move_tank(ดีกรี, ล้อซ้าย, ล้อขวา)</code> เอียงซ้าย/ขวาตามระยะ</li><li><code>turn_left(ดีกรี)</code> · <code>turn_right(ดีกรี)</code> หมุนอยู่กับที่ตามดีกรี (≈570 = 90°)</li><li><code>motors(ซ้าย, ขวา)</code> · <code>forward(ความเร็ว)</code> · <code>backward(ความเร็ว)</code> · <code>spin_left(ความเร็ว)</code> · <code>spin_right(ความเร็ว)</code> วิ่งไปเรื่อย ๆ</li><li><code>stop()</code> หยุด · <code>wait(วินาที)</code> รอ</li><li><code>see_front()</code> อัลตราโซนิกด้านหน้าเห็นคู่แข่งที่เคลื่อนไหวไหม</li><li><code>edge()</code> เซนเซอร์ขอบเวที (ติดมากับหุ่นทุกตัว) = True เมื่อด้านหน้าหุ่นใกล้ขอบ ใช้กันพุ่งตก</li><li>ความเร็ว -100 ถึง 100 · ใช้ได้: ตัวแปร if/elif/else while for def print</li></ul>';
-  var ED = {run: false, lv: 2, cur: 'g', buf: {g: '', r: '', y: '', o: ''}, view: 'field'};
-  var BOOK = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4.5h6.5c1 0 1.5.6 1.5 1.5v13.5c0-1-.6-1.5-1.5-1.5H4z" fill="#fff" stroke="#2B1237" stroke-width="2" stroke-linejoin="round"/><path d="M20 4.5h-6.5c-1 0-1.5.6-1.5 1.5v13.5c0-1 .6-1.5 1.5-1.5H20z" fill="#FFD23F" stroke="#2B1237" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 8h3M6.5 11h3M14.5 8h3M14.5 11h3" stroke="#2B1237" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  var FIELD = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#F4DDA8" stroke="#2B1237" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="7" y="10" width="4" height="4" rx="1" fill="#FF5FA8" stroke="#2B1237" stroke-width="1"/><rect x="13" y="10" width="4" height="4" rx="1" fill="#3D8BFF" stroke="#2B1237" stroke-width="1"/></svg>';
+  /* ---------- v335: หน้าต่อบล็อกหุ่นซูโม่ (บล็อกใหม่ 4 แบบ) · ซ้าย = บล็อก · ขวา = สนามทดลองแข่ง ---------- */
+  var ED = {run: false, lv: 2, list: []};
+  function bkCard(b, i, n){
+    var d = BK[b.t];
+    var inp = d.f.map(function(f){ return '<label class="bkF"><span>' + f[1] + '</span><input type="number" inputmode="numeric" data-bi="' + i + '" data-bf="' + f[0] + '" min="' + f[3] + '" max="' + f[4] + '" step="1" value="' + b.v[f[0]] + '" aria-label="' + d.n + ' ' + f[1] + ' (' + f[5] + ')"><em>' + f[5] + '</em></label>'; }).join('');
+    var tip = b.t === 'hunt' ? '<p class="bkTip">เจอศัตรูแล้วพุ่งชนด้วยความเร็ว 100 · หมุนเร็วเกิน อัลตราโซนิกอาจเห็นไม่ทัน</p>' : '';
+    return '<li class="bkC" style="--c:' + d.c + '"><span class="bkN" aria-hidden="true">' + (i + 1) + '</span><div class="bkB"><b><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</b><div class="bkFs">' + inp + '</div>' + tip + '</div>' +
+      '<div class="bkAct">' + (d.last ? '' : '<button type="button" data-bm="up" data-bi="' + i + '" aria-label="เลื่อนขึ้น"' + (i ? '' : ' disabled') + '>▲</button><button type="button" data-bm="dn" data-bi="' + i + '" aria-label="เลื่อนลง"' + (i < n - 1 && !BK[ED.list[i + 1].t].last ? '' : ' disabled') + '>▼</button>') + '<button type="button" data-bm="del" data-bi="' + i + '" aria-label="ลบบล็อก">✕</button></div></li>';
+  }
+  function edDraw(){
+    var ul = $('bkList'); if(!ul) return; var n = ED.list.length;
+    ul.innerHTML = n ? ED.list.map(function(b, i){ return bkCard(b, i, n); }).join('') : '<li class="bkEmpty">แตะบล็อกด้านบนเพื่อเพิ่มลงในโปรแกรม</li>';
+    var hasHunt = ED.list.some(function(b){ return BK[b.t].last; });
+    [].forEach.call(document.querySelectorAll('#scOv [data-ba]'), function(x){ x.disabled = x.dataset.ba === 'hunt' && hasHunt; });
+    edNote();
+  }
+  function edAdd(t){
+    var d = BK[t]; if(!d) return; var v = {}; d.f.forEach(function(f){ v[f[0]] = f[2]; });
+    var hi = -1; ED.list.forEach(function(b, i){ if(BK[b.t].last) hi = i; });
+    if(d.last){ if(hi >= 0) return; ED.list.push({t: t, v: v}); } else if(hi >= 0) ED.list.splice(hi, 0, {t: t, v: v}); else ED.list.push({t: t, v: v});
+    saveBlk(ED.list); edDraw();
+    var ul = $('bkList'); if(ul) ul.scrollTop = ul.scrollHeight;
+  }
+  function edLog(t, cls){ var o = $('scOut'); if(!o) return; o.textContent = t; o.className = cls || ''; }
+  function edNote(){
+    var n = $('scNote'), c = sumoCfg(), on = c && c.u && c.u[0] && c.u[0].on, nm0 = ['พื้นฐาน', 'ระยะกลาง', 'ระยะไกล', 'แม่นยำสูง', 'คู่ 2 ตัว แม่นยำสูงมาก'][(c && c.uL) | 0];
+    if(n) n.textContent = 'บันทึกอัตโนมัติ · อัลตราโซนิกหน้า: ' + (on ? nm0 : 'ยังไม่ได้ติด (ติดที่โรงประกอบหุ่น ไม่งั้นหุ่นมองไม่เห็นศัตรู)');
+  }
   function edUi(){
     var o = $('scOv'); if(o) return o;
-    o = document.createElement('div'); o.id = 'scOv'; o.hidden = true; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'เขียนโค้ดหุ่นยนต์ซูโม่');
-    o.innerHTML = '<div class="scBar"><b>โค้ดหุ่นยนต์ซูโม่ (Python)</b>' +
-      '<button type="button" data-sc="lib" class="scIco" aria-label="ห้องสมุดโค้ด" title="ห้องสมุดโค้ด" aria-pressed="false">' + BOOK + '</button>' +
-      '<button type="button" data-sc="save" class="scSave">บันทึก</button><button type="button" data-sc="close" class="scX" aria-label="ปิด">✕</button></div>' +
-      '<div class="scMain"><div class="scLeft"><div class="scSlots" role="tablist" aria-label="โปรแกรม 4 ช่อง">' + SLOTS.map(function(sl, i){ return '<button type="button" role="tab" data-scs="' + sl.k + '" style="--c:' + sl.c + '"><span class="dot" aria-hidden="true"></span>โปรแกรม' + sl.n + '<i></i></button>'; }).join('') + '</div><textarea id="scCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="โค้ด Python (พิมพ์เอง วางข้อความไม่ได้)"></textarea>' +
-      '<details class="scHelp"><summary>คำสั่งที่ใช้ได้</summary>' + API_HTML + '</details><div id="scOut" role="log" aria-live="polite"></div></div>' +
-      '<div class="scRight"><div class="scCtl"><button type="button" data-sc="run" class="scRun">▶ ทดลองแข่ง</button><button type="button" data-sc="stop" class="scStop">■ หยุด</button>' +
-      '<label>แข่งกับบอท <select id="scLv"><option value="1">มือใหม่</option><option value="2" selected>กลาง</option><option value="3">เก่ง</option></select></label>' +
-      '<button type="button" data-sc="field" class="scIco" aria-label="กลับไปที่สนาม" title="สนาม">' + FIELD + '</button></div>' +
-      '<div class="scStage"><canvas id="scCv" aria-label="สนามซูโม่"></canvas><div id="scMsg" aria-live="polite"></div>' +
-      '<div id="scLib" class="scLib" hidden><h3>ห้องสมุดโค้ด</h3><p class="scLibN">ดูตัวอย่างแล้ว<b>พิมพ์เอง</b>ในช่องโค้ดด้านซ้าย (คัดลอกจากตรงนี้ไม่ได้)</p>' +
-        LIB.map(function(x, i){ return '<section><h4>' + (i + 1) + '. ' + esc(x.t) + '</h4><p>' + esc(x.d) + '</p><pre class="nocopy" aria-label="ตัวอย่างโค้ด">' + esc(x.c) + '</pre></section>'; }).join('') + '</div></div>' +
-      '<p class="scNote" id="scNote"></p></div></div>';
+    o = document.createElement('div'); o.id = 'scOv'; o.hidden = true; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'ต่อบล็อกหุ่นยนต์ซูโม่');
+    o.innerHTML = '<div class="scBar"><b>🧱 โปรแกรมหุ่นยนต์ซูโม่</b><button type="button" data-sc="run" class="scRun">▶ ทดลองแข่ง</button><button type="button" data-sc="close" class="scX" aria-label="ปิด">✕</button></div>' +
+      '<div class="scMain"><div class="scLeft"><div class="bkPal" role="group" aria-label="เพิ่มบล็อก">' + BK_ORDER.map(function(t){ var d = BK[t]; return '<button type="button" data-ba="' + t + '" style="--c:' + d.c + '"><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</button>'; }).join('') + '</div>' +
+      '<ol id="bkList" aria-label="โปรแกรม (ทำจากบนลงล่าง)"></ol><p id="scOut" role="status" aria-live="polite"></p><p class="scNote" id="scNote"></p></div>' +
+      '<div class="scRight"><div class="scCtl"><label>แข่งกับบอท <select id="scLv"><option value="1">มือใหม่</option><option value="2" selected>กลาง</option><option value="3">เก่ง</option></select></label><button type="button" data-sc="stop" class="scStop">■ หยุด</button></div>' +
+      '<div class="scStage"><canvas id="scCv" aria-label="สนามซูโม่"></canvas><div id="scMsg" aria-live="polite"></div></div></div></div>';
     document.body.appendChild(o);
-    var ta = $('scCode'), lib = $('scLib');
-    ta.addEventListener('keydown', function(e){
-      if(e.key === 'Tab'){ e.preventDefault(); var s0 = ta.selectionStart, e0 = ta.selectionEnd; ta.setRangeText('    ', s0, e0, 'end'); }
-      else if(e.key === 'Enter'){ var s1 = ta.selectionStart, line = ta.value.slice(0, s1).split('\n').pop(), ind = line.match(/^ */)[0]; if(/:\s*(#.*)?$/.test(line)) ind += '    '; e.preventDefault(); ta.setRangeText('\n' + ind, s1, ta.selectionEnd, 'end'); ED.buf[ED.cur] = ta.value; ED.dirty = true; edNote(); }
-      else if((e.ctrlKey || e.metaKey) && e.key === 's'){ e.preventDefault(); edSave(); }
-      e.stopPropagation();
-    });
-    /* ต้องพิมพ์เอง: วาง/ลากข้อความเข้ามาไม่ได้ */
-    ['paste', 'drop'].forEach(function(n){ ta.addEventListener(n, function(e){ e.preventDefault(); edLog('พิมพ์โค้ดเองนะ · วางข้อความไม่ได้', 'warn'); }); });
-    ta.addEventListener('beforeinput', function(e){ if(e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' || e.inputType === 'insertFromPasteAsQuotation'){ e.preventDefault(); } });
-    /* ห้องสมุดโค้ด: คัดลอก/เลือก/ลากไม่ได้ */
-    ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(function(n){ lib.addEventListener(n, function(e){ e.preventDefault(); }); });
-    ta.addEventListener('input', function(){ ED.buf[ED.cur] = ta.value; ED.dirty = true; edNote(); });
-    o.querySelector('.scSlots').addEventListener('click', function(e){ var b = e.target.closest('[data-scs]'); if(b) edSlot(b.dataset.scs); });
     $('scLv').addEventListener('change', function(e){ ED.lv = +e.target.value; });
+    o.addEventListener('input', function(e){ var t = e.target; if(!t.dataset || t.dataset.bf === undefined) return; var b = ED.list[+t.dataset.bi]; if(!b) return; var x = Number(t.value); if(t.value !== '' && isFinite(x)){ b.v[t.dataset.bf] = x; saveBlk(ED.list); } });
+    o.addEventListener('change', function(e){ var t = e.target; if(!t.dataset || t.dataset.bf === undefined) return; ED.list = bkClean(ED.list); saveBlk(ED.list); var b = ED.list[+t.dataset.bi]; if(b) t.value = b.v[t.dataset.bf]; });
     o.addEventListener('click', function(e){
+      var ad = e.target.closest('[data-ba]'); if(ad){ edAdd(ad.dataset.ba); return; }
+      var m = e.target.closest('[data-bm]'); if(m){ var i = +m.dataset.bi, L0 = ED.list;
+        if(m.dataset.bm === 'del') L0.splice(i, 1); else if(m.dataset.bm === 'up' && i > 0){ var x0 = L0[i - 1]; L0[i - 1] = L0[i]; L0[i] = x0; } else if(m.dataset.bm === 'dn' && i < L0.length - 1){ var x1 = L0[i + 1]; L0[i + 1] = L0[i]; L0[i] = x1; }
+        ED.list = bkClean(L0); saveBlk(ED.list); edDraw(); return; }
       var b = e.target.closest('[data-sc]'); if(!b) return; var a = b.dataset.sc;
-      if(a === 'close') closeEditor(); else if(a === 'save') edSave(); else if(a === 'run'){ edView('field'); edRun(); } else if(a === 'stop') edStop('■ หยุดแล้ว');
-      else if(a === 'lib') edView(ED.view === 'lib' ? 'field' : 'lib'); else if(a === 'field') edView('field');
+      if(a === 'close') closeEditor(); else if(a === 'run') edRun(); else if(a === 'stop') edStop('■ หยุดแล้ว');
     });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !o.hidden) closeEditor(); });
     return o;
   }
-  function edView(v){
-    ED.view = v; var lib = $('scLib'); if(!lib) return; lib.hidden = v !== 'lib';
-    var b = document.querySelector('#scOv [data-sc="lib"]'); if(b) b.setAttribute('aria-pressed', String(v === 'lib'));
-    var f = document.querySelector('#scOv [data-sc="field"]'); if(f) f.hidden = v !== 'lib';
-    if(v === 'lib' && G && G.embed) close();
-  }
-  function edLog(t, cls){ var o = $('scOut'); if(!o) return; var d = document.createElement('div'); d.textContent = t; if(cls) d.className = cls; o.appendChild(d); while(o.childNodes.length > 60) o.removeChild(o.firstChild); o.scrollTop = o.scrollHeight; }
-  function edNote(){
-    var n = $('scNote'), c = sumoCfg(), on = c && c.u && c.u[0] && c.u[0].on, nm0 = ['พื้นฐาน', 'ระยะกลาง', 'ระยะไกล', 'แม่นยำสูง', 'คู่ 2 ตัว แม่นยำสูงมาก'][(c && c.uL) | 0];
-    [].forEach.call(document.querySelectorAll('#scOv [data-scs]'), function(b){ var src = ED.buf[b.dataset.scs] || '', em = !src.replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim(); b.classList.toggle('empty', em); b.querySelector('i').textContent = em ? ' (ว่าง)' : ''; b.setAttribute('aria-selected', String(b.dataset.scs === ED.cur)); });
-    if(n) n.textContent = (ED.dirty ? 'ยังไม่ได้บันทึก · ' : 'บันทึกแล้ว · ') + 'กำลังแก้: โปรแกรม' + slotOf(ED.cur).n + ' · อัลตราโซนิกหน้า: ' + (on ? nm0 : 'ยังไม่ได้ติด');
-  }
-  function goLine(line){ var ta = $('scCode'); if(!ta || !line) return; var ls = ta.value.split('\n'), st = 0; for(var i = 0; i < line - 1 && i < ls.length; i++) st += ls[i].length + 1; ta.focus(); ta.setSelectionRange(st, st + (ls[line - 1] || '').length); }
-  function edSlot(k){
-    var ta = $('scCode'); if(ta) ED.buf[ED.cur] = ta.value; ED.cur = k; if(ta) ta.value = ED.buf[k] || '';
-    edNote();
-  }
-  function slotOf(k){ for(var i = 0; i < 4; i++) if(SLOTS[i].k === k) return SLOTS[i]; return SLOTS[0]; }
-  function hasCode(src){ return !!(src || '').replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim(); }
-  /* ตรวจทั้ง 4 ช่อง: ช่องที่มีโค้ดต้องไม่มีจุดผิด · ต้องมีอย่างน้อย 1 ช่อง */
-  function edCheck(){
-    var ta = $('scCode'); ED.buf[ED.cur] = ta.value; var any = false;
-    for(var i = 0; i < 4; i++){ var k = SLOTS[i].k, src = ED.buf[k] || ''; if(!hasCode(src)) continue;
-      var c = window.SumoPy.compile(src); if(!c.ok){ edSlot(k); edLog('โปรแกรม' + SLOTS[i].n + ' บรรทัด ' + c.line + ': ' + c.msg, 'err'); goLine(c.line); return false; } any = true; }
-    if(!any){ edLog('ยังไม่มีโค้ดเลย · ลองเปิดห้องสมุดโค้ดดูตัวอย่าง แล้วพิมพ์เองอย่างน้อย 1 โปรแกรม', 'warn'); return false; }
-    return true;
-  }
-  function edSave(){
-    if(!edCheck()) return;
-    SLOTS.forEach(function(sl){ var src = ED.buf[sl.k] || ''; saveCode(hasCode(src) ? src : '', sl.k); });
-    ED.dirty = false; edNote(); edLog('บันทึกทั้ง 4 โปรแกรมแล้ว · ตอนแข่งกดปุ่มสีไหน หุ่นจะทำงานตามโปรแกรมสีนั้น', 'ok');
-  }
   function openEditor(){
     if(G && !G.embed) return; var o = edUi(); o.hidden = false; document.documentElement.classList.add('scOpen');
-    var a = loadAll(), has = SLOTS.some(function(sl){ return a[sl.k]; });
-    ED.buf = {}; SLOTS.forEach(function(sl){ ED.buf[sl.k] = a[sl.k] || 'from sumo import *\n\n'; }); ED.dirty = false; ED.cur = 'g'; $('scOut').innerHTML = ''; $('scCode').value = ED.buf.g; edSlot('g'); edView('field');
-    edLog(has ? 'เปิดโปรแกรมที่บันทึกไว้' : 'เริ่มเขียนโค้ดได้เลย · กดปุ่มรูปหนังสือเพื่อเปิดห้องสมุดโค้ด ดูตัวอย่างแล้วพิมพ์เอง', 'ok');
-    edNote(); edIdle();
+    var saved = loadBlk(); ED.list = saved || BK_DEF.map(function(b){ return {t: b.t, v: JSON.parse(JSON.stringify(b.v))}; }); if(!saved) saveBlk(ED.list);
+    edLog(saved ? 'เปิดโปรแกรมที่บันทึกไว้ · ทำจากบนลงล่าง' : 'เริ่มจากโปรแกรมตัวอย่าง · แก้ตัวเลขหรือแตะบล็อกด้านบนเพื่อเพิ่ม', 'ok');
+    edDraw(); edIdle();
   }
   function closeEditor(){ edStop(); var o = $('scOv'); if(o) o.hidden = true; document.documentElement.classList.remove('scOpen'); }
   /* สนามว่าง (ยังไม่รัน) */
   function edIdle(){ if(G) return; G = {edit: 1, ph: 'pick', over: true, sp: [-1, -1], my: 0, op: 0, A: mkRobot({}, 0, ''), B: mkRobot({}, 1, '')}; draw(); G = null; }
   function edRun(){
-    if(!edCheck()) return;
+    ED.list = bkClean(ED.list); if(!ED.list.length){ edLog('ยังไม่มีบล็อกเลย · แตะบล็อกด้านบนเพื่อเพิ่มก่อน', 'warn'); return; }
     if(G && !G.embed) return; if(G) close();
-    edLog('▶ ทดลองแข่งจริงกับบอท' + ['มือใหม่', 'กลาง', 'เก่ง'][(ED.lv || 2) - 1] + ' · ตอนขึ้น START กดปุ่มสีเลือกโปรแกรม (ยังไม่บันทึกก็ทดลองได้ · ไม่ได้โทเค็น)', 'ok');
-    var srcs = {}; SLOTS.forEach(function(sl){ srcs[sl.k] = hasCode(ED.buf[sl.k]) ? ED.buf[sl.k] : ''; });
-    startBot(ED.lv || 2, {srcs: srcs, embed: true, onPrint: function(t){ edLog('print: ' + t); }});
+    edLog('▶ ทดลองแข่งกับบอท' + ['มือใหม่', 'กลาง', 'เก่ง'][(ED.lv || 2) - 1] + ' · ตอนขึ้น START กดปุ่ม 🟢 เพื่อเริ่ม (ทดลองไม่ได้โทเค็น)', 'ok');
+    startBot(ED.lv || 2, {srcs: {g: bkGen(ED.list), r: '', y: '', o: ''}, embed: true, test: true});
   }
   function edStop(msg){ if(G && (G.edit || G.embed)){ close(); if(msg) edLog(msg); } }
   function edDone(){ }
   function edTick(){ }
-  window.__sumoEditor = {open: openEditor, close: closeEditor, _ED: ED};
-  /* ปุ่มเขียนโค้ดในโรงประกอบหุ่น (หน้า หุ่นยนต์ซูโม่) */
+  window.__sumoEditor = {open: openEditor, close: closeEditor, _ED: ED, gen: bkGen};
+  /* ปุ่มต่อบล็อกในโรงประกอบหุ่น (หน้า หุ่นยนต์ซูโม่) */
   setInterval(function(){
     var tb = $('lbTabs'), sm = false; try{ sm = A().kind() === 's'; }catch(e){}
     var b = $('scBtn');
     if(!tb || !sm){ if(b) b.remove(); return; }
-    if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'scBtn'; b.className = 'scBtn'; b.textContent = 'เขียนโค้ดหุ่นยนต์ซูโม่'; b.addEventListener('click', openEditor); }
+    if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'scBtn'; b.className = 'scBtn'; b.textContent = '🧱 ต่อบล็อกหุ่นยนต์ซูโม่'; b.addEventListener('click', openEditor); }
     if(b.parentNode !== tb) tb.appendChild(b);
-    var ok = codeOk(); b.classList.toggle('need', !ok); b.title = ok ? 'มีโค้ดบันทึกไว้แล้ว' : 'ยังไม่มีโค้ด · ต้องเขียนก่อนลงแข่ง';
+    var ok = codeOk(); b.classList.toggle('need', !ok); b.title = ok ? 'มีโปรแกรมบล็อกบันทึกไว้แล้ว' : 'ยังไม่มีโปรแกรม · ต้องต่อบล็อกก่อนลงแข่ง';
   }, 500);
-
   /* ---------- เมนูสนามซูโม่ + ปุ่มในล็อบบี้ ---------- */
   var S = {vs: 'bot', lv: 2, ctl: 'code'};
   function menu(h){
@@ -13809,12 +13650,12 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function draw0(){
     var ok = built(), pan;
     if(!ok) pan = '<p class="spNote">ต้องประกอบ <b>หุ่นยนต์ซูโม่</b> ให้ครบก่อน (ตัวถัง · คานงัด · บอร์ด · มอเตอร์ 2 · ล้อหลัง 2) · คานงัดธรรมดาใช้ฟรี</p><button type="button" class="fbInvAll" data-smm="build">🔧 ไปประกอบหุ่นซูโม่</button><button type="button" class="fbInvAll smPv" data-smm="preview">👀 เข้าดูสนามก่อน (ไม่ได้โทเค็น)</button>';
-    else if(S.vs === 'bot' && !codeOk()) pan = '<p class="spNote">ต้องเขียนโค้ด Python ให้หุ่นซูโม่ก่อน ตอนแข่งหุ่นจะทำงานตามโค้ดนี้</p><button type="button" class="fbInvAll" data-smm="code">🐍 ไปเขียนโค้ด</button><button type="button" class="fbInvAll smPv" data-smm="preview">👀 เข้าดูสนามก่อน (ไม่ได้โทเค็น)</button>';
-    else if(S.vs === 'bot') pan = '<div class="fbOpt" role="radiogroup" aria-label="ความเก่งของบอท"><b>บอท:</b>' + rad('smlv', 1, S.lv, '🟢 มือใหม่') + rad('smlv', 2, S.lv, '🟡 กลาง') + rad('smlv', 3, S.lv, '🔴 เก่ง') + '</div><p class="spNote">บอทใช้กติกาเดียวกับคุณ: มีโปรแกรม 4 แบบ เลือกเองทุกยก และหาคุณด้วยอัลตราโซนิกด้านหน้าเท่านั้น</p><button type="button" class="fbInvAll" data-smm="bot">▶ เริ่มแข่งกับบอท</button>';
-    else pan = '<div class="fbOpt" role="radiogroup" aria-label="วิธีบังคับ"><b>วิธีบังคับ (ทั้งสองคนใช้แบบเดียวกัน):</b>' + rad('smctl', 'code', S.ctl, '🐍 โค้ด Python อัตโนมัติ') + rad('smctl', 'joy', S.ctl, '🎮 จอยบังคับเอง') + '</div><p class="spNote">เชิญเพื่อนที่ออนไลน์ 1 คนมาแข่งซูโม่ · ชนะได้ 1 โทเค็น</p><button type="button" class="fbInvAll" data-frlist="sm" data-mode="solo" aria-expanded="false">📨 เชิญเพื่อน</button><div class="frList" hidden></div>';
+    else if(S.vs === 'bot' && !codeOk()) pan = '<p class="spNote">ต้องต่อบล็อกให้หุ่นซูโม่ก่อน ตอนแข่งหุ่นจะทำงานตามบล็อกนี้</p><button type="button" class="fbInvAll" data-smm="code">🧱 ไปต่อบล็อก</button><button type="button" class="fbInvAll smPv" data-smm="preview">👀 เข้าดูสนามก่อน (ไม่ได้โทเค็น)</button>';
+    else if(S.vs === 'bot') pan = '<div class="fbOpt" role="radiogroup" aria-label="ความเก่งของบอท"><b>บอท:</b>' + rad('smlv', 1, S.lv, '🟢 มือใหม่') + rad('smlv', 2, S.lv, '🟡 กลาง') + rad('smlv', 3, S.lv, '🔴 เก่ง') + '</div><p class="spNote">บอทใช้กติกาเดียวกับคุณ: หาคุณด้วยอัลตราโซนิกด้านหน้าเท่านั้น · ตอนขึ้น START กดปุ่ม 🟢 เพื่อเริ่มโปรแกรม</p><button type="button" class="fbInvAll" data-smm="bot">▶ เริ่มแข่งกับบอท</button>';
+    else pan = '<div class="fbOpt" role="radiogroup" aria-label="วิธีบังคับ"><b>วิธีบังคับ (ทั้งสองคนใช้แบบเดียวกัน):</b>' + rad('smctl', 'code', S.ctl, '🧱 บล็อกที่ต่อไว้ (อัตโนมัติ)') + rad('smctl', 'joy', S.ctl, '🎮 จอยบังคับเอง') + '</div><p class="spNote">เชิญเพื่อนที่ออนไลน์ 1 คนมาแข่งซูโม่ · ชนะได้ 1 โทเค็น</p><button type="button" class="fbInvAll" data-frlist="sm" data-mode="solo" aria-expanded="false">📨 เชิญเพื่อน</button><div class="frList" hidden></div>';
     menu('<div class="rcard raCard"><div class="raHd"><h3>⚫ สนามซูโม่ · 1 : 1</h3><button type="button" class="spX" data-smm="close" aria-label="ปิด">✕</button></div>' + rules(180, S.vs === 'bot' ? '' : S.ctl) +
       '<div class="fbOpt" role="radiogroup" aria-label="แข่งกับ"><b>แข่งกับ:</b>' + rad('smvs', 'bot', S.vs, '🤖 บอท') + rad('smvs', 'friend', S.vs, '🧑 เพื่อน') + '</div><div class="raPan">' + pan + '</div>' +
-      '<div class="rbtn"><button type="button" data-smm="code">🐍 เขียนโค้ด</button><button type="button" data-smm="build">🔧 หุ่นยนต์ซูโม่</button><button type="button" data-smm="close">ไว้ทีหลัง</button></div></div>');
+      '<div class="rbtn"><button type="button" data-smm="code">🧱 ต่อบล็อก</button><button type="button" data-smm="build">🔧 หุ่นยนต์ซูโม่</button><button type="button" data-smm="close">ไว้ทีหลัง</button></div></div>');
   }
   function goBuild(){
     window.__wantSumo = 1; location.hash = 'wardrobe';
@@ -14804,7 +14645,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v334'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v335'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14867,221 +14708,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   }, 600);
 })();
 
-/* ================= v288: บล็อกสำเร็จหุ่นซูโม่ (หน้าตาแบบบล็อก WeDo แต่เป็นของซูโม่) → โค้ด Python ซูโม่ ================= */
-(function(){
-  var SENS = [['front', 'เห็นคู่แข่งข้างหน้า', 'see_front()', '👁', 'เห็นหน้า'], ['edge', 'เจอขอบเวที', 'edge()', '⚠', 'เจอขอบ'], ['left', 'เห็นคู่แข่งทางซ้าย', 'see_left()', '👈', 'เห็นซ้าย'], ['right', 'เห็นคู่แข่งทางขวา', 'see_right()', '👉', 'เห็นขวา'], ['back', 'เห็นคู่แข่งข้างหลัง', 'see_back()', '🔙', 'เห็นหลัง']];
-  function sens(k){ return SENS.filter(function(x){ return x[0] === k; })[0] || SENS[0]; }
-  var LR = [['ซ้าย', 'L'], ['ขวา', 'R']];
-  function w(a){ return Math.round(a * 570 / 90); }   /* มุมหุ่น → ดีกรี (570 ≈ 90°) */
-  /* f: [คีย์, ป้าย, ค่าเริ่ม, ต่ำสุด, สูงสุด, หน่วย] หรือ [คีย์, ป้าย, ค่าเริ่ม, [[ป้าย, ค่า]...]] */
-  var T = {
-    move:  {c: '#4C97FF', ic: '⬆', lab: 'เดินตรง', f: [['deg', 'ระยะ', 720, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 80, 0, 100, '%']], py: function(v){ return 'move(' + v.deg + ', ' + v.spd + ')'; }},
-    back:  {c: '#4C97FF', ic: '⬇', lab: 'ถอยตรง', f: [['deg', 'ระยะ', 360, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 70, 0, 100, '%']], py: function(v){ return 'move(' + v.deg + ', -' + v.spd + ')'; }},
-    turnA: {c: '#3373CC', ic: '↻', lab: 'เลี้ยวตามมุม', f: [['dir', 'ทาง', 'R', LR], ['ang', 'มุม', 45, 0, 360, '°'], ['spd', 'ความเร็ว', 60, 0, 100, '%']],
-            py: function(v){ return (v.dir === 'L' ? 'turn_left(' : 'turn_right(') + w(v.ang) + ', ' + v.spd + ')    # เลี้ยว ' + v.ang + '°'; }},
-    pivot: {c: '#3373CC', ic: '↪', lab: 'เลี้ยวล้อเดียว', f: [['dir', 'ทาง', 'R', LR], ['deg', 'ระยะ', 570, 0, 5000, '°ล้อ'], ['spd', 'ความเร็ว', 60, 0, 100, '%']],
-            py: function(v){ return 'move_tank(' + v.deg + ', ' + (v.dir === 'L' ? '0, ' + v.spd : v.spd + ', 0') + ')    # เลี้ยวล้อเดียว' + (v.dir === 'L' ? 'ซ้าย' : 'ขวา'); }},
-    curve: {c: '#3373CC', ic: '⤴', lab: 'เลี้ยว 2 ล้อ (โค้ง)', f: [['deg', 'ระยะ', 900, 0, 5000, '°ล้อ'], ['l', 'ล้อซ้าย', 80, -100, 100, '%'], ['r', 'ล้อขวา', 45, -100, 100, '%']], py: function(v){ return 'move_tank(' + v.deg + ', ' + v.l + ', ' + v.r + ')'; }},
-    search:{c: '#E6A100', ic: '🔍', lab: 'หมุนรอบตัวหาคู่ต่อสู้', f: [['dir', 'ทาง', 'R', LR], ['spd', 'ความเร็ว', 40, 0, 100, '%']],
-            py: function(v){ return 'while not see_front():    # หมุนหาจนเห็นคู่ต่อสู้\n    ' + (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + v.spd + ')\nstop()'; }},
-    hunt:  {c: '#E6A100', ic: '⚔', lab: 'ล่าคู่ต่อสู้ (ทำตลอด)', f: [['how', 'หาโดย', 'spin', [['หมุนรอบตัว', 'spin'], ['เดินตรงไปหา', 'go']]], ['atk', 'แรงพุ่ง', 100, 0, 100, '%'], ['srch', 'แรงตอนหา', 40, 0, 100, '%']],
-            py: function(v){ return 'while True:    # ล่าคู่ต่อสู้\n    if edge():    # ถึงขอบ ห้ามตก\n        backward(70)\n        wait(0.4)\n        turn_right(570, 70)\n    elif see_front():    # อัลตราโซนิกเห็นคู่แข่ง\n        forward(' + v.atk + ')\n    else:\n        ' + (v.how === 'go' ? 'forward(' + v.srch + ')' : 'spin_right(' + v.srch + ')'); }},
-    'if':  {c: '#59C059', ic: '❓', lab: 'ถ้า', s: 1, open: 1, f: [], py: function(v){ return 'if ' + sens(v.s)[2] + ':'; }},
-    elif:  {c: '#59C059', ic: '↪', lab: 'ไม่งั้นถ้า', s: 1, mid: 1, f: [], py: function(v){ return 'elif ' + sens(v.s)[2] + ':'; }},
-    'else':{c: '#59C059', ic: '↪', lab: 'ไม่งั้น', mid: 1, f: [], py: function(){ return 'else:'; }},
-    end:   {c: '#59C059', ic: '◼', lab: 'จบ', close: 1, f: [], py: function(){ return ''; }},
-    fwd:   {c: '#9966FF', ic: '⏩', lab: 'พุ่งไปข้างหน้า', f: [['spd', 'ความเร็ว', 100, 0, 100, '%']], py: function(v){ return 'forward(' + v.spd + ')'; }},
-    bwd:   {c: '#9966FF', ic: '⏪', lab: 'ถอยไปเรื่อยๆ', f: [['spd', 'ความเร็ว', 70, 0, 100, '%']], py: function(v){ return 'backward(' + v.spd + ')'; }},
-    spin:  {c: '#9966FF', ic: '⟳', lab: 'หมุนไปเรื่อยๆ', f: [['dir', 'ทาง', 'R', LR], ['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return (v.dir === 'L' ? 'spin_left(' : 'spin_right(') + v.spd + ')'; }},
-    stop:  {c: '#FF6680', ic: '■', lab: 'หยุด', f: [], py: function(){ return 'stop()'; }},
-    wait:  {c: '#FFAB19', ic: '⏱', lab: 'รอ', f: [['sec', 'เวลา', 0.5, 0, 30, 'วิ']], py: function(v){ return 'wait(' + v.sec + ')'; }},
-    loop:  {c: '#FFAB19', ic: '🔁', lab: 'ทำซ้ำตลอด', open: 1, f: [], py: function(){ return 'while True:'; }},
-    rep:   {c: '#FFAB19', ic: '🔂', lab: 'ทำซ้ำ', open: 1, f: [['n', 'รอบ', 3, 1, 100, 'รอบ']], py: function(v){ return 'for i in range(' + v.n + '):'; }},
-    /* แบบเก่า (v287) ยังเปิดได้ */
-    tl:    {c: '#3373CC', ic: '↶', lab: 'เลี้ยวซ้าย', f: [['deg', 'ระยะ', 570, 0, 3000, '°ล้อ'], ['spd', 'ความเร็ว', 60, 0, 100, '%']], py: function(v){ return 'turn_left(' + v.deg + ', ' + v.spd + ')'; }, old: 1},
-    tr:    {c: '#3373CC', ic: '↷', lab: 'เลี้ยวขวา', f: [['deg', 'ระยะ', 570, 0, 3000, '°ล้อ'], ['spd', 'ความเร็ว', 60, 0, 100, '%']], py: function(v){ return 'turn_right(' + v.deg + ', ' + v.spd + ')'; }, old: 1},
-    sl:    {c: '#9966FF', ic: '⟲', lab: 'หมุนซ้ายเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return 'spin_left(' + v.spd + ')'; }, old: 1},
-    sr:    {c: '#9966FF', ic: '⟳', lab: 'หมุนขวาเรื่อยๆ', f: [['spd', 'ความเร็ว', 40, 0, 100, '%']], py: function(v){ return 'spin_right(' + v.spd + ')'; }, old: 1},
-    mot:   {c: '#9966FF', ic: '⚙', lab: 'ล้อซ้าย/ขวา', f: [['l', 'ซ้าย', 80, -100, 100, '%'], ['r', 'ขวา', 45, -100, 100, '%']], py: function(v){ return 'motors(' + v.l + ', ' + v.r + ')'; }}
-  };
-  var PAL = [['เคลื่อนที่ (ใช้ระยะดีกรี)', ['move', 'back', 'turnA', 'pivot', 'curve']], ['อัลตราโซนิก · ตัดสินใจ · หาคู่ต่อสู้', ['if', 'elif', 'else', 'search', 'hunt']], ['อื่นๆ', ['fwd', 'bwd', 'spin', 'stop', 'wait', 'loop', 'rep']]];
-  function mk(t, v){ var d = T[t], o = {t: t, v: {}}; (d.f || []).forEach(function(f){ o.v[f[0]] = f[2]; }); if(d.s) o.v.s = 'front'; if(v) for(var k in v) o.v[k] = v[k]; return o; }
-  function pad(n){ return new Array(Math.max(0, n) + 1).join('    '); }
-  function gen(items){
-    var L = ['from sumo import *', '', '# โค้ดนี้สร้างจากบล็อก (แก้ในแท็บ Python ได้)'], dep = 0, need = [];
-    function put(n, txt){ String(txt).split('\n').forEach(function(x){ L.push(pad(n) + x); }); }
-    items.forEach(function(it){
-      var d = T[it.t]; if(!d) return;
-      if(d.close){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); need.pop(); dep = Math.max(0, dep - 1); return; }
-      if(d.mid){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); put(dep - 1, d.py(it.v)); need[need.length - 1] = true; return; }
-      if(need.length) need[need.length - 1] = false;
-      put(dep, d.py(it.v));
-      if(d.open){ dep++; need.push(true); }
-    });
-    while(need.length){ if(need[need.length - 1]) L.push(pad(dep) + 'pass'); need.pop(); dep--; }
-    return L.join('\n') + '\n';
-  }
-  window.__sumoGen = gen;
-
-  /* ---------- ผู้ช่วย: พิมพ์/พูดภาษาไทย → บล็อกซูโม่ ---------- */
-  function norm(t){
-    t = String(t || '').toLowerCase().replace(/[๐-๙]/g, function(c){ return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)); });
-    [['สิบ','10'],['เก้า','9'],['แปด','8'],['เจ็ด','7'],['หก','6'],['ห้า','5'],['สี่','4'],['สาม','3'],['สอง','2'],['หนึ่ง','1']].forEach(function(p){ t = t.replace(new RegExp(p[0] + '(?=\\s*(วิ|วินาที|รอบ|ครั้ง|องศา))', 'g'), p[1]); });
-    return t.replace(/ครึ่ง\s*(วิ|วินาที)/g, '0.5วินาที').replace(/\s*(\d+(?:\.\d+)?)\s*/g, '$1');
-  }
-  function spdOf(t, def){ var m = t.match(/(\d+)%/); if(m) return Math.min(100, +m[1]); if(/เต็มแรง|สุดแรง|เร็วมาก|เร็วสุด/.test(t)) return 100; if(/เร็ว/.test(t)) return 85; if(/ช้า|ค่อยๆ/.test(t)) return 40; return def; }
-  function acts(t, loopCtx){
-    var hits = [], used = [];
-    function take(re, fn){ var m, g = new RegExp(re.source, 'g'); while((m = g.exec(t))){ var a = m.index, b = a + m[0].length; if(used.some(function(u){ return a < u[1] && b > u[0]; })) continue; used.push([a, b]); var r = fn(m, b); if(r) hits.push({at: a, list: r}); } }
-    function after(b){ var s0 = t.slice(b, b + 16), m; if((m = s0.match(/^\D{0,6}?(\d+(?:\.\d+)?)(วิ|วินาที)/))) return {sec: +m[1]}; if((m = s0.match(/^\D{0,6}?(\d+(?:\.\d+)?)รอบ(?:ล้อ)?/))) return {deg: Math.round(+m[1] * 360)}; if((m = s0.match(/^\D{0,6}?(\d+)(?:องศา|ดีกรี|°)/))) return {ang: +m[1]}; return null; }
-    take(/รอ\D{0,3}?(\d+(?:\.\d+)?)(?:วิ|วินาที)/, function(m){ return [mk('wait', {sec: +m[1]})]; });
-    take(/ล่า(?:คู่ต่อสู้|คู่แข่ง|ศัตรู)?(?:\S{0,6}?(เดินตรงไปหา|เดินตรง|ตรงไป|หมุนหา|หมุนรอบตัว))?/, function(m){ return [mk('hunt', {how: /เดินตรง|ตรงไป/.test(m[1] || '') ? 'go' : 'spin'})]; });
-    take(/(หมุน|ปั่น)\S{0,10}?หา(คู่ต่อสู้|คู่แข่ง|ศัตรู)?|หา(คู่ต่อสู้|คู่แข่ง|ศัตรู)/, function(m){ var dr = /ซ้าย/.test(m[0]) ? 'L' : 'R'; return loopCtx ? [mk('spin', {dir: dr, spd: 40})] : [mk('search', {dir: dr})]; });
-    take(/(?:เลี้ยว)?ล้อเดียว\S{0,8}?(ซ้าย|ขวา)?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?ล้อเดียว/, function(m, b){ var a = after(b), d = m[1] || m[2]; return [mk('pivot', {dir: d === 'ซ้าย' ? 'L' : 'R', deg: a && a.deg ? a.deg : a && a.ang ? w(a.ang) * 2 : 570, ang: a && a.ang ? a.ang : undefined})]; });
-    take(/โค้ง\S{0,10}?(ซ้าย|ขวา)(\S{0,6}?(กว้าง|แคบ))?|เลี้ยว\S{0,6}?(ซ้าย|ขวา)\S{0,4}?(2|สอง)ล้อ/, function(m, b){ var a = after(b), L = (m[1] || m[4]) === 'ซ้าย', wd = m[3] === 'กว้าง' ? 65 : m[3] === 'แคบ' ? 20 : 45, hi = spdOf(t, 80), lo = Math.round(wd * hi / 80);
-      return [mk('curve', {deg: a && a.deg ? a.deg : 900, l: L ? lo : hi, r: L ? hi : lo, ang: a && a.ang ? a.ang : undefined})]; });
-    take(/(หมุน|เลี้ยว|หัน|กลับตัว)\S{0,8}?(ซ้าย|ขวา|หลัง)?/, function(m, b){ var a = after(b), ang = a && a.ang ? a.ang : m[2] === 'หลัง' || m[1] === 'กลับตัว' ? 180 : m[1] === 'หมุน' && !(a && a.ang) && loopCtx ? 0 : 90;
-      if(!ang) return [mk('spin', {dir: m[2] === 'ซ้าย' ? 'L' : 'R', spd: spdOf(t, 40)})];
-      return [mk('turnA', {dir: m[2] === 'ซ้าย' ? 'L' : 'R', ang: ang})]; });
-    take(/ถอย(?:หลัง)?/, function(m, b){ var a = after(b), s0 = spdOf(t, 70); if(a && a.deg) return [mk('back', {deg: a.deg, spd: s0})]; if(loopCtx) return [mk('bwd', {spd: s0}), mk('wait', {sec: a && a.sec ? a.sec : 0.4})]; return [mk('back', {deg: 360, spd: s0})]; });
-    take(/(พุ่ง|ดัน|ชน|เดินหน้า|เดินตรง|เดิน|วิ่ง|ไปข้างหน้า|โจมตี)(?:ไปข้างหน้า|ไปหน้า|ตรงไป|ไป)?/, function(m, b){ var a = after(b), atk = /พุ่ง|ดัน|ชน|โจมตี/.test(m[1]), s0 = spdOf(t, atk ? 100 : 80);
-      if(a && a.deg) return [mk('move', {deg: a.deg, spd: s0})]; if(atk || loopCtx) return [mk('fwd', {spd: s0})]; return [mk('move', {deg: 720, spd: s0})]; });
-    take(/(?:^|[^ไ])(หยุด)/, function(){ return [mk('stop')]; });
-    hits.sort(function(a, b){ return a.at - b.at; }); var out = []; hits.forEach(function(h){ out = out.concat(h.list); }); return out;
-  }
-  function cond(t){
-    if(/ไม่เห็น|ไม่เจอ|นอกนั้น|ถ้าไม่|อย่างอื่น|ไม่งั้น/.test(t)) return 'else';
-    if(/ขอบ|ตก/.test(t)) return 'edge';
-    if(/(เห็น|เจอ|มี)\S{0,10}?(ทาง)?ซ้าย/.test(t)) return 'left';
-    if(/(เห็น|เจอ|มี)\S{0,10}?(ทาง)?ขวา/.test(t)) return 'right';
-    if(/(เห็น|เจอ|มี)\S{0,10}?(ข้าง)?หลัง/.test(t)) return 'back';
-    if(/(เห็น|เจอ|ใกล้)\S{0,12}?(คู่แข่ง|คู่ต่อสู้|ศัตรู|หุ่น|ฝ่ายตรงข้าม|ข้างหน้า|ของ)|^(เห็น|เจอ)/.test(t)) return 'front';
-    return null;
-  }
-  function parse(raw){
-    var t = norm(raw); if(!t.trim()) return {msg: 'พิมพ์หรือพูดสิ่งที่อยากให้หุ่นซูโม่ทำก่อนนะ'};
-    var loopCtx = /ถ้า|เมื่อ|เจอ|เห็น|ขอบ|ตลอด|วน/.test(t);
-    var segs = t.split(/[\s,;\n]+|(?=ถ้า|เมื่อ|หาก)/).filter(function(x){ return x && x.trim(); });
-    var pre = [], rules = [], other = null, pend = null;
-    segs.forEach(function(sg){
-      sg = sg.replace(/^(ถ้า|เมื่อ|หาก|พอ)/, '');
-      var ci = sg.indexOf('ให้'), cT = ci >= 0 ? sg.slice(0, ci) : '', aT = ci >= 0 ? sg.slice(ci + 2) : sg;
-      var c = cT ? cond(cT) : null;
-      if(!c && ci < 0){ var lead = sg.match(/^(เจอขอบ\S{0,4}|ถึงขอบ\S{0,4}|ใกล้ขอบ|เห็น\S{0,14}?(คู่แข่ง|คู่ต่อสู้|ศัตรู|ซ้าย|ขวา|หลัง|ข้างหน้า)|ไม่เห็น\S{0,8}|ไม่เจอ\S{0,8})/); if(lead){ c = cond(lead[0]); aT = sg.slice(lead[0].length); } }
-      if(!c && cT){ aT = sg; }
-      var a = acts(aT.replace(/^แล้ว/, ''), loopCtx);
-      if(c === 'else'){ other = (other || []).concat(a); pend = a.length ? null : {else: 1}; return; }
-      if(c){ var r = {s: c, a: a}; rules.push(r); pend = a.length ? null : r; return; }
-      if(!a.length) return;
-      if(pend){ if(pend.else) other = (other || []).concat(a); else pend.a = pend.a.concat(a); pend = null; return; }
-      if(rules.length){ if(/^แล้ว/.test(sg)){ var last = rules[rules.length - 1]; last.a = last.a.concat(a); } else other = (other || []).concat(a); return; }
-      pre = pre.concat(a);
-    });
-    rules = rules.filter(function(r){ return r.a.length; });
-    var items = pre.slice();
-    if(rules.length || (/ตลอด|วนไป/.test(t) && !pre.some(function(x){ return x.t === 'hunt'; }))){
-      rules.sort(function(a, b){ return (a.s === 'edge' ? 0 : 1) - (b.s === 'edge' ? 0 : 1); });
-      items.push(mk('loop'));
-      rules.forEach(function(r, k){ items.push(mk(k ? 'elif' : 'if', {s: r.s})); items = items.concat(r.a); });
-      if(other && other.length){ if(rules.length) items.push(mk('else')); items = items.concat(other); }
-      if(rules.length) items.push(mk('end'));
-      items.push(mk('end'));
-    }else if(other) items = items.concat(other);
-    if(!items.length) return {msg: 'ยังไม่เข้าใจ ลองใช้คำว่า เดินตรง 2 รอบ · เลี้ยวขวา 45 องศา · เลี้ยวล้อเดียวซ้าย · โค้งขวา · หมุนหาคู่ต่อสู้ · ล่าคู่ต่อสู้ · ถ้าเห็นคู่แข่งให้พุ่ง · ถ้าเจอขอบให้ถอย'};
-    return {items: items};
-  }
-  window.__sumoParse = parse;
-
-  /* ---------- v289: หน้าเขียนโค้ดซูโม่ · แท็บ 🧱 บล็อก = ตัวต่อบล็อกแบบ WeDo (ลากต่อสาย) ---------- */
-  var SB = {on: false, slot: 'g', home: null, vis: false};
-  function curSlot(){ var b = document.querySelector('#scOv [data-scs][aria-selected="true"]'); return b ? b.dataset.scs : SB.slot; }
-  function key(sl){ return 'wedo.sumotiles.' + sl; }
-  function hasCode(src){ return !!String(src || '').replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim(); }
-  function bwrap(){ return SB.bw || (SB.bw = document.querySelector('#paneBlocks .bwrap')); }
-  function attach(){
-    var wr = document.getElementById('sbHost'), b = bwrap(); if(!wr || !b || !window.__blkProfile) return false;
-    if(!SB.home) SB.home = {p: b.parentNode, n: b.nextSibling};
-    if(b.parentNode !== wr) wr.appendChild(b);
-    return true;
-  }
-  function detach(){ var b = bwrap(); if(b && SB.home && b.parentNode !== SB.home.p) SB.home.p.insertBefore(b, SB.home.n); }
-  function warn(on){ var w = document.getElementById('sbWarn'); if(w) w.hidden = !on; }
-  window.__sumoBlkPush = function(code){
-    if(!SB.on) return;
-    var ta = document.getElementById('scCode'); if(!ta) return;
-    if(ta.value !== code){ ta.value = code; ta.dispatchEvent(new Event('input', {bubbles: true})); }
-    try{ localStorage.setItem(key(SB.slot) + '.code', code); }catch(e){}
-    warn(false);
-  };
-  function enterSlot(){
-    SB.slot = curSlot();
-    if(!attach()){ var h = document.getElementById('sbHost'); if(h) h.innerHTML = '<p class="sbWarn">ตัวต่อบล็อกยังไม่พร้อม ลองปิดแล้วเปิดใหม่</p>'; return; }
-    var ta = document.getElementById('scCode'), cur = ta ? ta.value : '', last = null;
-    try{ last = localStorage.getItem(key(SB.slot) + '.code'); }catch(e){}
-    var hold = hasCode(cur) && cur !== last;
-    window.__blkProfile.set('sumo', key(SB.slot), hold);
-    warn(hold);
-  }
-  function leave(){ if(window.__blkProfile) window.__blkProfile.set('wedo'); detach(); }
-  function setMode(on){
-    var o = document.getElementById('scOv'); if(!o) return; SB.on = on; o.classList.toggle('sbOn', on); o.classList.remove('sbRing');
-    var bt = o.querySelector('.scBar b'); if(bt && SB.title) bt.textContent = on ? 'โปรแกรมหุ่นยนต์ซูโม่ · ต่อบล็อก' : SB.title;
-    setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30);
-    o.querySelectorAll('[data-sbmode]').forEach(function(b){ b.setAttribute('aria-pressed', String((b.dataset.sbmode === 'b') === on)); });
-    try{ localStorage.setItem('wedo.sumoTab', on ? 'b' : 'p'); }catch(e){}
-    if(on) enterSlot(); else leave();
-  }
-  function mount(){
-    var o = document.getElementById('scOv'), ta = document.getElementById('scCode'); if(!o || !ta) return;
-    if(!o.querySelector('#sbWrap')){
-      var tabs = document.createElement('div'); tabs.className = 'sbTabs'; tabs.innerHTML = '<button type="button" data-sbmode="b" aria-pressed="false">🧱 ต่อบล็อก</button><button type="button" data-sbmode="p" aria-pressed="true">🐍 Python</button>';
-      var wr = document.createElement('div'); wr.id = 'sbWrap';
-      wr.innerHTML = '<p class="sbWarn" id="sbWarn" hidden>โค้ดช่องนี้เคยเขียนด้วย Python เอง · ถ้าแก้บล็อก โค้ดจะถูกแทนที่ด้วยโค้ดจากบล็อก</p><div id="sbHost"></div>';
-      ta.parentNode.insertBefore(tabs, ta); ta.parentNode.insertBefore(wr, ta);
-      var slots = o.querySelector('.scSlots'), head = document.createElement('div'); head.className = 'sbHead';
-      if(slots){ slots.parentNode.insertBefore(head, slots); head.appendChild(slots); } else ta.parentNode.insertBefore(head, tabs);
-      head.appendChild(tabs);
-      var bar = o.querySelector('.scBar'), bt = bar && bar.querySelector('b');
-      if(bar){ var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'sbRingBtn'; rb.dataset.sbring = '1'; rb.textContent = '▶ ทดลองแข่ง';
-        var first = bar.querySelector('button'); bar.insertBefore(rb, first); }
-      var ctl = o.querySelector('.scCtl');
-      if(ctl){ var bb = document.createElement('button'); bb.type = 'button'; bb.className = 'sbBackBtn'; bb.dataset.sbring = '0'; bb.textContent = '🧱 กลับไปต่อบล็อก'; ctl.insertBefore(bb, ctl.firstChild); }
-      if(bt) SB.title = bt.textContent;
-      o.addEventListener('click', function(e){
-        var g = e.target.closest && e.target.closest('[data-sbring]');
-        if(g){ var on = g.dataset.sbring === '1'; o.classList.toggle('sbRing', on); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30);
-          if(on){ setTimeout(function(){ var r = o.querySelector('[data-sc="run"]'); if(r) r.click(); }, 120); } else { var s0 = o.querySelector('[data-sc="stop"]'); if(s0) s0.click(); setTimeout(function(){ try{ window.__blk && window.__blk.changed(); }catch(_){} }, 60); }
-          return; }
-        var b = e.target.closest && e.target.closest('[data-sbmode]'); if(b){ setMode(b.dataset.sbmode === 'b'); return; }
-        if(e.target.closest && e.target.closest('[data-scs]')){ if(SB.on) setTimeout(enterSlot, 80); }
-      });
-    }
-    var vis = !o.hidden && o.offsetParent !== null || (!o.hidden && getComputedStyle(o).display !== 'none');
-    if(vis && !SB.vis){ var pref = null; try{ pref = localStorage.getItem('wedo.sumoTab'); }catch(e){} if(pref === 'b') setTimeout(function(){ setMode(true); }, 120); }
-    if(!vis && SB.vis && SB.on){ SB.on = false; o.classList.remove('sbOn', 'sbRing'); leave(); }
-    SB.vis = vis;
-  }
-  setInterval(mount, 400);
-  var st = document.createElement('style');
-  st.textContent = '#scOv .sbTabs{display:flex;gap:6px;margin:6px 0}#scOv .sbTabs button{flex:1;min-height:36px!important;padding:0!important;border:2.5px solid #2B1237;border-radius:12px;font:800 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #2B1237!important;margin:0!important;color:#2B1237!important}#scOv .sbTabs button[aria-pressed=true]{background:#FFE45C!important}#scOv .sbTabs button[aria-pressed=false]{background:#fff!important}' +
-    '#scOv #sbWrap{display:none}#scOv.sbOn #sbWrap{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}#scOv.sbOn #scCode{display:none!important}#scOv.sbOn .scHelp{display:none}' +
-    '#scOv.sbOn .scMain{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}@media (max-width:760px){#scOv.sbOn .scMain{grid-template-columns:1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}}' +
-    '#sbHost{flex:1;min-height:240px;min-width:0;display:flex;overflow:hidden}#sbHost>.bwrap{flex:1 1 0;min-height:0;min-width:0;max-width:100%;height:auto}#sbHost #blocklyDiv,#sbHost #wtRoot,#sbHost .wt-bot,#sbHost .wt-strip,#sbHost .wt-tabs{min-width:0}#scOv .sbWarn{margin:0;font-size:13px;font-weight:700;color:#8a3a00;background:#FFF1D6;border:2px solid #F0B85A;border-radius:10px;padding:4px 8px}' +
-    'html.sumoblk #sbHost .simpane,html.sumoblk #sbHost [data-b="sim"],html.sumoblk #sbHost [data-b="py"],html.sumoblk #sbHost #vhBottom,html.sumoblk #sbHost .vhbot{display:none!important}' +
-    /* v290: หน้าเต็มแบบ WeDo 2.0 */
-    '#scOv .sbHead{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}#scOv .sbHead .scSlots{flex:1 1 420px;min-width:0}#scOv .sbHead .sbTabs{flex:0 0 auto;width:min(280px,100%);margin:0}' +
-    '#scOv .sbRingBtn,#scOv .sbBackBtn{display:none;min-height:38px!important;padding:0 14px!important;border:2.5px solid #2B1237!important;border-radius:999px!important;font:800 14px Kanit,"Noto Sans Thai",sans-serif!important;cursor:pointer;margin:0!important}' +
-    '#scOv .sbRingBtn{background:#2FBF71!important;color:#fff!important;box-shadow:0 3px 0 #12131a!important}#scOv .sbBackBtn{background:#FFE45C!important;color:#2B1237!important;box-shadow:0 3px 0 #2B1237!important}' +
-    '#scOv.sbOn:not(.sbRing) .sbRingBtn{display:inline-flex;align-items:center}#scOv.sbOn.sbRing .sbBackBtn{display:inline-flex;align-items:center}' +
-    '#scOv.sbOn .scMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}#scOv.sbOn:not(.sbRing) .scRight{display:none!important}#scOv.sbOn:not(.sbRing) #scOut{display:none}' +
-    '#scOv.sbOn.sbRing .scLeft{display:none!important}#scOv.sbOn.sbRing .scRight{display:flex!important}' +
-    '#scOv.sbOn .scSlots button{padding:3px 8px!important;min-height:36px!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#scOv.sbOn .scSlots button i{display:none}' +
-    '#scOv.sbOn #sbHost{min-height:0}#scOv.sbOn .scLeft{gap:6px}' +
-    '@media (max-height:520px){#scOv.sbOn .scSlots button{min-height:30px!important;font-size:12px!important}#scOv.sbOn .sbTabs button{min-height:30px!important;font-size:13px!important}#scOv.sbOn .scMain{padding-top:4px!important;gap:4px!important}}' +
-    'html.sumoblk .ghost{z-index:9600!important}html.sumoblk #toast{z-index:9700!important}#scOv #sbHost .bstrip button{padding:0!important}html.sumoblk #sbHost .wtab{font-size:12.5px!important;width:auto!important;min-width:0!important;padding:0 9px!important;background-image:none!important}html.sumoblk #sbHost .wtab::before{content:none!important}';
-  document.head.appendChild(st);
-  window.__sumoBlocks = {setMode: setMode, parse: parse, gen: gen, state: function(){ return SB; }};
-})();
+/* v335: ผู้ช่วยพิมพ์/พูด → บล็อกซูโม่ และแท็บ Python ซูโม่ ถูกยกเลิก */
 </script>
 
 <style>
