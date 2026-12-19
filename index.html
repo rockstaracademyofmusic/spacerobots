@@ -3602,6 +3602,7 @@ async function connectHub(i){
     else{ toast('ต่อฮับไม่สำเร็จ (' + ((e && e.message) || e) + ') ลองปิดแอป LEGO WeDo หรืออุปกรณ์อื่นที่ต่ออยู่ กดปุ่มบนฮับให้ไฟกะพริบ แล้วกดเชื่อมต่อใหม่', 'err', 12000); mascot('oops', 'ต่อฮับไม่สำเร็จ ลองกด “เชื่อมต่อฮับ” อีกครั้งนะ', 6000); log('เชื่อมต่อไม่สำเร็จ: ' + (e && e.message || e), 'err'); dlog('ผิดพลาด', 'เชื่อมต่อ: ' + (e && e.name) + ' ' + (e && e.message || e)); }
   }
   refreshConn();
+  setTimeout(function(){ if(window.__reFs) window.__reFs(); }, 300); /* v305: ต่อเสร็จ/ยกเลิก → กลับเต็มจออัตโนมัติ */
 }
 function battSvg(n){
   /* ไอคอนแบต 3 ขีด วางตั้ง: ขีดบนสุดเขียว กลางเหลือง ล่างสุดแดง ขีดที่ไม่มีไฟเป็นสีเทา (n = จำนวนขีดที่ติด นับจากล่างขึ้นบน) */
@@ -11735,7 +11736,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v304';
+  var VER = 'v305';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14151,20 +14152,21 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function lockEsc(){ try{ if(navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function(){}); }catch(e){} }
   function noFs(){ /* v300: เปิดเต็มจอไม่ได้ → ใช้งานต่อแบบหน้าต่างปกติ ไม่ค้างที่หน้านี้ */
     wasFs = false; hide(); fsChip(true);
-    var t = document.getElementById('toast'); if(t){ t.textContent = 'เปิดเต็มจอไม่ได้ ใช้งานแบบหน้าต่างต่อได้เลย · กด ⛶ มุมขวาล่างเพื่อลองเต็มจออีกครั้ง'; t.hidden = false; setTimeout(function(){ t.hidden = true; }, 4500); }
+    var t = document.getElementById('toast'); if(t){ t.textContent = 'เปิดเต็มจอไม่ได้ ใช้งานแบบหน้าต่างต่อได้เลย · แตะหน้าจออีกครั้งเพื่อลองเต็มจอ'; t.hidden = false; setTimeout(function(){ t.hidden = true; }, 4500); }
   }
   function enter(){
     var r; try{ r = root.requestFullscreen ? root.requestFullscreen({navigationUI: 'hide'}) : root.webkitRequestFullscreen(); }catch(e){ noFs(); return; }
     Promise.resolve(r).then(lockEsc, noFs);
   }
-  var chipEl = null;
-  function fsChip(on){
-    if(!chipEl){ chipEl = document.createElement('button'); chipEl.type = 'button'; chipEl.id = 'fsChip'; chipEl.textContent = '⛶ กลับเต็มจอ';
-      chipEl.style.cssText = 'position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:99990;min-height:40px;padding:0 14px;border:3px solid #2B1237;border-radius:999px;background:#FFE45C;color:#2B1237;font:800 14px Kanit,sans-serif;box-shadow:0 3px 0 #2B1237;cursor:pointer';
-      chipEl.addEventListener('click', function(){ var r; try{ r = root.requestFullscreen ? root.requestFullscreen({navigationUI: 'hide'}) : root.webkitRequestFullscreen(); }catch(e){ return; } Promise.resolve(r).then(lockEsc, function(){}); });
-      document.body.appendChild(chipEl); }
-    chipEl.hidden = !on || !!fsEl();
+  var reArmed = false;
+  function goFs(){ var r; try{ r = root.requestFullscreen ? root.requestFullscreen({navigationUI: 'hide'}) : root.webkitRequestFullscreen(); }catch(e){ return Promise.reject(e); } return Promise.resolve(r); }
+  function armRe(){ /* v305: แตะครั้งถัดไปที่ไหนก็ได้ = กลับเต็มจอ (ไม่มีปุ่มให้กด) */
+    if(reArmed) return; reArmed = true;
+    var h = function(){ reArmed = false; document.removeEventListener('pointerdown', h, true); document.removeEventListener('keydown', h, true); if(fsEl()) return; goFs().then(lockEsc, function(){}); };
+    document.addEventListener('pointerdown', h, true); document.addEventListener('keydown', h, true);
   }
+  function fsChip(on){ if(on && !fsEl()) armRe(); }
+  window.__reFs = function(){ if(fsEl() || !wasFs) return; goFs().then(lockEsc, function(){ armRe(); }); };
   /* ออกจากเต็มจอ = ออกจากเกม (ยกเว้นตอนกำลังเลือกอุปกรณ์บลูทูธ ซึ่งบางเบราว์เซอร์จะออกจากเต็มจอเอง) */
   function out(){ wasFs = false; if(window.__wedoLogout) window.__wedoLogout(); }
   var pend = 0;
@@ -14473,7 +14475,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v304'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v305'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15072,16 +15074,17 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   function toast(m){ var t = $('toast'); if(!t) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 3200); }
   function dlg(html, wire){ var d = document.createElement('div'); d.className = 'phDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(d);
     d.addEventListener('click', function(e){ if(e.target === d || (e.target.closest && e.target.closest('[data-x]'))) d.remove(); }); if(wire) wire(d); return d; }
-  function open(){
-    var list = conn();
+  function open(want){
+    var list = conn(); if(want && want.type) want = null;
     if(!list.length){ dlg('<h3>✏️ เปลี่ยนชื่อฮับ</h3><p>ต้อง<b>ต่อฮับ WeDo 2.0</b> ก่อน แล้วกดปุ่มนี้อีกครั้ง</p><p style="font-size:14px;color:#6b5a7d">ชื่อใหม่จะถูกบันทึกไว้ในตัวฮับเลย ปิดเปิดฮับแล้วชื่อก็ยังอยู่ และเครื่องอื่นก็เห็นชื่อนี้ตอนเลือกฮับ</p><div class="row"><button type="button" class="ok" data-x="1">ตกลง</button></div>'); return; }
-    var h = list[0];
+    var h = (want && list.indexOf(want) >= 0) ? want : list[0];
     var pick = list.length > 1 ? '<label for="hnHub">เลือกฮับ</label><select id="hnHub" style="width:100%;min-height:44px;border:3px solid #2B1237;border-radius:12px;font:700 16px Kanit,sans-serif;margin-bottom:8px">' + list.map(function(x, i){ return '<option value="' + i + '">' + label(x, list) + ' · ' + esc(curName(x)) + '</option>'; }).join('') + '</select>' : '<p>ชื่อตอนนี้: <b id="hnCur">' + esc(curName(h)) + '</b></p>';
     dlg('<h3>✏️ เปลี่ยนชื่อฮับ</h3>' + pick + '<label for="hnIn">ชื่อใหม่ (เช่น ชื่อสถาบัน ชื่อทีม หรือชื่อเล่น)</label><input id="hnIn" maxlength="14" autocomplete="off" placeholder="เช่น SpaceRobot01">' +
       '<p id="hnLen" style="font-size:13px;color:#6b5a7d;margin:6px 0 0">ยาวได้ไม่เกิน 14 ตัวอักษรภาษาอังกฤษ (ภาษาไทยใส่ได้ประมาณ 4 ตัว)</p>' +
       '<p style="font-size:13px;color:#6b5a7d">ชื่อจะถูกบันทึกในตัวฮับ ปิดเปิดฮับแล้วยังอยู่ · ถ้ารายการเลือกฮับยังขึ้นชื่อเดิม ให้ปิดเปิดบลูทูธหรือรีเฟรชหน้า</p>' +
       '<div class="row"><button type="button" data-x="1">ยกเลิก</button><button type="button" class="ok" id="hnOk">💾 บันทึกชื่อลงฮับ</button></div>', function(d){
       var inp = d.querySelector('#hnIn'), sel = d.querySelector('#hnHub'), lenEl = d.querySelector('#hnLen'), ok = d.querySelector('#hnOk');
+      if(sel) sel.value = String(list.indexOf(h));
       function target(){ return sel ? list[+sel.value] : h; }
       inp.value = curName(target()); setTimeout(function(){ inp.focus(); inp.select(); }, 60);
       if(sel) sel.onchange = function(){ inp.value = curName(target()); check(); };
@@ -15101,11 +15104,31 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     });
   }
   window.__hubRename = open;
-  setInterval(function(){
-    var chips = $('hubChips'); if(!chips || $('btnHubName')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'btnHubName'; b.textContent = '✏️ ชื่อฮับ'; b.title = 'เปลี่ยนชื่อฮับ WeDo 2.0 (บันทึกในตัวฮับ)';
-    b.addEventListener('click', open); chips.parentNode.insertBefore(b, chips.nextSibling);
-  }, 800);
+  /* v305: ข้อมูลฮับอยู่ที่ปุ่มฮับ (คอนโทรลเลอร์) เลย · แตะฮับที่ต่ออยู่ → ชื่อ · เปลี่ยนชื่อ · แบต · ต่อฮับตัวที่ 2 · ตัดการเชื่อมต่อ */
+  var pass = false;
+  function batt(h){ var m = String(h.name || '').match(/แบต\s*(\d+)%/); return m ? m[1] + '%' : ''; }
+  function card(){
+    var list = conn(); if(!list.length) return false;
+    var rows = list.map(function(h, i){ var b = batt(h); return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:2.5px solid #2B1237;border-radius:14px;margin:6px 0;background:#F3FBF6">' +
+      '<span style="font-size:26px">🟢</span><span style="flex:1;min-width:0"><small style="display:block;color:#6b5a7d;font-weight:700">' + label(h, list) + '</small><b style="font-size:17px;word-break:break-all">' + esc(curName(h)) + '</b>' + (b ? '<small style="display:block;color:#6b5a7d">🔋 แบต ' + b + '</small>' : '') + '</span>' +
+      '<button type="button" data-hn="' + i + '" style="min-height:40px;padding:0 12px;border:2.5px solid #2B1237;border-radius:999px;background:#E3F6FF;font:800 14px Kanit,sans-serif;cursor:pointer">✏️ เปลี่ยนชื่อ</button></div>'; }).join('');
+    dlg('<h3>🧱 ฮับ WeDo 2.0 ที่ต่ออยู่</h3>' + rows +
+      '<div class="row">' + (list.length < 2 ? '<button type="button" data-hc="add">＋ ต่อฮับตัวที่ 2</button>' : '') + '<button type="button" class="del" data-hc="off">⛔ ตัดการเชื่อมต่อ</button><button type="button" class="ok" data-x="1">ปิด</button></div>', function(d){
+      d.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-hn],[data-hc]'); if(!b) return;
+        if(b.dataset.hn !== undefined){ d.remove(); openFor(list[+b.dataset.hn]); return; }
+        d.remove();
+        if(b.dataset.hc === 'add'){ var c = $('btnConnect'); if(c){ pass = true; c.click(); pass = false; } }
+        else if(b.dataset.hc === 'off'){ var x = $('btnDisconnect'); if(x){ pass = true; x.click(); pass = false; } }
+      });
+    });
+    return true;
+  }
+  function openFor(h){ open(h); }
+  document.addEventListener('click', function(e){
+    if(pass) return; var b = e.target.closest && e.target.closest('#btnDisconnect'); if(!b) return;
+    if(card()){ e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  setInterval(function(){ var x = $('btnDisconnect'), list = conn(); if(!x || !list.length) return; var t = list.map(function(h){ return curName(h); }).join(' · ') + ' · แตะเพื่อดูข้อมูลฮับ / เปลี่ยนชื่อ'; if(x.title !== t){ x.title = t; x.setAttribute('aria-label', t); } }, 1000);
 })();
 </script>
 </body>
