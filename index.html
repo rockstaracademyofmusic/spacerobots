@@ -3608,8 +3608,8 @@ async function connectHub(i){
   }
   refreshConn();
   setTimeout(function(){ if(window.__reFs) window.__reFs(); }, 300);
-  setTimeout(function(){ try{ if(H.connected && H.attChar && !H.portInfo[1] && !H.portInfo[2]) resyncPorts(null); }catch(e){} }, 2500); /* v308 */
-  setTimeout(function(){ try{ if(H.connected && (!H.portInfo[1] || !H.portInfo[2])) probePorts(H); }catch(e){} }, 4500); /* v309 */ /* v305: ต่อเสร็จ/ยกเลิก → กลับเต็มจออัตโนมัติ */
+  setTimeout(function(){ try{ if(H.connected && H.attChar && !H.portInfo[1] && !H.portInfo[2]) resyncPorts(null); }catch(e){} }, 900); /* v308/v310 */
+  setTimeout(function(){ try{ if(H.connected && (!H.portInfo[1] || !H.portInfo[2])) probePorts(H); }catch(e){} }, 1800); /* v309/v310 */ /* v305: ต่อเสร็จ/ยกเลิก → กลับเต็มจออัตโนมัติ */
 }
 function battSvg(n){
   /* ไอคอนแบต 3 ขีด วางตั้ง: ขีดบนสุดเขียว กลางเหลือง ล่างสุดแดง ขีดที่ไม่มีไฟเป็นสีเทา (n = จำนวนขีดที่ติด นับจากล่างขึ้นบน) */
@@ -3719,7 +3719,7 @@ function onAttached(H, ev){
   if(port === 1 || port === 2){
     H.portInfo[port] = attached ? (IO_TYPE[type] || ('อุปกรณ์ #'+type)) : 'ไม่มีอุปกรณ์';
     H.sensors[port] = { type: (attached && (type === 0x22 || type === 0x23)) ? type : 0, v:[(attached && type === 0x23) ? 10 : 0, 0], got:false, born:Date.now() };
-    if(H.sensors[port].type) pollValue(H, 0);
+    if(H.sensors[port].type){ pollValue(H, 0); try{ if(H.vals && H.vals.readValue) H.vals.readValue().then(function(v){ if(v && v.byteLength >= 2) onValues(H, {target: {value: v}}); }).catch(function(){}); }catch(e){} }
     if(attached) portMemSet(H, port, kOfType(type));
     if(H.sensors[port].type && H.inp) enableSensor(H, port, type, 0);
     if(!attached){ H.motorState[port] = 0; log((attached ? 'เสียบ' : 'ถอด') + 'อุปกรณ์ที่พอร์ต ' + portName(H, port), 'sim'); }
@@ -3771,6 +3771,7 @@ function onValues(H, ev){
     else s.v = [d[o] << 24 >> 24, (rest2 >= 2 ? d[o+1] : 0) << 24 >> 24];
   }
   s.got = true; s.t = nowT;
+  if(!H.vhRaf && window.__vhSens){ H.vhRaf = requestAnimationFrame(function(){ H.vhRaf = 0; try{ window.__vhSens(); }catch(e){} }); } /* v310: แสดงค่าทันที */
   if(sensorWaiters.length) notifySensorWaiters();
   renderSensors();
 }
@@ -4703,7 +4704,7 @@ async function probePorts(H){
       var ps = empty(); if(!ps.length || !H.inp) return;
       ps.forEach(function(p){ H.sensors[p] = {type: ty, v: [ty === 0x23 ? 10 : 0, 0], got: false, born: Date.now(), probe: 1}; enableSensor(H, p, ty, 0); });
       try{ pollValue(H, 0); }catch(e){}
-      await sleep(1600);
+      for(var w = 0; w < 9 && ps.some(function(p){ var s = H.sensors[p]; return s && s.probe && !s.got; }); w++) await sleep(100); /* v310: เจอแล้วไปต่อทันที */
       ps.forEach(function(p){ var s = H.sensors[p]; if(!H.portInfo[p] && s && s.probe){ if(s.got){ s.probe = 0; H.portInfo[p] = IO_TYPE[ty]; dlog('ข้อมูล', 'พบ ' + IO_TYPE[ty] + ' ที่พอร์ต ' + p + ' (ลองเปิดแล้วมีค่า)'); } else H.sensors[p] = {type: 0, v: [0, 0], got: false}; } });
     };
     await tryType(0x23); await tryType(0x22);
@@ -11780,7 +11781,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v309';
+  var VER = 'v310';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14521,7 +14522,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v309'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v310'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
