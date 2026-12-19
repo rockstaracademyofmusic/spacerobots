@@ -11714,7 +11714,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v294';
+  var VER = 'v295';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14417,7 +14417,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v294'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v295'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14713,7 +14713,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 #prjHome button{font-family:inherit;cursor:pointer}
 #prjHome .ph-r button{min-height:40px;padding:0 14px;border:2.5px solid #2B1237;border-radius:999px;background:#FFE45C;color:#2B1237;font-weight:800;font-size:14px;box-shadow:0 2px 0 #2B1237}
 #prjHome .ph-hero{flex:1;min-height:150px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;padding:10px max(18px,env(safe-area-inset-right,0px)) 18px max(18px,env(safe-area-inset-left,0px));background:radial-gradient(circle at 20% 30%,#FFE6F3 0,transparent 45%),radial-gradient(circle at 85% 70%,#E3F6FF 0,transparent 45%)}
-#prjHome .ph-hero svg{width:min(260px,40vw);height:auto}
+#prjHome .ph-bot{width:min(210px,34vw);--bot-dark:#2B1237;--bot-accent:#FFC83D;animation:phBob 2.6s ease-in-out infinite}#prjHome .ph-bot svg{display:block;width:100%;height:auto}@keyframes phBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}@media (prefers-reduced-motion:reduce){#prjHome .ph-bot{animation:none}}
 #prjHome .ph-hero h1{margin:0 0 6px;font-size:clamp(24px,3.6vw,38px);line-height:1.15}
 #prjHome .ph-hero p{margin:0;max-width:440px;font-size:16px;line-height:1.5;color:#5b4a6d}
 #prjHome .ph-band{background:linear-gradient(180deg,#B7D433,#93BF1D);padding:14px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
@@ -14743,13 +14743,13 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 .phDlg .row .ok{background:#2FBF71;color:#fff}.phDlg .row .del{background:#FF5F7E;color:#fff;margin-right:auto}
 .phDlg .plat{padding:8px 10px;border-radius:12px;background:#FFF6D6;border:2px solid #F0B85A;margin:8px 0}
 .phDlg details{margin-top:6px}.phDlg summary{cursor:pointer;font-weight:700}
-@media (max-height:520px){#prjHome .ph-hero{min-height:0;padding-top:0;padding-bottom:8px}#prjHome .ph-hero svg{width:120px}#prjHome .ph-hero h1{font-size:22px}#prjHome .ph-hero p{font-size:14px}#prjHome .ph-card{height:150px}}
+@media (max-height:520px){#prjHome .ph-hero{min-height:0;padding-top:0;padding-bottom:8px}#prjHome .ph-bot{width:110px}#prjHome .ph-hero h1{font-size:22px}#prjHome .ph-hero p{font-size:14px}#prjHome .ph-card{height:150px}}
 </style>
 <div id="prjHome" hidden role="region" aria-label="โปรเจกต์ของฉัน">
   <div class="ph-top"><div class="ph-brand"><b>SPACE ROBOTS</b><span>WeDo 2.0</span></div>
     <div class="ph-r"><span id="phUser"></span><button type="button" data-ph="inst">⬇ ติดตั้งแอป</button><button type="button" data-ph="mode">🔁 เปลี่ยนโหมด</button></div></div>
   <div class="ph-hero">
-    <svg viewBox="0 0 260 170" aria-hidden="true"><rect x="40" y="40" width="180" height="96" rx="22" fill="#F3F1F6" stroke="#2B1237" stroke-width="5"/><g fill="#DCD6E3" stroke="#2B1237" stroke-width="2.5"><circle cx="78" cy="68" r="9"/><circle cx="108" cy="68" r="9"/><circle cx="138" cy="68" r="9"/><circle cx="168" cy="68" r="9"/><circle cx="78" cy="98" r="9"/><circle cx="108" cy="98" r="9"/><circle cx="138" cy="98" r="9"/><circle cx="168" cy="98" r="9"/></g><rect x="190" y="58" width="22" height="16" rx="4" fill="#2FBF71" stroke="#2B1237" stroke-width="3"/><path d="M220 72h22M220 104h22" stroke="#2B1237" stroke-width="7" stroke-linecap="round"/><path d="M28 150c40-12 80-12 120 0s80 12 104 0" fill="none" stroke="#B7D433" stroke-width="8" stroke-linecap="round"/></svg>
+    <div id="phBot" class="ph-bot" aria-hidden="true"></div>
     <div><h1 id="phHi">โปรเจกต์ของฉัน</h1><p>เลือกโปรเจกต์เพื่อเขียนโปรแกรมต่อ หรือกด ➕ เพื่อเริ่มโปรเจกต์ใหม่ · งานจะบันทึกให้อัตโนมัติ และเป็นของคุณคนเดียว</p></div>
   </div>
   <div class="ph-band"><div class="ph-h"><h2>โปรเจกต์ของฉัน</h2><span class="ph-n" id="phN">0/5</span><span class="ph-st" id="phSt">—</span></div><div class="ph-cards" id="phCards"></div></div>
@@ -14879,7 +14879,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
         (o.cur === p.id ? '<span class="ph-cur">กำลังทำ</span>' : '') + '<button type="button" class="ph-edit" data-edit="' + esc(p.id) + '" aria-label="เปลี่ยนชื่อหรือลบ ' + esc(p.n) + '">✏️</button></div>'; });
     box.innerHTML = h; setSt(st);
   }
-  function show(){ if(!U()) return; saveCur(); var h = $('prjHome'); if(!h) return; if(lget('wedo.projs') === null && !base()) migrate(); render(); h.hidden = false; sync(false); }
+  function botPic(){ var w = $('phBot'), src = $('bot'); if(!w || w.firstChild || !src) return; var c = src.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('role'); c.setAttribute('class', 'bot'); c.setAttribute('data-mood', 'happy'); w.appendChild(c); }
+  function show(){ if(!U()) return; saveCur(); var h = $('prjHome'); if(!h) return; botPic(); if(lget('wedo.projs') === null && !base()) migrate(); render(); h.hidden = false; sync(false); }
   function hide(){ var h = $('prjHome'); if(h) h.hidden = true; }
   window.__projects = {show: show, hide: hide, open: open, create: create, list: function(){ return live(idx()); }, sync: sync, cur: function(){ return idx().cur; }};
   function dlg(html, wire){ var d = document.createElement('div'); d.className = 'phDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(d);
