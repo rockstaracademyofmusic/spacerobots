@@ -5861,7 +5861,8 @@ function startDrag(ev){
   else{
     var row = S.rows[PT.r], rect = PT.el.getBoundingClientRect();
     offX = PT.x - rect.left; offY = PT.y - rect.top;
-    var end = groupEnd(row, PT.i); group = row.splice(PT.i, end - PT.i);
+    var whole = PT.i === 0 && isHead(row[0].t), pos0 = S.pos[PT.r] ? {x: S.pos[PT.r].x, y: S.pos[PT.r].y} : null;
+    var end = whole ? row.length : groupEnd(row, PT.i); group = row.splice(PT.i, end - PT.i); if(whole) group.__pos0 = pos0;
     if(!row.length){ group.__old = row; S.rows.splice(PT.r, 1); S.pos.splice(PT.r, 1); }
   }
   S.sel = null; S.pop = false;
@@ -5915,6 +5916,11 @@ function endDrag(ev){
     var sr = $('wtStage').getBoundingClientRect(), f = d.f;
     S.rows.push(d.group); S.pos.push({x:Math.max(0.3, (gx - sr.left) / f), y:Math.max(0.3, (gy - sr.top) / f)});
     if(d.group.__old){ relink(d.group.__old, d.group); delete d.group.__old; var newRow = null; } else var newRow = d.group;
+    if(d.group.__pos0){ /* v298: เลื่อนแถวที่ต่อสายตามไปด้วย */
+      var np = S.pos[S.pos.length - 1], ddx = np.x - d.group.__pos0.x, ddy = np.y - d.group.__pos0.y, seen = [d.group], q = (d.group.next || []).slice();
+      while(q.length){ var rr = q.shift(); if(seen.indexOf(rr) >= 0) continue; seen.push(rr); var ri = S.rows.indexOf(rr); if(ri >= 0 && S.pos[ri]){ S.pos[ri].x = Math.max(0.3, S.pos[ri].x + ddx); S.pos[ri].y = Math.max(0.3, S.pos[ri].y + ddy); } (rr.next || []).forEach(function(n){ q.push(n); }); }
+      delete d.group.__pos0; newRow = null;
+    }
     S.sel = {r:S.rows.length - 1, i:0};
   }
   S.pop = false;
@@ -11718,7 +11724,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v297';
+  var VER = 'v298';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14421,7 +14427,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v297'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v298'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
