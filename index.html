@@ -3017,6 +3017,23 @@ html.mWedo #btnMode2{display:none!important}
   #fsGate .fsg .fsIco svg{width:56px!important}
   #fsGate .fsJ .fsIco svg{width:86px!important}
 }
+
+@media (max-height:560px){
+  #lvOv{align-items:center!important;padding:6px 12px!important;overflow:auto}
+  #lvOv .lvBox{width:min(640px,100%)!important}
+  #lvOv .lvLogo{font-size:20px!important;line-height:1.1;margin:0!important}
+  #lvOv #lvH{font-size:22px!important;margin:2px 0 0!important;line-height:1.15}
+  #lvOv .lvBox>p{font-size:12.5px!important;margin:2px 0!important}
+  #lvOv .lvQ{font-size:14px!important;margin:2px 0 6px!important}
+  #lvOv .lvBtns{grid-template-columns:1fr 1fr!important;gap:10px!important}
+  #lvOv .lvPick{padding:8px 10px 10px!important;gap:2px!important;border-width:3px!important;border-radius:18px!important;box-shadow:0 4px 0 #1a0a24!important}
+  #lvOv .lvPick.mine{box-shadow:0 0 0 4px #fff,0 4px 0 4px #1a0a24!important}
+  #lvOv .lvE{font-size:34px!important;height:52px;display:flex!important;align-items:center;justify-content:center}
+  #lvOv .lvE svg{width:56px!important}
+  #lvOv .lvPick.junior .lvE svg{width:92px!important}
+  #lvOv .lvPick b{font-size:19px!important}
+  #lvOv .lvPick small{font-size:11px!important;line-height:1.25}
+}
 </style>
 </head>
 <body>
@@ -11991,7 +12008,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v329';
+  var VER = 'v330';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14757,7 +14774,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v329'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v330'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
