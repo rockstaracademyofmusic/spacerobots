@@ -2407,6 +2407,11 @@ html.phoneUI:not(.blocksmode):not(.arena):not(.dbg) main>.side #vHub{height:100%
 #bkList .bkF{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
 #bkList .bkF input{width:70px;font:800 15px Kanit,"Noto Sans Thai",sans-serif;border:2px solid #2B1237;border-radius:9px;padding:2px 6px;text-align:center;background:#FFF8E6;color:#2B1237}
 #bkList .bkF em{font-style:normal;font-weight:600;color:#5B4A6B}
+#bkList .bkC.hot{background:#D7F7E3;box-shadow:0 0 0 3px #2FBF71,0 3px 0 #2B1237}
+#bkList .bkF select{font:800 14px Kanit,"Noto Sans Thai",sans-serif;border:2px solid #2B1237;border-radius:9px;padding:2px 4px;background:#FFF8E6;color:#2B1237;max-width:150px}
+@media (max-height:500px){#scOv #scNote{display:none}#bkList .bkTip{display:none}}
+#scOv #bkJoy{margin:0;font-size:12.5px;font-weight:700;color:#8a3a00}#scOv #bkJoy.on{color:#2F7D4F}
+#scOv .bkPal{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 #bkList .bkTip{margin:3px 0 0;font-size:12px;color:#8a4a00;font-weight:600}
 #bkList .bkAct{flex:none;display:flex;flex-direction:column;gap:3px;justify-content:center}
 #scOv #bkList .bkAct button{padding:0;width:30px;height:24px;min-height:0;border-radius:8px;font-size:12px;box-shadow:0 2px 0 #2B1237;background:#fff}
@@ -5068,6 +5073,7 @@ var ICON = {
   if_tilt: ic('<path d="M16 4v9M16 13l-9 9M16 13l9 9"/><rect x="4" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="22" y="22" width="6" height="6" rx="1" fill="#fff"/>'),
   joy_drive: ic('<path d="M9 8h14c3 0 5 2 6 8l1 6c.5 3-1.5 5-4 5-2 0-3-1.5-4-3h-12c-1 1.5-2 3-4 3-2.5 0-4.5-2-4-5l1-6c1-6 3-8 6-8z" fill="#fff"/><path d="M10 12v6M7 15h6"/><circle cx="22" cy="14" r="1.3" fill="#2B1237"/>'),
   if_joy: ic('<path d="M9 14h14c3 0 5 2 6 7l.5 4c.5 3-1.5 4.5-4 4.5-2 0-3-1.5-4-3h-10c-1 1.5-2 3-4 3-2.5 0-4.5-1.5-4-4.5l.5-4c1-5 3-7 6-7z" fill="#fff"/><path d="M16 3v6M16 9l-5 4M16 9l5 4"/>'),
+  when_joy: ic('<path d="M9 12h14c3 0 5 2 6 7l.5 4c.5 3-1.5 4.5-4 4.5-2 0-3-1.5-4-3h-10c-1 1.5-2 3-4 3-2.5 0-4.5-1.5-4-4.5l.5-4c1-5 3-7 6-7z" fill="#fff"/><path d="M13 3l3 3 3-3"/><circle cx="21" cy="18" r="1.6"/>'),
   wait_joy: ic('<path d="M9 8h14c3 0 5 2 6 8l1 6c.5 3-1.5 5-4 5-2 0-3-1.5-4-3h-12c-1 1.5-2 3-4 3-2.5 0-4.5-2-4-5l1-6c1-6 3-8 6-8z" fill="#fff"/><circle cx="16" cy="15" r="4"/><path d="M16 13v2.5l1.6 1"/>'),
   endloop: ic('<path d="M21 6h5v20h-5"/><path d="M6 16h15M16 11l5 5-5 5"/>')
 };
@@ -5196,6 +5202,7 @@ var TILES = {
     }},
   if_joy:{lab:'ถ้ากดปุ่มจอย', col:C_FLOW, p:[PO('btn','ปุ่ม',JOYB,'X')], open:true, pair:'if',
     code:function(v){ return 'if joy_button("' + (v.btn || 'X') + '"):'; }},
+  when_joy:{lab:'เมื่อกดปุ่มจอย', col:C_SENSE, p:[PO('btn','ปุ่ม',JOYB,'X')], code:function(){ return ''; }},
   wait_joy:{lab:'รอจนกดปุ่มจอย', col:C_SENSE, p:[PO('btn','ปุ่ม',JOYB,'X')],
     code:function(v){ return 'wait_button("' + (v.btn || 'X') + '")'; }},
   else:{lab:'ไม่งั้น', col:C_FLOW, p:[], mid:true, code:function(){ return ''; }},
@@ -5219,11 +5226,11 @@ var TABS = [
   {id:'m', lab:'มอเตอร์', col:C_MOTOR, items:['motor_this','go','turn','motor_on','motor_off','balance']},
   {id:'s', lab:'ไฟ/เสียง', col:C_SHOW, items:['led','beep','sfx','drum','guitar']},
   {id:'f', lab:'ควบคุม', col:C_FLOW, items:['start','wait','wait_near','wait_tilt','loop','forever','if_dist','if_tilt']},
-  {id:'j', lab:'🎮 จอย', col:C_SENSE, items:['joy_drive','if_joy','wait_joy','forever','loop','wait']},
+  {id:'j', lab:'🎮 จอย', col:C_SENSE, items:['when_joy','joy_drive','if_joy','wait_joy','forever','loop','wait']},
   {id:'fn', lab:'ฟังก์ชัน', col:C_FUNC, items:['func','call']}
 ];
 var S = {rows:[], pos:[], sel:null, pop:false, tab:'m', palOpen:true, needLayout:false}, hist = [], fut = [], zoom = 1, drag = null, PT = null, ghostEl = null, justDragged = false;
-function isHead(k){ return k === 'start' || k === 'func'; }
+function isHead(k){ return k === 'start' || k === 'func' || k === 'when_joy'; }
 function newTile(type){ var d = TILES[type], v = {}; d.p.forEach(function(p){ v[p.k] = Array.isArray(p.d) ? p.d.slice() : p.d; }); return {t:type, v:v}; }
 function T(type, vals){ var t = newTile(type); vals = legacyV(type, vals); if(vals) for(var k in vals) t.v[k] = vals[k]; return t; }
 function makeGroup(key){
@@ -5408,6 +5415,20 @@ function generateFromBlocks(trace){
   Object.keys(called).forEach(function(nm){ if(!seen[nm]) defs.push('def fn_' + nm + '():\n    pass\n'); });
   var order = chainOrder();
   var parts = order.map(function(k){ return rowLinesE(chainEntries(S.rows[k], [], BDEFS, trace), trace); });
+  /* v336: แถว "เมื่อกดปุ่มจอย" → ฟังก์ชัน on_joy_N() + ตัวคอยเช็กปุ่ม ทำงานพร้อมกับแถว ▶ เริ่ม */
+  var ev = []; S.rows.forEach(function(r, k){ if(r[0].t === 'when_joy' && (r.length > 1 || (r.next && r.next.length))) ev.push(k); });
+  ev.sort(function(a, b){ return (S.pos[a].y - S.pos[b].y) || (S.pos[a].x - S.pos[b].x); });
+  if(ev.length){
+    var jl = ['while True:    # คอยดูปุ่มจอยตลอดเวลา'];
+    ev.forEach(function(k, i){
+      var l = rowLinesE(chainEntries(S.rows[k], [], BDEFS, trace), trace); if(!l.length) l = ['pass'];
+      var bt = String(S.rows[k][0].v.btn || 'X').replace(/[^A-Z0-9]/gi, '');
+      defs.push('def on_joy_' + (i + 1) + '():    # เมื่อกดปุ่ม ' + bt + '\n' + l.map(function(x){ return '    ' + x; }).join('\n') + '\n');
+      jl.push('    if joy_button("' + bt + '"):', '        on_joy_' + (i + 1) + '()', '        while joy_button("' + bt + '"):    # รอปล่อยปุ่มก่อน', '            wait(0.02)');
+    });
+    jl.push('    wait(0.02)');
+    parts.push(jl);
+  }
   defs = defs.concat(BDEFS);
   var head = defs.length ? defs.join('\n') + '\n' : '';
   if(!parts.length) return head;
@@ -5705,6 +5726,8 @@ var HELP = {
     ex:[[['forever'], ['joy_drive',{stick:'left',pw:100}], ['endloop']]]},
   if_joy:{s:'ถ้ากดปุ่มจอย ทำอย่างหนึ่ง ไม่งั้นอีกอย่าง', d:'ถ้ากำลังกดปุ่มที่เลือกบนจอย ให้ทำบล็อกในกรอบแรก ถ้าไม่ได้กดให้ทำกรอบ “ไม่งั้น” วางในกรอบ “วนตลอด” เพื่อเช็กตลอดเวลา',
     ex:[[['forever'], ['if_joy',{btn:'X'}], ['beep',{f:523,sec:0.2}], ['else'], ['endif'], ['wait',{sec:0.05}], ['endloop']]]},
+  when_joy:{s:'เมื่อกดปุ่มจอย → ทำบล็อกที่ต่อไว้', d:'บล็อกหัวแถว: ทุกครั้งที่กดปุ่มที่เลือกบนจอย (PS4 / จอยบลูทูธ) หุ่นจะทำบล็อกที่ต่อท้ายทันที ใช้ได้หลายแถว ปุ่มละแถว และทำงานพร้อมกับแถว ▶ เริ่ม',
+    ex:[[['when_joy',{btn:'X'}], ['go',{dir:1,power:80}], ['wait',{sec:0.5}], ['motor_off',{ports:['A','B']}]]]},
   wait_joy:{s:'รอจนกดปุ่มจอย', d:'โปรแกรมหยุดรอจนกดปุ่มที่เลือกบนจอย แล้วค่อยไปบล็อกถัดไป เช่น รอกด ✕ ก่อนออกตัว',
     ex:[[['wait_joy',{btn:'X'}], ['go',{dir:1,power:60}], ['wait',{sec:2}], ['motor_off',{port:0}]]]},
   func:{s:'สร้างชุดคำสั่งตั้งชื่อ A–D', d:'ลากไปวางพื้นที่ว่าง แล้วต่อบล็อกที่ต้องการรวมไว้ข้างท้าย ชุดนี้ไม่ทำงานเอง ต้องใช้ “เรียกฟังก์ชัน” ในสาย “เริ่ม” ช่วยให้ใช้ชุดเดิมซ้ำได้โดยไม่ต้องต่อใหม่',
@@ -11884,7 +11907,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v335';
+  var VER = 'v336';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12953,19 +12976,37 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     go:   {c: '#4C97FF', ic: '⬆', n: 'ตรงไป', f: [['deg', 'ระยะ', 720, 0, 5000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%']]},
     left: {c: '#7A5CFF', ic: '↰', n: 'เลี้ยวซ้าย', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
     right:{c: '#7A5CFF', ic: '↱', n: 'เลี้ยวขวา', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
-    hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหาศัตรู เจอแล้วชน', f: [['spd', 'ความเร็วหมุน', 40, 5, 100, '%']], last: 1}
+    hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหาศัตรู เจอแล้วชน', f: [['spd', 'ความเร็วหมุน', 40, 5, 100, '%']], last: 1},
+    /* v336: ปุ่มจอย (PS4 / จอยบลูทูธ) → ท่า · กดตอนแข่งเมื่อไหร่ หุ่นทำท่านั้นทันทีระหว่างที่กดค้าง (ปล่อยแล้วกลับไปทำตามบล็อก) */
+    btn:  {c: '#2FBF71', ic: '🎮', n: 'เมื่อกดปุ่มจอย', f: [['b', 'ปุ่ม', 'X', [['✕', 'X'], ['○', 'O'], ['□', 'SQ'], ['△', 'TRI'], ['L1', 'L1'], ['R1', 'R1'], ['L2', 'L2'], ['R2', 'R2'], ['↑', 'UP'], ['↓', 'DOWN'], ['←', 'LEFT'], ['→', 'RIGHT']]],
+      ['a', 'ท่า', 'fwd', [['พุ่งไปข้างหน้า', 'fwd'], ['ถอยหลัง', 'back'], ['หมุนซ้าย', 'spl'], ['หมุนขวา', 'spr'], ['หยุด', 'stop']]], ['spd', 'ความเร็ว', 100, 0, 100, '%']], joy: 1}
   };
-  var BK_ORDER = ['go', 'left', 'right', 'hunt'];
+  var BK_ORDER = ['go', 'left', 'right', 'hunt', 'btn'];
+  var JOY_IX = {X: 0, O: 1, SQ: 2, TRI: 3, L1: 4, R1: 5, L2: 6, R2: 7, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15};
+  function joyPad(){ try{ return window.__joy && window.__joy.pad ? window.__joy.pad() : null; }catch(e){ return null; } }
+  function joyDown(g, k){ var b = g && g.buttons && g.buttons[JOY_IX[k]]; return !!(b && (b.pressed || b.value > .5)); }
+  function joyMapOf(list){ return bkClean(list).filter(function(b){ return BK[b.t].joy; }).map(function(b){ return b.v; }); }
+  /* ระหว่างแข่ง: กดปุ่มที่ตั้งไว้ = ทำท่านั้นแทนบล็อกทันที */
+  function joyOver(map, c){
+    if(!map || !map.length) return c; var g = joyPad(); if(!g) return c;
+    for(var i = 0; i < map.length; i++){ var m = map[i]; if(!joyDown(g, m.b)) continue; var k = (m.spd || 0) / 100;
+      return m.a === 'fwd' ? {thr: k, rot: 0} : m.a === 'back' ? {thr: -k, rot: 0} : m.a === 'spl' ? {thr: 0, rot: -k} : m.a === 'spr' ? {thr: 0, rot: k} : {thr: 0, rot: 0}; }
+    return c;
+  }
   var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80}}, {t: 'left', v: {deg: 90, spd: 60}}, {t: 'hunt', v: {spd: 40}}];
   function BKEY(){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumoblk2'; }
-  function bkClean(list){ var out = [], hunt = null; (Array.isArray(list) ? list : []).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {}; d.f.forEach(function(f){ var x = Math.round(Number(b.v && b.v[f[0]])); v[f[0]] = isFinite(x) ? Math.max(f[3], Math.min(f[4], x)) : f[2]; }); if(d.last){ hunt = {t: b.t, v: v}; } else out.push({t: b.t, v: v}); }); if(hunt) out.push(hunt); return out.slice(0, 30); }
+  function bkClean(list){ var out = [], hunt = null, js = []; (Array.isArray(list) ? list : []).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {};
+      d.f.forEach(function(f){ var raw = b.v && b.v[f[0]]; if(Array.isArray(f[3])){ v[f[0]] = f[3].some(function(o){ return o[1] === raw; }) ? raw : f[2]; return; } var x = Math.round(Number(raw)); v[f[0]] = raw !== '' && raw !== null && raw !== undefined && isFinite(x) ? Math.max(f[3], Math.min(f[4], x)) : f[2]; });
+      if(d.last) hunt = {t: b.t, v: v}; else if(d.joy) js.push({t: b.t, v: v}); else out.push({t: b.t, v: v}); });
+    if(hunt) out.push(hunt); return out.slice(0, 30).concat(js.slice(0, 12)); }
   function loadBlk(){ try{ var j = localStorage.getItem(BKEY()); return j ? bkClean(JSON.parse(j)) : null; }catch(e){ return null; } }
   function saveBlk(list){ try{ localStorage.setItem(BKEY(), JSON.stringify(bkClean(list))); }catch(e){} }
   function bkW(a){ return Math.round(a * 570 / 90); }   /* มุมที่หุ่นหัน → ดีกรีล้อ (90° ≈ 570) */
   function bkGen(list){
-    list = bkClean(list); if(!list.length) return '';
+    list = bkClean(list).filter(function(b){ return !BK[b.t].joy; }); if(!list.length) return '';
     var o = ['from sumo import *'];
     list.forEach(function(b){ var v = b.v;
+      if(BK[b.t].joy) return;
       if(b.t === 'go') o.push('move(' + v.deg + ', ' + v.spd + ')');
       else if(b.t === 'left') o.push('turn_left(' + bkW(v.deg) + ', ' + v.spd + ')');
       else if(b.t === 'right') o.push('turn_right(' + bkW(v.deg) + ', ' + v.spd + ')');
@@ -13163,7 +13204,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   document.addEventListener('keyup', function(e){ var k = kmap(e.code); if(k) keys[k] = 0; });
   function kmap(c){ return {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r'}[c] || ''; }
   /* v211: โหมดจอย (แข่งกับเพื่อนที่ตกลงใช้จอยทั้งคู่) ใช้ปุ่มบนจอ/ลูกศร · โหมดโค้ด หุ่นวิ่งตามโค้ดเท่านั้น */
-  function input(){ if(!G || G.ctl !== 'joy') return {thr: 0, rot: 0}; var u = keys.u || pad.u, d = keys.d || pad.d, l = keys.l || pad.l, r = keys.r || pad.r; return {thr: (u ? 1 : 0) - (d ? 1 : 0), rot: (r ? 1 : 0) - (l ? 1 : 0)}; }
+  function input(){ if(!G || G.ctl !== 'joy') return {thr: 0, rot: 0}; var u = keys.u || pad.u, d = keys.d || pad.d, l = keys.l || pad.l, r = keys.r || pad.r, th = (u ? 1 : 0) - (d ? 1 : 0), ro = (r ? 1 : 0) - (l ? 1 : 0);
+    /* v336: จอย PS4 / บลูทูธ: ก้านซ้ายหรือปุ่มลูกศร */
+    var g = joyPad(); if(g){ var ax = function(i){ var v = g.axes && g.axes[i] || 0; return Math.abs(v) < .15 ? 0 : v; }; if(!th) th = -ax(1) || ((joyDown(g, 'UP') ? 1 : 0) - (joyDown(g, 'DOWN') ? 1 : 0)); if(!ro) ro = ax(0) || ((joyDown(g, 'RIGHT') ? 1 : 0) - (joyDown(g, 'LEFT') ? 1 : 0)); }
+    return {thr: Math.max(-1, Math.min(1, th)), rot: Math.max(-1, Math.min(1, ro))}; }
   /* ข้อความใช้ {0} = หุ่นฝั่ง A, {1} = หุ่นฝั่ง B (แต่ละเครื่องแทนชื่อเอง จะได้ขึ้น "คุณ" ถูกคน) */
   function say(t, s){ if(!G) return; G.msg = t; G.msgT = now() + (s || 1.4); var m = G.edit ? $('scMsg') : $('smMsg'); if(m){ m.textContent = String(t).replace(/\{0\}/g, G.A.name).replace(/\{1\}/g, G.B.name); m.classList.add('on'); } }
   function now(){ return performance.now() / 1000; }
@@ -13193,7 +13237,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     if(pv){ o.srcs = {g: bkGen(BK_DEF), r: '', y: '', o: ''}; o.hunt = false; }
     var me = pv && !built() ? botCfg(2) : sumoCfg(), bc = botCfg(lv);
     var g = {lv: lv, lim: 180, net: null, A: mkRobot(me, 0, 'คุณ'), B: mkRobot(bc, 1, 'บอท' + ['มือใหม่', 'กลาง', 'เก่ง'][lv - 1]), ai: {t: 0, thr: 0, rot: 0}};
-    g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv || !!o.test;
+    g.joyMap = o.joyMap || joyMapOf(loadBlk() || []); g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv || !!o.test;
     g.B.p.spd *= [.95, 1.04, 1.15][lv - 1]; g.B.p.turn *= [.95, 1.06, 1.22][lv - 1]; g.B.p.tq *= [1, 1.1, 1.28][lv - 1]; g.B.p.gr *= [1, 1.08, 1.2][lv - 1]; /* v301 */
     open(g);
     var ov0 = $('smOv'); ov0.classList.toggle('smEmbed', g.embed); fitEmbed();
@@ -13294,7 +13338,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     }
     G.left -= dt;
     if(!G.net && !G.armed[1] && t >= G.botArm) arm(1);
-    var z = {thr: 0, rot: 0}, joy = G.ctl === 'joy', ca = !G.armed[0] ? z : joy ? input() : progStep(a, dt), cb = !G.armed[1] ? z : joy ? NETX.remote() : b.still ? z : b.spin ? {thr: 0, rot: .35} : progStep(b, dt);
+    var z = {thr: 0, rot: 0}, joy = G.ctl === 'joy', ca = !G.armed[0] ? z : joy ? input() : joyOver(G.joyMap, progStep(a, dt)), cb = !G.armed[1] ? z : joy ? NETX.remote() : b.still ? z : b.spin ? {thr: 0, rot: .35} : progStep(b, dt);
     a.thr = ca.thr; b.thr = cb.thr;
     var pa = [a.x, a.y, a.th], pb = [b.x, b.y, b.th];
     drive(a, ca, dt); drive(b, cb, dt); contact(a, b, dt);
@@ -13559,10 +13603,11 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   var ED = {run: false, lv: 2, list: []};
   function bkCard(b, i, n){
     var d = BK[b.t];
-    var inp = d.f.map(function(f){ return '<label class="bkF"><span>' + f[1] + '</span><input type="number" inputmode="numeric" data-bi="' + i + '" data-bf="' + f[0] + '" min="' + f[3] + '" max="' + f[4] + '" step="1" value="' + b.v[f[0]] + '" aria-label="' + d.n + ' ' + f[1] + ' (' + f[5] + ')"><em>' + f[5] + '</em></label>'; }).join('');
-    var tip = b.t === 'hunt' ? '<p class="bkTip">เจอศัตรูแล้วพุ่งชนด้วยความเร็ว 100 · หมุนเร็วเกิน อัลตราโซนิกอาจเห็นไม่ทัน</p>' : '';
+    var inp = d.f.map(function(f){ if(Array.isArray(f[3])) return '<label class="bkF"><span>' + f[1] + '</span><select data-bi="' + i + '" data-bf="' + f[0] + '" aria-label="' + d.n + ' ' + f[1] + '">' + f[3].map(function(o){ return '<option value="' + o[1] + '"' + (o[1] === b.v[f[0]] ? ' selected' : '') + '>' + o[0] + '</option>'; }).join('') + '</select></label>';
+      return '<label class="bkF"><span>' + f[1] + '</span><input type="number" inputmode="numeric" data-bi="' + i + '" data-bf="' + f[0] + '" min="' + f[3] + '" max="' + f[4] + '" step="1" value="' + b.v[f[0]] + '" aria-label="' + d.n + ' ' + f[1] + ' (' + f[5] + ')"><em>' + f[5] + '</em></label>'; }).join('');
+    var tip = b.t === 'hunt' ? '<p class="bkTip">เจอศัตรูแล้วพุ่งชนด้วยความเร็ว 100 · หมุนเร็วเกิน อัลตราโซนิกอาจเห็นไม่ทัน</p>' : d.joy ? '<p class="bkTip">กดค้างตอนแข่ง = หุ่นทำท่านี้ทันที · ปล่อยปุ่ม = กลับไปทำตามบล็อก</p>' : '';
     return '<li class="bkC" style="--c:' + d.c + '"><span class="bkN" aria-hidden="true">' + (i + 1) + '</span><div class="bkB"><b><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</b><div class="bkFs">' + inp + '</div>' + tip + '</div>' +
-      '<div class="bkAct">' + (d.last ? '' : '<button type="button" data-bm="up" data-bi="' + i + '" aria-label="เลื่อนขึ้น"' + (i ? '' : ' disabled') + '>▲</button><button type="button" data-bm="dn" data-bi="' + i + '" aria-label="เลื่อนลง"' + (i < n - 1 && !BK[ED.list[i + 1].t].last ? '' : ' disabled') + '>▼</button>') + '<button type="button" data-bm="del" data-bi="' + i + '" aria-label="ลบบล็อก">✕</button></div></li>';
+      '<div class="bkAct">' + (d.last || d.joy ? '' : '<button type="button" data-bm="up" data-bi="' + i + '" aria-label="เลื่อนขึ้น"' + (i ? '' : ' disabled') + '>▲</button><button type="button" data-bm="dn" data-bi="' + i + '" aria-label="เลื่อนลง"' + (i < n - 1 && !BK[ED.list[i + 1].t].last && !BK[ED.list[i + 1].t].joy ? '' : ' disabled') + '>▼</button>') + '<button type="button" data-bm="del" data-bi="' + i + '" aria-label="ลบบล็อก">✕</button></div></li>';
   }
   function edDraw(){
     var ul = $('bkList'); if(!ul) return; var n = ED.list.length;
@@ -13573,27 +13618,33 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   function edAdd(t){
     var d = BK[t]; if(!d) return; var v = {}; d.f.forEach(function(f){ v[f[0]] = f[2]; });
-    var hi = -1; ED.list.forEach(function(b, i){ if(BK[b.t].last) hi = i; });
-    if(d.last){ if(hi >= 0) return; ED.list.push({t: t, v: v}); } else if(hi >= 0) ED.list.splice(hi, 0, {t: t, v: v}); else ED.list.push({t: t, v: v});
+    if(d.last && ED.list.some(function(b){ return BK[b.t].last; })) return;
+    ED.list.push({t: t, v: v}); ED.list = bkClean(ED.list);   /* จัดลำดับเอง: บล็อกเดิน → หมุนหาแล้วชน → ปุ่มจอย */
     saveBlk(ED.list); edDraw();
-    var ul = $('bkList'); if(ul) ul.scrollTop = ul.scrollHeight;
+    var ul = $('bkList'), at = -1; ED.list.forEach(function(b, i){ if(b.t === t) at = i; }); var li = ul && ul.children[at]; if(li && li.scrollIntoView) li.scrollIntoView({block: 'nearest'});
   }
   function edLog(t, cls){ var o = $('scOut'); if(!o) return; o.textContent = t; o.className = cls || ''; }
   function edNote(){
     var n = $('scNote'), c = sumoCfg(), on = c && c.u && c.u[0] && c.u[0].on, nm0 = ['พื้นฐาน', 'ระยะกลาง', 'ระยะไกล', 'แม่นยำสูง', 'คู่ 2 ตัว แม่นยำสูงมาก'][(c && c.uL) | 0];
     if(n) n.textContent = 'บันทึกอัตโนมัติ · อัลตราโซนิกหน้า: ' + (on ? nm0 : 'ยังไม่ได้ติด (ติดที่โรงประกอบหุ่น ไม่งั้นหุ่นมองไม่เห็นศัตรู)');
   }
+  /* v336: แสดงสถานะจอยแบบสด ๆ · ปุ่มที่กำลังกดอยู่จะขึ้นไฟบนบล็อกปุ่มจอย (ทดสอบได้ทันที) */
+  setInterval(function(){
+    var o = $('scOv'); if(!o || o.hidden) return; var g = joyPad(), st = $('bkJoy'); if(!st) return;
+    st.textContent = g ? '🎮 เชื่อมต่อจอยแล้ว · กดปุ่มดูได้เลย' : '🎮 ยังไม่เจอจอย · ต่อจอย PS4 / บลูทูธกับเครื่องนี้ แล้วกดปุ่มใดก็ได้ 1 ครั้ง'; st.classList.toggle('on', !!g);
+    [].forEach.call(o.querySelectorAll('#bkList select[data-bf="b"]'), function(sel){ var li = sel.closest('.bkC'); if(li) li.classList.toggle('hot', !!g && joyDown(g, sel.value)); });
+  }, 80);
   function edUi(){
     var o = $('scOv'); if(o) return o;
     o = document.createElement('div'); o.id = 'scOv'; o.hidden = true; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'ต่อบล็อกหุ่นยนต์ซูโม่');
     o.innerHTML = '<div class="scBar"><b>🧱 โปรแกรมหุ่นยนต์ซูโม่</b><button type="button" data-sc="run" class="scRun">▶ ทดลองแข่ง</button><button type="button" data-sc="close" class="scX" aria-label="ปิด">✕</button></div>' +
       '<div class="scMain"><div class="scLeft"><div class="bkPal" role="group" aria-label="เพิ่มบล็อก">' + BK_ORDER.map(function(t){ var d = BK[t]; return '<button type="button" data-ba="' + t + '" style="--c:' + d.c + '"><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</button>'; }).join('') + '</div>' +
-      '<ol id="bkList" aria-label="โปรแกรม (ทำจากบนลงล่าง)"></ol><p id="scOut" role="status" aria-live="polite"></p><p class="scNote" id="scNote"></p></div>' +
+      '<ol id="bkList" aria-label="โปรแกรม (ทำจากบนลงล่าง)"></ol><p id="bkJoy" role="status"></p><p id="scOut" role="status" aria-live="polite"></p><p class="scNote" id="scNote"></p></div>' +
       '<div class="scRight"><div class="scCtl"><label>แข่งกับบอท <select id="scLv"><option value="1">มือใหม่</option><option value="2" selected>กลาง</option><option value="3">เก่ง</option></select></label><button type="button" data-sc="stop" class="scStop">■ หยุด</button></div>' +
       '<div class="scStage"><canvas id="scCv" aria-label="สนามซูโม่"></canvas><div id="scMsg" aria-live="polite"></div></div></div></div>';
     document.body.appendChild(o);
     $('scLv').addEventListener('change', function(e){ ED.lv = +e.target.value; });
-    o.addEventListener('input', function(e){ var t = e.target; if(!t.dataset || t.dataset.bf === undefined) return; var b = ED.list[+t.dataset.bi]; if(!b) return; var x = Number(t.value); if(t.value !== '' && isFinite(x)){ b.v[t.dataset.bf] = x; saveBlk(ED.list); } });
+    o.addEventListener('input', function(e){ var t = e.target; if(!t.dataset || t.dataset.bf === undefined) return; var b = ED.list[+t.dataset.bi]; if(!b) return; if(t.tagName === 'SELECT'){ b.v[t.dataset.bf] = t.value; saveBlk(ED.list); if(G && G.embed) G.joyMap = joyMapOf(ED.list); return; } var x = Number(t.value); if(t.value !== '' && isFinite(x)){ b.v[t.dataset.bf] = x; saveBlk(ED.list); if(G && G.embed) G.joyMap = joyMapOf(ED.list); } });
     o.addEventListener('change', function(e){ var t = e.target; if(!t.dataset || t.dataset.bf === undefined) return; ED.list = bkClean(ED.list); saveBlk(ED.list); var b = ED.list[+t.dataset.bi]; if(b) t.value = b.v[t.dataset.bf]; });
     o.addEventListener('click', function(e){
       var ad = e.target.closest('[data-ba]'); if(ad){ edAdd(ad.dataset.ba); return; }
@@ -13616,10 +13667,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   /* สนามว่าง (ยังไม่รัน) */
   function edIdle(){ if(G) return; G = {edit: 1, ph: 'pick', over: true, sp: [-1, -1], my: 0, op: 0, A: mkRobot({}, 0, ''), B: mkRobot({}, 1, '')}; draw(); G = null; }
   function edRun(){
-    ED.list = bkClean(ED.list); if(!ED.list.length){ edLog('ยังไม่มีบล็อกเลย · แตะบล็อกด้านบนเพื่อเพิ่มก่อน', 'warn'); return; }
+    ED.list = bkClean(ED.list); if(!bkGen(ED.list)){ edLog('ยังไม่มีบล็อกเดินเลย · แตะบล็อกด้านบนเพื่อเพิ่มก่อน', 'warn'); return; }
     if(G && !G.embed) return; if(G) close();
     edLog('▶ ทดลองแข่งกับบอท' + ['มือใหม่', 'กลาง', 'เก่ง'][(ED.lv || 2) - 1] + ' · ตอนขึ้น START กดปุ่ม 🟢 เพื่อเริ่ม (ทดลองไม่ได้โทเค็น)', 'ok');
-    startBot(ED.lv || 2, {srcs: {g: bkGen(ED.list), r: '', y: '', o: ''}, embed: true, test: true});
+    startBot(ED.lv || 2, {srcs: {g: bkGen(ED.list), r: '', y: '', o: ''}, embed: true, test: true, joyMap: joyMapOf(ED.list)});
   }
   function edStop(msg){ if(G && (G.edit || G.embed)){ close(); if(msg) edLog(msg); } }
   function edDone(){ }
@@ -14645,7 +14696,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v335'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v336'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
