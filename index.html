@@ -6873,8 +6873,8 @@ document.addEventListener('click', function(ev){
   try{
     if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
     var ev=null, btn=document.getElementById('btnInstall');
-    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(btn)btn.hidden=false;});
-    window.addEventListener('appinstalled',function(){ev=null;if(btn)btn.hidden=true;});
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;window.__bip=e;if(btn)btn.hidden=false;});
+    window.addEventListener('appinstalled',function(){ev=null;window.__bip=null;try{localStorage.setItem('wedo.appInstalled','1');}catch(_){}if(btn)btn.hidden=true;});
     if(btn)btn.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.finally(function(){ev=null;btn.hidden=true;});});
   }catch(e){}
 })();
@@ -11714,7 +11714,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v293';
+  var VER = 'v294';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14417,7 +14417,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v293'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v294'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -14694,6 +14694,262 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     'html.sumoblk .ghost{z-index:9600!important}html.sumoblk #toast{z-index:9700!important}#scOv #sbHost .bstrip button{padding:0!important}html.sumoblk #sbHost .wtab{font-size:12.5px!important;width:auto!important;min-width:0!important;padding:0 9px!important;background-image:none!important}html.sumoblk #sbHost .wtab::before{content:none!important}';
   document.head.appendChild(st);
   window.__sumoBlocks = {setMode: setMode, parse: parse, gen: gen, state: function(){ return SB; }};
+})();
+</script>
+
+<style>
+#btnInstall{display:none!important}
+#toast{z-index:100002!important}
+#vPal [data-vdev]{display:none!important}
+.instBtn{white-space:nowrap}
+#prjHome{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#fff;color:#2B1237;font-family:Kanit,"Noto Sans Thai",system-ui,sans-serif;overflow:auto}
+#prjHome[hidden]{display:none}
+#prjHome .ph-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:max(12px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px))}
+#prjHome .ph-brand{display:flex;align-items:baseline;gap:10px;font-weight:800}
+#prjHome .ph-brand b{font:400 26px/1 "Lilita One",Kanit,sans-serif;color:#E0107E;letter-spacing:.5px}
+#prjHome .ph-brand span{padding:2px 10px;border-radius:999px;background:#2FBF71;color:#fff;font-size:14px}
+#prjHome .ph-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#prjHome .ph-r span{font-weight:800;padding:6px 12px;border-radius:999px;background:#F3ECFA}
+#prjHome button{font-family:inherit;cursor:pointer}
+#prjHome .ph-r button{min-height:40px;padding:0 14px;border:2.5px solid #2B1237;border-radius:999px;background:#FFE45C;color:#2B1237;font-weight:800;font-size:14px;box-shadow:0 2px 0 #2B1237}
+#prjHome .ph-hero{flex:1;min-height:150px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;padding:10px max(18px,env(safe-area-inset-right,0px)) 18px max(18px,env(safe-area-inset-left,0px));background:radial-gradient(circle at 20% 30%,#FFE6F3 0,transparent 45%),radial-gradient(circle at 85% 70%,#E3F6FF 0,transparent 45%)}
+#prjHome .ph-hero svg{width:min(260px,40vw);height:auto}
+#prjHome .ph-hero h1{margin:0 0 6px;font-size:clamp(24px,3.6vw,38px);line-height:1.15}
+#prjHome .ph-hero p{margin:0;max-width:440px;font-size:16px;line-height:1.5;color:#5b4a6d}
+#prjHome .ph-band{background:linear-gradient(180deg,#B7D433,#93BF1D);padding:14px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+#prjHome .ph-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#fff}
+#prjHome .ph-h h2{margin:0;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+#prjHome .ph-n{padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.9);color:#2B1237;font-weight:800}
+#prjHome .ph-st{margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(43,18,55,.55);font-size:13px;font-weight:600}
+#prjHome .ph-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+#prjHome .ph-card{position:relative;min-width:0;height:180px;background:#fff;border:3px solid #2B1237;border-radius:16px;box-shadow:0 4px 0 rgba(43,18,55,.55);overflow:hidden}
+#prjHome .ph-open{position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;background:transparent;color:#2B1237;text-align:left}
+#prjHome .ph-th{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;background:#FAF7FD;border-bottom:2px dashed #E4D9EE}
+#prjHome .ph-th svg{max-width:100%;max-height:100%}
+#prjHome .ph-nm{display:block;padding:6px 46px 0 12px;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prjHome .ph-tm{display:block;padding:0 46px 8px 12px;font-size:12.5px;color:#8a7a96}
+#prjHome .ph-edit{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border:2px solid #2B1237;border-radius:12px;background:#E3F6FF;font-size:18px}
+#prjHome .ph-cur{position:absolute;left:8px;top:8px;padding:1px 8px;border-radius:999px;background:#E0107E;color:#fff;font-size:11.5px;font-weight:800}
+#prjHome .ph-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;border:0;background:#fff;color:#2B1237;font-weight:800;font-size:15px}
+#prjHome .ph-new i{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:#2FBF71;color:#fff;font:400 54px/1 Kanit,sans-serif;font-style:normal;box-shadow:0 4px 0 #1E8F52}
+#prjHome .ph-new[disabled]{opacity:.6;cursor:not-allowed}#prjHome .ph-new[disabled] i{background:#b9b0c2;box-shadow:none}
+#prjHome .ph-new small{font-weight:600;color:#8a7a96;padding:0 10px;text-align:center}
+.phDlg{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,8,32,.6);font-family:Kanit,"Noto Sans Thai",sans-serif}
+.phDlg>div{width:min(420px,100%);max-height:100%;overflow:auto;background:#fff;color:#2B1237;border:4px solid #2B1237;border-radius:20px;box-shadow:6px 6px 0 #2B1237;padding:18px}
+.phDlg h3{margin:0 0 10px;font-size:20px}.phDlg p{margin:6px 0;line-height:1.55}.phDlg ol{margin:6px 0;padding-left:22px;line-height:1.6}
+.phDlg input{width:100%;min-height:44px;border:3px solid #2B1237;border-radius:12px;padding:0 12px;font:700 17px Kanit,sans-serif;box-sizing:border-box;color:#2B1237;background:#fff}
+.phDlg .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.phDlg .row button{min-height:44px;padding:0 18px;border:3px solid #2B1237;border-radius:999px;font:800 15px Kanit,sans-serif;cursor:pointer;background:#fff;color:#2B1237}
+.phDlg .row .ok{background:#2FBF71;color:#fff}.phDlg .row .del{background:#FF5F7E;color:#fff;margin-right:auto}
+.phDlg .plat{padding:8px 10px;border-radius:12px;background:#FFF6D6;border:2px solid #F0B85A;margin:8px 0}
+.phDlg details{margin-top:6px}.phDlg summary{cursor:pointer;font-weight:700}
+@media (max-height:520px){#prjHome .ph-hero{min-height:0;padding-top:0;padding-bottom:8px}#prjHome .ph-hero svg{width:120px}#prjHome .ph-hero h1{font-size:22px}#prjHome .ph-hero p{font-size:14px}#prjHome .ph-card{height:150px}}
+</style>
+<div id="prjHome" hidden role="region" aria-label="โปรเจกต์ของฉัน">
+  <div class="ph-top"><div class="ph-brand"><b>SPACE ROBOTS</b><span>WeDo 2.0</span></div>
+    <div class="ph-r"><span id="phUser"></span><button type="button" data-ph="inst">⬇ ติดตั้งแอป</button><button type="button" data-ph="mode">🔁 เปลี่ยนโหมด</button></div></div>
+  <div class="ph-hero">
+    <svg viewBox="0 0 260 170" aria-hidden="true"><rect x="40" y="40" width="180" height="96" rx="22" fill="#F3F1F6" stroke="#2B1237" stroke-width="5"/><g fill="#DCD6E3" stroke="#2B1237" stroke-width="2.5"><circle cx="78" cy="68" r="9"/><circle cx="108" cy="68" r="9"/><circle cx="138" cy="68" r="9"/><circle cx="168" cy="68" r="9"/><circle cx="78" cy="98" r="9"/><circle cx="108" cy="98" r="9"/><circle cx="138" cy="98" r="9"/><circle cx="168" cy="98" r="9"/></g><rect x="190" y="58" width="22" height="16" rx="4" fill="#2FBF71" stroke="#2B1237" stroke-width="3"/><path d="M220 72h22M220 104h22" stroke="#2B1237" stroke-width="7" stroke-linecap="round"/><path d="M28 150c40-12 80-12 120 0s80 12 104 0" fill="none" stroke="#B7D433" stroke-width="8" stroke-linecap="round"/></svg>
+    <div><h1 id="phHi">โปรเจกต์ของฉัน</h1><p>เลือกโปรเจกต์เพื่อเขียนโปรแกรมต่อ หรือกด ➕ เพื่อเริ่มโปรเจกต์ใหม่ · งานจะบันทึกให้อัตโนมัติ และเป็นของคุณคนเดียว</p></div>
+  </div>
+  <div class="ph-band"><div class="ph-h"><h2>โปรเจกต์ของฉัน</h2><span class="ph-n" id="phN">0/5</span><span class="ph-st" id="phSt">—</span></div><div class="ph-cards" id="phCards"></div></div>
+</div>
+<script>
+/* ================= v294: โปรเจกต์ของฉัน (WeDo 2.0) · ปุ่มติดตั้งแอป ================= */
+(function(){
+  var MAX = 5;
+  function $(id){ return document.getElementById(id); }
+  function U(){ return window.WEDO_USER || ''; }
+  function sk(k){ return 'u.' + U() + '.' + k; }
+  function lget(k){ try{ return localStorage.getItem(sk(k)); }catch(e){ return null; } }
+  function lset(k, v){ try{ if(v === null) localStorage.removeItem(sk(k)); else localStorage.setItem(sk(k), v); }catch(e){} }
+  function idx(){ var o = null; try{ o = JSON.parse(lget('wedo.projs') || 'null'); }catch(e){} if(!o || !o.list) o = {v: 1, cur: null, list: []}; return o; }
+  function saveIdx(o){ lset('wedo.projs', JSON.stringify(o)); }
+  function data(id){ try{ return JSON.parse(lget('wedo.proj.' + id) || 'null'); }catch(e){ return null; } }
+  function setData(id, d){ lset('wedo.proj.' + id, d ? JSON.stringify(d) : null); }
+  function live(o){ return o.list.filter(function(p){ return !p.del; }); }
+  function find(o, id){ return o.list.filter(function(p){ return p.id === id; })[0]; }
+  function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function nextName(o){ var n = 1, names = live(o).map(function(p){ return p.n; }); while(names.indexOf('Project' + n) >= 0) n++; return 'Project' + n; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function toast(m){ var t = $('toast'); if(!t) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 2600); }
+  function wedoOk(){ var p = window.__blkProfile; return !!U() && (!p || p.get() === 'wedo') && document.documentElement.classList.contains('mWedo'); }
+  function homeOpen(){ var h = $('prjHome'); return h && !h.hidden; }
+
+  /* ---------- ตัวแก้ไข ---------- */
+  function edGet(){ var b = ''; try{ b = window.__blocksIO.get(); }catch(e){} var c = $('code'); return {b: b, p: c ? c.value : ''}; }
+  function sig(d){ return (d.b || '') + '\u0001' + (d.p || ''); }
+  function blank(){ var t = {t: 'start', v: {}}; try{ if(window.__blk && window.__blk.newTile) t = window.__blk.newTile('start'); }catch(e){} return JSON.stringify({rows: [[t]], pos: [{x: 1.5, y: 1.5}], links: []}); }
+  function defPy(){ try{ var e = window.EXAMPLES && window.EXAMPLES[0] && window.EXAMPLES[0].code; return e ? (window.__tr ? window.__tr(e) : e) : ''; }catch(_){ return ''; } }
+  function edSet(d){
+    try{ window.__blocksIO.set(d && d.b ? d.b : blank()); }catch(e){}
+    var c = $('code'); if(c){ c.value = d && typeof d.p === 'string' && d.p.trim() ? d.p : defPy(); c.dispatchEvent(new Event('input', {bubbles: true})); }
+  }
+  function trivial(d){ var n = 0; try{ JSON.parse(d.b || '{}').rows.forEach(function(r){ n += r.length; }); }catch(e){} var py = String(d.p || '').trim(); return n <= 1 && (!py || py === defPy().trim()); }
+
+  /* ---------- บันทึกอัตโนมัติ ---------- */
+  var last = null;
+  function saveCur(){
+    if(!wedoOk() || homeOpen()) return;
+    var o = idx(); if(!o.cur) return; var p = find(o, o.cur); if(!p || p.del) return;
+    var d = edGet(), s = sig(d); if(last === null){ last = s; return; } if(s === last) return;
+    last = s; setData(p.id, d); p.ts = Date.now(); p.dirty = 1; saveIdx(o); later(5000); label();
+  }
+  setInterval(saveCur, 3000);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden){ saveCur(); sync(true); } });
+  window.addEventListener('pagehide', function(){ saveCur(); });
+
+  function migrate(){
+    if(lget('wedo.projs') !== null) return;
+    var o = {v: 1, cur: null, list: []}, d = edGet();
+    if(!trivial(d)){ var p = {id: newId(), n: 'Project1', ts: Date.now(), dirty: 1}; o.list.push(p); o.cur = p.id; setData(p.id, d); last = sig(d); }
+    saveIdx(o);
+  }
+  function open(id){
+    saveCur(); var o = idx(), p = find(o, id); if(!p || p.del) return;
+    o.cur = id; saveIdx(o); edSet(data(id)); last = sig(edGet()); hide(); label();
+  }
+  function create(){
+    var o = idx(); if(live(o).length >= MAX){ toast('มีครบ ' + MAX + ' โปรเจกต์แล้ว ลบอันที่ไม่ใช้ก่อนนะ'); return; }
+    saveCur(); o = idx();
+    var p = {id: newId(), n: nextName(o), ts: Date.now(), dirty: 1}; o.list.push(p); o.cur = p.id; saveIdx(o);
+    edSet(null); var d = edGet(); setData(p.id, d); last = sig(d); hide(); label(); later(1500);
+    toast('สร้าง ' + p.n + ' แล้ว · เริ่มต่อบล็อกได้เลย');
+  }
+  function rename(id, n){ var o = idx(), p = find(o, id); n = String(n || '').trim().slice(0, 30); if(!p || !n) return; p.n = n; p.ts = Date.now(); p.dirty = 1; saveIdx(o); render(); label(); later(800); }
+  function del(id){ var o = idx(), p = find(o, id); if(!p) return; p.del = 1; p.dirty = 1; if(o.cur === id){ o.cur = null; last = null; } setData(id, null); saveIdx(o); render(); label(); later(300); }
+
+  /* ---------- เซิร์ฟเวอร์ (เก็บแยกตามชื่อผู้ใช้) ---------- */
+  var busy = false, syncT = 0, st = 'local';
+  function base(){ return String(window.WEDO_LOBBY_URL || '').trim().replace(/\/+$/, ''); }
+  function K(u){ return encodeURIComponent(encodeURIComponent(u).replace(/\./g, '%2E')); }
+  function url(id){ return base() + '/spacerobots/proj/' + K(U()) + (id ? '/' + encodeURIComponent(id) : '') + '.json'; }
+  function later(ms){ clearTimeout(syncT); syncT = setTimeout(function(){ sync(false); }, ms); }
+  function setSt(s){ st = s; var e = $('phSt'); if(!e) return;
+    e.textContent = s === 'ok' ? '☁️ บันทึกขึ้นเซิร์ฟเวอร์แล้ว' : s === 'sync' ? '⏳ กำลังบันทึก…' : s === 'off' ? '📴 ออฟไลน์ · เก็บในเครื่องไว้ก่อน แล้วจะส่งขึ้นเซิร์ฟเวอร์ให้เอง' : s === 'err' ? '⚠️ ส่งขึ้นเซิร์ฟเวอร์ไม่ได้ · งานยังเก็บในเครื่องนี้' : '💾 เก็บในเครื่องนี้'; }
+  function sync(keep){
+    if(busy || !U() || !base()) return; if(navigator.onLine === false){ setSt('off'); return; }
+    busy = true; setSt('sync'); var user = U();
+    fetch(url(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('get ' + r.status); return r.json(); }).then(function(rem){
+      if(U() !== user) throw new Error('user changed');
+      rem = rem && typeof rem === 'object' ? rem : {};
+      if(lget('wedo.projs') === null){ if(Object.keys(rem).length) saveIdx({v: 1, cur: null, list: []}); else migrate(); }
+      var o = idx(), changed = true;
+      Object.keys(rem).forEach(function(id){ var r = rem[id]; if(!r || typeof r !== 'object') return; var p = find(o, id);
+        if(!p){ o.list.push({id: id, n: r.n || 'Project', ts: r.ts || 0, sy: 1}); setData(id, {b: r.b || '', p: r.p || ''}); changed = true; return; }
+        if(p.del) return;
+        if(!p.dirty && (r.ts || 0) > (p.ts || 0)){ p.n = r.n || p.n; p.ts = r.ts; if(!(o.cur === id && !homeOpen())) setData(id, {b: r.b || '', p: r.p || ''}); changed = true; }
+        if(!p.dirty) p.sy = 1;
+      });
+      o.list = o.list.filter(function(p){ if(p.sy && !p.dirty && !p.del && !rem[p.id]){ setData(p.id, null); if(o.cur === p.id) o.cur = null; changed = true; return false; } return true; });
+      saveIdx(o);
+      var ops = o.list.filter(function(p){ return p.del || p.dirty; }).map(function(p){
+        if(p.del) return fetch(url(p.id), {method: 'DELETE', keepalive: !!keep}).then(function(r){ return r.ok ? {id: p.id, gone: 1} : null; }, function(){ return null; });
+        var d = data(p.id) || {}, body = JSON.stringify({n: p.n, ts: p.ts, b: d.b || '', p: d.p || ''});
+        return fetch(url(p.id), {method: 'PUT', body: body, keepalive: !!keep && body.length < 60000}).then(function(r){ return r.ok ? {id: p.id, ok: p.ts} : null; }, function(){ return null; });
+      });
+      return Promise.all(ops).then(function(res){
+        var o2 = idx(), bad = 0;
+        res.forEach(function(x){ if(!x){ bad++; return; } if(x.gone){ o2.list = o2.list.filter(function(q){ return q.id !== x.id; }); return; } var q = find(o2, x.id); if(q && q.ts === x.ok){ q.dirty = 0; q.sy = 1; } });
+        saveIdx(o2); setSt(bad ? 'err' : 'ok'); if(changed || res.length) render();
+      });
+    }).catch(function(){ setSt(navigator.onLine === false ? 'off' : 'err'); if(U() === user && lget('wedo.projs') === null){ migrate(); render(); } }).then(function(){ busy = false; });
+  }
+  window.addEventListener('online', function(){ later(500); });
+  setInterval(function(){ var o = idx(); if(U() && o.list.some(function(p){ return p.dirty || p.del; })) sync(false); }, 60000);
+
+  /* ---------- ภาพย่อบล็อก ---------- */
+  function thumb(b){
+    var j = null; try{ j = JSON.parse(b || 'null'); }catch(e){}
+    if(!j || !j.rows || !j.rows.length) return '<svg viewBox="0 0 60 30" width="60" height="30"><rect x="1" y="1" width="26" height="26" rx="6" fill="#FF4FA0" stroke="#2B1237" stroke-width="2"/></svg>';
+    var T = window.TILES || {}, R = [], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    j.rows.forEach(function(r, i){ var p = (j.pos && j.pos[i]) || {x: 1, y: 1 + i * 1.6}; r.forEach(function(t, k){ var x = p.x + k * 1.05, y = p.y; R.push({x: x, y: y, c: (T[t.t] && T[t.t].col) || '#9b8bb0'}); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }); });
+    var w = Math.max(4, x1 - x0 + .4), h = Math.max(2, y1 - y0 + .4);
+    return '<svg viewBox="' + (x0 - .2) + ' ' + (y0 - .2) + ' ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" width="100%" height="100%">' + R.map(function(q){ return '<rect x="' + q.x + '" y="' + q.y + '" width=".92" height=".92" rx=".2" fill="' + q.c + '" stroke="#2B1237" stroke-width=".07"/>'; }).join('') + '</svg>';
+  }
+  function ago(ts){ var s = Math.max(0, (Date.now() - (ts || 0)) / 1000); if(s < 60) return 'เมื่อสักครู่'; if(s < 3600) return Math.floor(s / 60) + ' นาทีที่แล้ว'; if(s < 86400) return Math.floor(s / 3600) + ' ชั่วโมงที่แล้ว'; return Math.floor(s / 86400) + ' วันที่แล้ว'; }
+
+  /* ---------- หน้าโปรเจกต์ ---------- */
+  function render(){
+    var box = $('phCards'); if(!box) return; var o = idx(), L = live(o).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }), full = L.length >= MAX;
+    $('phN').textContent = L.length + '/' + MAX; $('phUser').textContent = '👤 ' + U(); $('phHi').textContent = 'สวัสดี ' + U() + ' 👋';
+    var h = '<div class="ph-card"><button type="button" class="ph-new" data-ph="new"' + (full ? ' disabled' : '') + '><i>+</i>' + (full ? '<small>ครบ ' + MAX + ' โปรเจกต์แล้ว · ลบอันเก่าก่อน</small>' : 'โปรเจกต์ใหม่') + '</button></div>';
+    L.forEach(function(p){ var d = data(p.id) || {};
+      h += '<div class="ph-card"><button type="button" class="ph-open" data-open="' + esc(p.id) + '"><span class="ph-th">' + thumb(d.b) + '</span><span class="ph-nm">' + esc(p.n) + '</span><span class="ph-tm">' + ago(p.ts) + (p.dirty ? ' · ⏳' : '') + '</span></button>' +
+        (o.cur === p.id ? '<span class="ph-cur">กำลังทำ</span>' : '') + '<button type="button" class="ph-edit" data-edit="' + esc(p.id) + '" aria-label="เปลี่ยนชื่อหรือลบ ' + esc(p.n) + '">✏️</button></div>'; });
+    box.innerHTML = h; setSt(st);
+  }
+  function show(){ if(!U()) return; saveCur(); var h = $('prjHome'); if(!h) return; if(lget('wedo.projs') === null && !base()) migrate(); render(); h.hidden = false; sync(false); }
+  function hide(){ var h = $('prjHome'); if(h) h.hidden = true; }
+  window.__projects = {show: show, hide: hide, open: open, create: create, list: function(){ return live(idx()); }, sync: sync, cur: function(){ return idx().cur; }};
+  function dlg(html, wire){ var d = document.createElement('div'); d.className = 'phDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(d);
+    d.addEventListener('click', function(e){ if(e.target === d || (e.target.closest && e.target.closest('[data-x]'))) d.remove(); }); if(wire) wire(d); return d; }
+  function edit(id){
+    var p = find(idx(), id); if(!p) return;
+    dlg('<h3>✏️ ' + esc(p.n) + '</h3><label for="phNm">ชื่อโปรเจกต์</label><input id="phNm" maxlength="30" value="' + esc(p.n) + '"><div class="row"><button type="button" class="del" data-d="1">🗑 ลบโปรเจกต์</button><button type="button" data-x="1">ยกเลิก</button><button type="button" class="ok" data-s="1">บันทึกชื่อ</button></div>', function(d){
+      var inp = d.querySelector('input'); setTimeout(function(){ inp.focus(); inp.select(); }, 50);
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ rename(id, inp.value); d.remove(); } });
+      d.querySelector('[data-s]').onclick = function(){ rename(id, inp.value); d.remove(); };
+      d.querySelector('[data-d]').onclick = function(){ d.remove(); var yes = function(){ del(id); toast('ลบ ' + p.n + ' แล้ว'); };
+        if(window.__wedoAsk) window.__wedoAsk('ลบ "' + p.n + '" ทิ้งเลยไหม? ลบแล้วเอากลับคืนไม่ได้', yes, function(){}, 'ลบเลย', 'ไม่ลบ'); else yes(); };
+    });
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target : null; if(!t) return; var b;
+    if((b = t.closest('#prjHome [data-open]'))){ open(b.dataset.open); return; }
+    if((b = t.closest('#prjHome [data-edit]'))){ edit(b.dataset.edit); return; }
+    if((b = t.closest('#prjHome [data-ph]'))){ var a = b.dataset.ph;
+      if(a === 'new') create(); else if(a === 'inst') install(); else if(a === 'mode'){ hide(); var m = $('btnMode'); if(m) m.click(); } return; }
+    if(t.closest('#btnProj')){ show(); return; }
+    if(t.closest('#fsGate [data-lv="junior"]')){ setTimeout(function(){ if(document.documentElement.classList.contains('mWedo')) show(); }, 350); }
+    if(t.closest('.instBtn')){ install(); }
+  }, true);
+  function label(){ var b = $('btnProj'); if(!b) return; var o = idx(), p = o.cur && find(o, o.cur); b.textContent = '📁 ' + (p && !p.del ? p.n : 'โปรเจกต์'); }
+  /* ปุ่มบนแถบหัว: 📁 โปรเจกต์ · ⬇ ติดตั้งแอป (ข้างห้องสมุดโค้ด) */
+  var seen = false;
+  setInterval(function(){
+    var row = $('row1'), lib = $('btnLib3');
+    if(row && !$('btnProj')){ var pb = document.createElement('button'); pb.type = 'button'; pb.id = 'btnProj'; pb.title = 'กลับไปหน้าโปรเจกต์ของฉัน'; var mb = $('btnMode'); if(mb && mb.parentNode === row) row.insertBefore(pb, mb.nextSibling); else row.insertBefore(pb, row.firstChild); label(); }
+    if(lib && !$('btnInst1')){ var ib = document.createElement('button'); ib.type = 'button'; ib.id = 'btnInst1'; ib.className = 'instBtn'; ib.textContent = '⬇ ติดตั้งแอป'; ib.title = 'ติดตั้ง SPACE ROBOTS STUDIO เป็นแอปบนเครื่องนี้'; lib.parentNode.insertBefore(ib, lib.nextSibling); }
+    var pz = document.querySelector('.pztop'), lang = pz && pz.querySelector('.langBtn');
+    if(lang && !$('btnInst2')){ var ib2 = document.createElement('button'); ib2.type = 'button'; ib2.id = 'btnInst2'; ib2.className = 'pzdemo instBtn'; ib2.textContent = '⬇ ติดตั้งแอป'; lang.parentNode.insertBefore(ib2, lang); }
+    var h = document.documentElement, gate = $('fsGate'), gv = gate && !gate.hidden && gate.offsetParent !== null;
+    if(!h.classList.contains('mWedo')) hide();
+    else if(!seen && U() && !gv && $('row1')){ seen = true; show(); }
+    if(gv) seen = true;
+  }, 700);
+
+  /* ---------- ติดตั้งแอป (มือถือ แท็บเล็ต คอม) ---------- */
+  function standalone(){ try{ return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true; }catch(e){ return false; } }
+  function plat(){ var ua = navigator.userAgent || '';
+    if(/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    if(/SamsungBrowser/i.test(ua)) return 'samsung'; if(/Android/i.test(ua)) return /Firefox/i.test(ua) ? 'andff' : 'android';
+    if(/Edg\//.test(ua)) return 'edge'; if(/Firefox/i.test(ua)) return 'ff'; if(/Safari/.test(ua) && !/Chrome/.test(ua)) return 'mac'; return 'chrome'; }
+  var STEPS = {
+    ios: ['iPhone / iPad (Safari)', ['เปิดหน้านี้ด้วย Safari', 'แตะปุ่มแชร์ ⬆️ (สี่เหลี่ยมมีลูกศรขึ้น)', 'เลือก “เพิ่มไปยังหน้าจอโฮม”', 'แตะ “เพิ่ม” ไอคอน Robots Studio จะอยู่บนหน้าจอ']],
+    samsung: ['Samsung Internet', ['แตะเมนู ☰ มุมขวาล่าง', 'เลือก “เพิ่มหน้าไปที่” → “หน้าจอหลัก” (หรือแตะไอคอน ⬇ บนช่องที่อยู่)', 'ถ้าขึ้น “Couldn’t install web app” ให้ลบแอปเดิมก่อน แล้วลองใหม่ หรือใช้ Chrome']],
+    android: ['Android (Chrome)', ['แตะเมนู ⋮ มุมขวาบน', 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”', 'แตะ “ติดตั้ง”']],
+    andff: ['Android (Firefox)', ['แตะเมนู ⋮', 'เลือก “ติดตั้ง” หรือ “เพิ่มลงในหน้าจอหลัก”']],
+    chrome: ['คอม PC (Chrome)', ['ดูที่ช่องที่อยู่ด้านบน กดไอคอนติดตั้ง ⊕ (จอมีลูกศร)', 'หรือเมนู ⋮ → “ติดตั้ง SPACE ROBOTS STUDIO…” (บางรุ่นอยู่ใน “บันทึกและแชร์” / “แคสต์ บันทึก และแชร์”)', 'กด “ติดตั้ง” แอปจะอยู่บนเดสก์ท็อปและเมนูเริ่ม']],
+    edge: ['คอม PC (Microsoft Edge)', ['กดเมนู … มุมขวาบน', 'เลือก “แอป” → “ติดตั้งไซต์นี้เป็นแอป”', 'กด “ติดตั้ง”']],
+    mac: ['Mac (Safari)', ['เมนู ไฟล์ → “เพิ่มไปที่ Dock…” (macOS Sonoma ขึ้นไป)', 'หรือเปิดด้วย Chrome แล้วกดไอคอนติดตั้งที่ช่องที่อยู่']],
+    ff: ['คอม PC (Firefox)', ['Firefox บนคอมยังติดตั้งเป็นแอปไม่ได้', 'เปิดหน้านี้ด้วย Chrome หรือ Edge แล้วกด ⬇ ติดตั้งแอป อีกครั้ง']]
+  };
+  function steps(extra){ var k = plat(), s = STEPS[k]; var other = Object.keys(STEPS).filter(function(x){ return x !== k; });
+    return (extra || '') + '<div class="plat"><b>📱 เครื่องนี้: ' + s[0] + '</b><ol>' + s[1].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
+      '<details><summary>วิธีติดตั้งบนเครื่องแบบอื่น</summary>' + other.map(function(x){ return '<p><b>' + STEPS[x][0] + '</b></p><ol>' + STEPS[x][1].map(function(y){ return '<li>' + y + '</li>'; }).join('') + '</ol>'; }).join('') + '</details>'; }
+  function hasRelated(){ try{ if(navigator.getInstalledRelatedApps) return navigator.getInstalledRelatedApps().then(function(a){ return !!(a && a.length); }, function(){ return false; }); }catch(e){} return Promise.resolve(false); }
+  function install(){
+    if(standalone()){ dlg('<h3>✅ เปิดอยู่ในแอปแล้ว</h3><p>ตอนนี้กำลังใช้ SPACE ROBOTS STUDIO แบบแอปที่ติดตั้งไว้ในเครื่องนี้ ไม่ต้องติดตั้งซ้ำ</p><div class="row"><button type="button" class="ok" data-x="1">ตกลง</button></div>'); return; }
+    var bip = window.__bip;
+    if(bip){ try{ bip.prompt(); (bip.userChoice || Promise.resolve({})).then(function(c){ window.__bip = null; if(c && c.outcome === 'accepted'){ try{ localStorage.setItem('wedo.appInstalled', '1'); }catch(_){} toast('ติดตั้งแอปแล้ว ✅ เปิดได้จากไอคอน Robots Studio'); } }); return; }catch(e){} }
+    hasRelated().then(function(rel){
+      var flag = false; try{ flag = localStorage.getItem('wedo.appInstalled') === '1'; }catch(_){}
+      if(rel || flag) dlg('<h3>✅ เครื่องนี้ติดตั้งแอปแล้ว</h3><p>เปิดได้จากไอคอน <b>Robots Studio</b> บนหน้าจอ / เดสก์ท็อป / เมนูแอป</p><p style="font-size:14px;color:#6b5a7d">ถ้าหาไอคอนไม่เจอหรืออยากติดตั้งใหม่ ลบแอปเดิมออกก่อน แล้วทำตามขั้นตอนด้านล่าง</p>' + steps() + '<div class="row"><button type="button" class="ok" data-x="1">ตกลง</button></div>');
+      else dlg('<h3>⬇ ติดตั้ง SPACE ROBOTS STUDIO</h3><p>ติดตั้งแล้วเปิดได้จากไอคอนเหมือนแอปทั่วไป เต็มจอ และเปิดเร็วขึ้น</p>' + steps() + '<div class="row"><button type="button" class="ok" data-x="1">เข้าใจแล้ว</button></div>');
+    });
+  }
+  window.__installApp = install;
 })();
 </script>
 </body>
