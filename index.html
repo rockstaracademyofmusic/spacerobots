@@ -3536,6 +3536,10 @@ async function connectHub(i){
     toast(why, 'err', 12000);
     return;
   }
+  /* v304: ออกจากเต็มจอก่อนเปิดหน้าต่างเลือกฮับ (ตอนเต็มจอ Chrome ปิดหน้าต่างเลือกฮับเอง = ต่อไม่ได้) */
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    try{ if(window.__bleHold) window.__bleHold(90000); var ex = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); await Promise.resolve(ex).catch(function(){}); await sleep(450); }catch(e){}
+  } else if(window.__bleHold) window.__bleHold(90000);
   try{
     setStatus('กำลังเลือกอุปกรณ์ (' + hubWord(H) + ')…','busy');
     var dev = await navigator.bluetooth.requestDevice({
@@ -3592,7 +3596,8 @@ async function connectHub(i){
     mascotIdle();
   }catch(e){
     H.connected = false;
-    if(e && e.name === 'NotFoundError'){ log('ยกเลิกการเลือกอุปกรณ์', 'sim'); toast('ไม่ได้เลือกฮับ ถ้าไม่เห็นฮับในรายการ ให้กดปุ่มบนฮับจนไฟกะพริบสีน้ำเงินก่อน แล้วลองใหม่', '', 8000); }
+    if(e && e.name === 'SecurityError'){ toast('กดปุ่มเชื่อมต่อฮับอีกครั้ง (ออกจากเต็มจอให้แล้ว) แล้วเลือกฮับในหน้าต่างที่ขึ้นมา', 'ok', 8000); log('ต้องกดเชื่อมต่ออีกครั้ง: ' + e.message, 'sim'); }
+    else if(e && e.name === 'NotFoundError'){ log('ยกเลิกการเลือกอุปกรณ์', 'sim'); toast('ไม่ได้เลือกฮับ ถ้าไม่เห็นฮับในรายการ ให้กดปุ่มบนฮับจนไฟกะพริบสีน้ำเงินก่อน แล้วลองใหม่', '', 8000); }
     else if(e && /permissions policy|disallowed/i.test(String(e.message||e))){ toast('หน้านี้เปิดอยู่ในแอป/หน้าต่างฝัง ซึ่งบล็อกบลูทูธ ให้คัดลอกลิงก์ https ของแอปนี้ไปเปิดใน Chrome หรือ Edge โดยตรง แล้วกดเชื่อมต่อใหม่', 'err', 15000); log('บลูทูธถูกบล็อก: หน้านี้เปิดในแอปที่ไม่อนุญาตบลูทูธ ต้องเปิดใน Chrome/Edge', 'err'); dlog('ผิดพลาด', 'เชื่อมต่อ: ' + e.name + ' ' + e.message); }
     else{ toast('ต่อฮับไม่สำเร็จ (' + ((e && e.message) || e) + ') ลองปิดแอป LEGO WeDo หรืออุปกรณ์อื่นที่ต่ออยู่ กดปุ่มบนฮับให้ไฟกะพริบ แล้วกดเชื่อมต่อใหม่', 'err', 12000); mascot('oops', 'ต่อฮับไม่สำเร็จ ลองกด “เชื่อมต่อฮับ” อีกครั้งนะ', 6000); log('เชื่อมต่อไม่สำเร็จ: ' + (e && e.message || e), 'err'); dlog('ผิดพลาด', 'เชื่อมต่อ: ' + (e && e.name) + ' ' + (e && e.message || e)); }
   }
@@ -11730,7 +11735,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v303';
+  var VER = 'v304';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14116,6 +14121,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   try{ if(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches){ unboot(); return; } }catch(e){}
   var wasFs = false, unloading = false, grace = 0, ov = null, bleUntil = 0, blurAt = 0;
   function bleTouch(ms){ bleUntil = Math.max(bleUntil, Date.now() + ms); }
+  window.__bleHold = function(ms){ bleTouch(ms || 60000); try{ if(ov) ov.hidden = true; }catch(e){} }; /* v304: ช่วงต่อฮับ ไม่ออกจากระบบ ไม่ขึ้นหน้าบัง */
   window.addEventListener('blur', function(){ blurAt = Date.now(); });
   document.addEventListener('visibilitychange', function(){ blurAt = Date.now(); });
   /* ---------- หน้าจอ "แตะเพื่อเริ่มเล่น" ---------- */
@@ -14467,7 +14473,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v303'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v304'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
