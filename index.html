@@ -5954,7 +5954,35 @@ HELP.su_if = HS('ตัดสินใจจากอัลตราโซนิ
 HELP.su_wait_see = HS('รอจนเซนเซอร์เห็น', 'หุ่นทำคำสั่งเดิมค้างไว้จนเห็นแล้วจึงไปบล็อกถัดไป', [[['su_spin',{dir:'R',spd:40}], ['su_wait_see',{s:'front'}], ['su_fwd',{spd:100}]]]);
 HELP.su_search = HS('หมุนรอบตัวหาคู่ต่อสู้', 'หมุนจนอัลตราโซนิกข้างหน้าเห็นคู่ต่อสู้แล้วหยุด ถ้าไม่ใช้บล็อกนี้ จะเดินตรงไปหาเลยก็ได้', [[['su_search',{dir:'R',spd:40}], ['su_fwd',{spd:100}]]]);
 HELP.su_hunt = HS('บล็อกสำเร็จ: ล่าคู่ต่อสู้', 'ทำตลอด: ถึงขอบให้ถอยแล้วเลี้ยวกลับ เห็นคู่แข่งให้พุ่ง ไม่เห็นให้หา (หมุนรอบตัว หรือเดินตรงไปหา)', [[['su_move',{deg:360,spd:80}], ['su_hunt',{how:'spin'}]]]);
+/* ===== v334: การ์ดสูตรสำเร็จซูโม่ (รุ่นจูเนียร์) · 1 การ์ด = ออกตัว + หาคู่ต่อสู้ + เจอแล้วชน (ทำตลอด กันตกขอบ) ===== */
+var C_SUKIT = '#FFB238';
+var SU_DIST = [['ใกล้','8'], ['กลาง','16'], ['ไกล','24']];
+function suKitGo(v, why){ var n = Math.max(4, Math.min(40, +v.d || 16)); return ['forward(80)    # ' + why, 'for i in range(' + n + '):    # เดินไปสักพัก (ถึงขอบหรือเห็นคู่ต่อสู้ก่อน = หยุดเดิน)', '    if edge() or see_front():', '        break', '    wait(0.05)']; }
+var SU_RING = [['วงแคบ','n'], ['วงกว้าง','w']];
+function suKitHunt(srch, atk){ return ['while True:    # หาคู่ต่อสู้ เจอแล้วชน (ทำตลอด)', '    if edge():    # ถึงขอบเวที ห้ามตก', '        backward(70)', '        wait(0.4)', '        turn_right(570, 70)',
+  '    elif see_front():    # เห็นคู่ต่อสู้ → ชนเต็มแรง', '        forward(' + atk + ')', '    else:    # ยังไม่เห็น → หาต่อ', '        ' + srch]; }
+function suKitSpin(dir){ return (dir === 'L' ? 'spin_left' : 'spin_right') + '(45)'; }
+TILES.su_k_str = {lab:'ตรงไป แล้วหา', col:C_SUKIT, p:[PO('d','เดินไปไกลแค่ไหน',SU_DIST,'16'), PN('atk','แรงชน',50,100,10,100,'%')],
+  code:function(v){ return ['# สูตร: ตรงไป → หมุนหา → เจอแล้วชน', ].concat(suKitGo(v, 'ตรงไป'), suKitHunt(suKitSpin('R'), v.atk)); }};
+TILES.su_k_left = {lab:'ซ้าย แล้วหา', col:C_SUKIT, p:[PO('d','เดินไปไกลแค่ไหน',SU_DIST,'16'), PN('atk','แรงชน',50,100,10,100,'%')],
+  code:function(v){ return ['# สูตร: เลี้ยวซ้าย → ตรงไป → หมุนหา → เจอแล้วชน', 'turn_left(' + suW(45) + ', 70)    # เลี้ยวซ้าย 45°'].concat(suKitGo(v, 'ตรงไป'), suKitHunt(suKitSpin('R'), v.atk)); }};
+TILES.su_k_right = {lab:'ขวา แล้วหา', col:C_SUKIT, p:[PO('d','เดินไปไกลแค่ไหน',SU_DIST,'16'), PN('atk','แรงชน',50,100,10,100,'%')],
+  code:function(v){ return ['# สูตร: เลี้ยวขวา → ตรงไป → หมุนหา → เจอแล้วชน', 'turn_right(' + suW(45) + ', 70)    # เลี้ยวขวา 45°'].concat(suKitGo(v, 'ตรงไป'), suKitHunt(suKitSpin('L'), v.atk)); }};
+TILES.su_k_ring = {lab:'วงกลม แล้วหา', col:C_SUKIT, p:[PO('dir','วนไปทาง',SU_LR,'R'), PO('w','ขนาดวง',SU_RING,'w'), PN('atk','แรงชน',50,100,10,100,'%')],
+  code:function(v){ var hi = 80, lo = v.w === 'n' ? 25 : 50, m = v.dir === 'L' ? 'motors(' + lo + ', ' + hi + ')' : 'motors(' + hi + ', ' + lo + ')';
+    return ['# สูตร: เดินเป็นวงกลม → เจอแล้วชน'].concat(suKitGo({d:8}, 'ออกจากจุดเริ่มก่อน'), suKitHunt(m + '    # เดินวงกลม' + (v.dir === 'L' ? 'ซ้าย' : 'ขวา'), v.atk)); }};
+ICON.su_k_str = ic('<path d="M16 28V9"/><path d="M10 15l6-6 6 6"/><circle cx="16" cy="6" r="3" fill="#fff"/>');
+ICON.su_k_left = ic('<path d="M22 28V18a6 6 0 0 0-6-6H8"/><path d="M13 7l-5 5 5 5"/><circle cx="6" cy="12" r="2.6" fill="#fff"/>');
+ICON.su_k_right = ic('<path d="M10 28V18a6 6 0 0 1 6-6h8"/><path d="M19 7l5 5-5 5"/><circle cx="26" cy="12" r="2.6" fill="#fff"/>');
+ICON.su_k_ring = ic('<path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M24 3v6h-6"/><circle cx="16" cy="16" r="3" fill="#fff"/>');
+HELP.su_k_str = HS('สูตรสำเร็จ: ตรงไปแล้วหา', 'หุ่นเดินตรงไปข้างหน้า แล้วหมุนหาคู่ต่อสู้ เห็นเมื่อไหร่ก็พุ่งชน ถ้าถึงขอบเวทีจะถอยกลับเอง ใช้การ์ดเดียวก็แข่งได้เลย', [[['start',{}], ['su_k_str',{d:'16',atk:100}]]]);
+HELP.su_k_left = HS('สูตรสำเร็จ: เลี้ยวซ้ายแล้วหา', 'หุ่นเลี้ยวซ้ายนิดหนึ่ง เดินตรงไป แล้วหมุนหาคู่ต่อสู้ เห็นแล้วพุ่งชน ช่วยหลบการชนตรงๆ ตอนเริ่ม', [[['start',{}], ['su_k_left',{d:'16',atk:100}]]]);
+HELP.su_k_right = HS('สูตรสำเร็จ: เลี้ยวขวาแล้วหา', 'หุ่นเลี้ยวขวานิดหนึ่ง เดินตรงไป แล้วหมุนหาคู่ต่อสู้ เห็นแล้วพุ่งชน ช่วยหลบการชนตรงๆ ตอนเริ่ม', [[['start',{}], ['su_k_right',{d:'16',atk:100}]]]);
+HELP.su_k_ring = HS('สูตรสำเร็จ: เดินวงกลมแล้วหา', 'หุ่นเดินเป็นวงกลมรอบเวทีไปเรื่อยๆ เห็นคู่ต่อสู้เมื่อไหร่ก็พุ่งชน ถึงขอบแล้วถอยกลับเอง เลือกวนซ้ายหรือขวา วงแคบหรือกว้างได้', [[['start',{}], ['su_k_ring',{dir:'R',w:'w',atk:100}]]]);
+var SUMO_TAB_KIT = {id:'sk', lab:'⭐ สูตรสำเร็จ', col:C_SUKIT, items:['su_k_str','su_k_left','su_k_right','su_k_ring']};
+var SUMO_TABS_JR = [SUMO_TAB_KIT];
 var SUMO_TABS = [
+  SUMO_TAB_KIT,
   {id:'sm', lab:'เคลื่อนที่', col:C_MOTOR, items:['su_move','su_back','su_turn','su_pivot','su_curve','su_fwd','su_bwd','su_spin','su_stop']},
   {id:'ss', lab:'อัลตราโซนิก · หาคู่', col:C_SUSEN, items:['su_if','su_wait_see','su_search','su_hunt']},
   {id:'sc', lab:'ควบคุม', col:C_FLOW, items:['start','su_wait','loop','forever']},
@@ -6027,7 +6055,7 @@ window.__blkProfile = {
     if(p === BPROF && (p !== 'sumo' || key === BPKEY)){ if(p === 'sumo') BHOLD = !!hold; return true; }
     try{ saveBlocks(); }catch(e){}
     BPROF = p; BPKEY = p === 'sumo' ? key : ''; BHOLD = p === 'sumo' && !!hold;
-    TABS = p === 'sumo' ? SUMO_TABS : WEDO_TABS; S.tab = TABS[0].id; S.palOpen = true;
+    TABS = p === 'sumo' ? ((window.__isJunior && window.__isJunior()) ? SUMO_TABS_JR : SUMO_TABS) : WEDO_TABS; S.tab = TABS[0].id; S.palOpen = true;
     if(WEDO_AIEX === null) WEDO_AIEX = AI_EX.slice();
     AI_EX.length = 0; Array.prototype.push.apply(AI_EX, p === 'sumo' ? SUMO_AIEX : WEDO_AIEX); AI.res = null; AI.txt = '';
     document.documentElement.classList.toggle('sumoblk', p === 'sumo');
@@ -12010,7 +12038,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v333';
+  var VER = 'v334';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14776,7 +14804,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v333'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v334'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
