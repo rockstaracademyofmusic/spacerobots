@@ -2842,7 +2842,7 @@ html.mWedo #btnMode2{display:none!important}
 #prjHome #phHi .nm{display:inline-block;padding:0 12px;margin-left:2px;border:3px solid #2B1237;border-radius:12px;background:#FFC81E;color:#2B1237;box-shadow:0 4px 0 #2B1237;transform:rotate(-2deg)}
 @media (prefers-reduced-motion:reduce){#prjHome .ph-lego *{animation:none!important}}
 @media (max-width:700px){#prjHome .lg1,#prjHome .lg2,#prjHome .lg4,#prjHome .lg5,#prjHome .lg-twR{display:none}#prjHome .ph-say .lg-studs b:nth-child(n+7){display:none}}
-@media (max-height:520px){#prjHome .lg-tw,#prjHome .lg2,#prjHome .lg5{display:none}#prjHome .ph-say{margin-top:10px}}
+@media (max-height:520px){html:not(.phZoom) #prjHome .lg-tw,html:not(.phZoom) #prjHome .lg2,html:not(.phZoom) #prjHome .lg5{display:none}html:not(.phZoom) #prjHome .ph-say{margin-top:10px}}
 
 /* v316 ตัวละคร + VS */
 .pzChBtn{min-height:40px;padding:0 12px;border:3px solid #2B1237;border-radius:999px;background:#FFE08A;color:#2B1237;font:800 14px Kanit,'Noto Sans Thai',sans-serif;box-shadow:0 3px 0 #2B1237;cursor:pointer;white-space:nowrap}
@@ -12010,7 +12010,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v332';
+  var VER = 'v333';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14776,7 +14776,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v332'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v333'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15129,8 +15129,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 @keyframes phTw{0%,100%{opacity:1;scale:1}50%{opacity:.35;scale:.7}}
 @media (prefers-reduced-motion:reduce){#prjHome .ph-sky *{animation:none!important}}
 @media (max-width:700px){#prjHome .ph-say::before,#prjHome .ph-say::after{display:none}#prjHome .ph-br2,#prjHome .s5,#prjHome .s6{display:none}}
-@media (max-height:520px){#prjHome .ph-br2{display:none}#prjHome .ph-hero{flex:0 0 auto!important;padding-top:8px!important;padding-bottom:10px!important;gap:14px!important}#prjHome .ph-say h1{font-size:20px!important}#prjHome .ph-say p{font-size:13px!important}#prjHome .ph-say{padding:8px 12px}#prjHome .ph-tips{display:none}#prjHome .ph-pl1{width:80px;top:6%}#prjHome .ph-rk{display:none}}
-@media (max-height:520px){#prjHome .ph-hero{min-height:0;padding-top:0;padding-bottom:8px}#prjHome .ph-bot{width:110px}#prjHome .ph-hero h1{font-size:22px}#prjHome .ph-hero p{font-size:14px}#prjHome .ph-card{height:150px}}
+@media (max-height:520px){html:not(.phZoom) #prjHome .ph-br2{display:none}html:not(.phZoom) #prjHome .ph-hero{flex:0 0 auto!important;padding-top:8px!important;padding-bottom:10px!important;gap:14px!important}html:not(.phZoom) #prjHome .ph-say h1{font-size:20px!important}html:not(.phZoom) #prjHome .ph-say p{font-size:13px!important}html:not(.phZoom) #prjHome .ph-say{padding:8px 12px}html:not(.phZoom) #prjHome .ph-tips{display:none}html:not(.phZoom) #prjHome .ph-pl1{width:80px;top:6%}html:not(.phZoom) #prjHome .ph-rk{display:none}}
+@media (max-height:520px){html:not(.phZoom) #prjHome .ph-hero{min-height:0;padding-top:0;padding-bottom:8px}html:not(.phZoom) #prjHome .ph-bot{width:110px}html:not(.phZoom) #prjHome .ph-hero h1{font-size:22px}html:not(.phZoom) #prjHome .ph-hero p{font-size:14px}html:not(.phZoom) #prjHome .ph-card{height:150px}}
 </style>
 <div id="prjHome" hidden role="region" aria-label="โปรเจกต์ของฉัน">
   <div class="ph-top"><div class="ph-brand"><b>SPACE ROBOTS</b><span>WeDo 2.0</span></div>
@@ -15805,5 +15805,19 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 })();
 </script>
 <script>setTimeout(function(){ var r = document.getElementById('row1'); if(r) r.scrollLeft = 0; }, 1500);</script>
+<script>/* v333: หน้าโปรเจกต์ของฉัน ย่อทั้งหน้าตามขนาดจอ ให้สัดส่วนเหมือนในคอมพิวเตอร์ (มือถือ/จอเล็ก) */
+(function(){
+  function fit(){ var h = document.getElementById('prjHome'); if(!h) return;
+    var w = window.innerWidth || 1200, ht = window.innerHeight || 720;
+    var z = w < 560 ? 1 : Math.max(.55, Math.min(1, w / 1100, ht / 620));
+    z = Math.round(z * 100) / 100;
+    h.style.zoom = z < 1 ? String(z) : '';
+    document.documentElement.classList.toggle('phZoom', z < 1);
+  }
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', function(){ setTimeout(fit, 250); });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit); else fit();
+  setTimeout(fit, 0);
+})();
+</script>
 </body>
 </html>
