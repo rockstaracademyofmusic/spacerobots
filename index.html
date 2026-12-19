@@ -11737,7 +11737,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v306';
+  var VER = 'v307';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14167,6 +14167,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.addEventListener('pointerdown', h, true); document.addEventListener('keydown', h, true);
   }
   function fsChip(on){ if(on && !fsEl()) armRe(); }
+  window.__goFs = function(){ if(fsEl()) return; goFs().then(lockEsc, function(){}); };
   window.__reFs = function(){ if(fsEl() || !wasFs) return; goFs().then(lockEsc, function(){ armRe(); }); };
   window.addEventListener('focus', function(){ if(!fsEl() && wasFs && Date.now() < bleUntil) setTimeout(function(){ if(!fsEl()) goFs().then(lockEsc, function(){ armRe(); }); }, 120); }); /* v306 */
   /* ออกจากเต็มจอ = ออกจากเกม (ยกเว้นตอนกำลังเลือกอุปกรณ์บลูทูธ ซึ่งบางเบราว์เซอร์จะออกจากเต็มจอเอง) */
@@ -14477,7 +14478,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v306'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v307'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15127,10 +15128,85 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   }
   function openFor(h){ open(h); }
   document.addEventListener('click', function(e){
-    if(pass) return; var b = e.target.closest && e.target.closest('#btnDisconnect'); if(!b) return;
-    if(card()){ e.preventDefault(); e.stopImmediatePropagation(); }
+    if(pass || window.__hubPass) return; var b = e.target.closest && e.target.closest('#btnDisconnect, #btnConnect'); if(!b) return;
+    if(window.__hubPage){ e.preventDefault(); e.stopImmediatePropagation(); window.__hubPage(); return; }
+    if(b.id === 'btnDisconnect' && card()){ e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   setInterval(function(){ var x = $('btnDisconnect'), list = conn(); if(!x || !list.length) return; var t = list.map(function(h){ return curName(h); }).join(' · ') + ' · แตะเพื่อดูข้อมูลฮับ / เปลี่ยนชื่อ'; if(x.title !== t){ x.title = t; x.setAttribute('aria-label', t); } }, 1000);
+})();
+</script>
+
+<style>
+#hubPage{position:fixed;inset:0;z-index:99000;display:flex;flex-direction:column;align-items:center;overflow:auto;background:linear-gradient(160deg,#FFD6EA,#F4DDFF 50%,#D9ECFF);font-family:Kanit,"Noto Sans Thai",sans-serif;color:#2B1237;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#hubPage[hidden]{display:none}
+#hubPage .hp-box{width:min(760px,100%);background:#fff;border:4px solid #2B1237;border-radius:24px;box-shadow:6px 6px 0 #2B1237;padding:16px 18px;margin:auto 0}
+#hubPage h2{margin:0 0 4px;font-size:26px}#hubPage .hp-tip{margin:0 0 12px;color:#5b4a6d;line-height:1.5}
+#hubPage .hp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#hubPage .hp-hub{border:3px solid #2B1237;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#FAF7FD}
+#hubPage .hp-hub.on{background:#ECFBF2}
+#hubPage .hp-h{display:flex;align-items:center;gap:10px}
+#hubPage .hp-h svg{width:56px;height:56px;flex:none}
+#hubPage .hp-h small{display:block;color:#6b5a7d;font-weight:700}#hubPage .hp-h b{font-size:19px;word-break:break-all}
+#hubPage .hp-st{font-weight:700;font-size:14px}
+#hubPage button{font-family:inherit;cursor:pointer;min-height:46px;border:3px solid #2B1237;border-radius:999px;font-weight:800;font-size:16px;padding:0 16px;box-shadow:0 3px 0 #2B1237;color:#2B1237;background:#fff}
+#hubPage .hp-go{background:#2F86F6;color:#fff}#hubPage .hp-rn{background:#E3F6FF}#hubPage .hp-off{background:#FFE1E7}
+#hubPage .hp-done{width:100%;margin-top:14px;min-height:56px;font-size:19px;background:#2FBF71;color:#fff}
+#hubPage .hp-msg{min-height:1.4em;margin:10px 0 0;font-weight:700;color:#8a3a00}
+#prjHome .ph-hub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:2px dashed #E4D9EE}
+#prjHome .ph-hub span{font-weight:800;font-size:14px}
+#prjHome .ph-hub button{min-height:38px;padding:0 14px;border:2.5px solid #2B1237;border-radius:999px;background:#2F86F6;color:#fff;font:800 14px Kanit,sans-serif;box-shadow:0 2px 0 #2B1237;cursor:pointer}
+</style>
+<div id="hubPage" hidden role="dialog" aria-modal="true" aria-labelledby="hpT"><div class="hp-box">
+  <h2 id="hpT">🧱 เชื่อมต่อฮับ WeDo 2.0</h2>
+  <p class="hp-tip">1) กดปุ่มกลมบนฮับจนไฟ<b>กะพริบสีน้ำเงิน</b> · 2) กด “🔗 เชื่อมต่อ” แล้วเลือกฮับในหน้าต่างที่ขึ้นมา · ต่อได้ 2 ฮับ (ฮับ 1 = พอร์ต A·B · ฮับ 2 = พอร์ต C·D)</p>
+  <div class="hp-grid" id="hpGrid"></div>
+  <p class="hp-msg" id="hpMsg" role="status"></p>
+  <button type="button" class="hp-done" id="hpDone">✅ เสร็จแล้ว · กลับไปเขียนโปรแกรม</button>
+</div></div>
+<script>
+/* ================= v307: หน้าเชื่อมต่อฮับโดยเฉพาะ ================= */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function hubs(){ try{ return window.__hubsApi.hubs() || []; }catch(e){ return []; } }
+  function nm(h){ return (h.customName) || (h.device && h.device.name) || String(h.name || 'WeDo 2.0').split(' · ')[0]; }
+  function bat(h){ var m = String(h.name || '').match(/แบต\s*(\d+)%/); return m ? m[1] : ''; }
+  var ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2.5" width="18" height="27" rx="5" fill="#fff" stroke="#2B1237" stroke-width="2"/><rect x="11" y="6" width="10" height="4" rx="1.5" fill="COL" stroke="#2B1237" stroke-width="1.2"/><g fill="#D6D9E0" stroke="#2B1237" stroke-width="1"><circle cx="12" cy="15" r="1.8"/><circle cx="16" cy="15" r="1.8"/><circle cx="20" cy="15" r="1.8"/><circle cx="12" cy="19.5" r="1.8"/><circle cx="16" cy="19.5" r="1.8"/><circle cx="20" cy="19.5" r="1.8"/></g><circle cx="16" cy="25" r="2.4" fill="COL" stroke="#2B1237" stroke-width="1.2"/></svg>';
+  var busy = false;
+  function render(){
+    var g = $('hpGrid'); if(!g || $('hubPage').hidden) return;
+    var H = hubs(), n = H.filter(function(h){ return h && h.connected; }).length, st = $('statusText') ? $('statusText').textContent : '';
+    var cb = $('btnConnect'); busy = !!(cb && cb.disabled);
+    g.innerHTML = [0, 1].map(function(i){
+      var h = H[i] || {}, on = !!h.connected, b = on ? bat(h) : '', canAdd = !on && (i === 0 || (H[0] && H[0].connected));
+      return '<div class="hp-hub' + (on ? ' on' : '') + '"><div class="hp-h">' + ICON.replace(/COL/g, on ? '#2FBF71' : '#C3C8D0') + '<span><small>ฮับ ' + (i + 1) + ' · พอร์ต ' + (i ? 'C·D' : 'A·B') + '</small><b>' + (on ? esc(nm(h)) : 'ยังไม่ได้เชื่อมต่อ') + '</b></span></div>' +
+        '<div class="hp-st">' + (on ? '🟢 เชื่อมต่อแล้ว' + (b ? ' · 🔋 แบต ' + b + '%' : '') : (busy && canAdd ? '⏳ ' + esc(st || 'กำลังเชื่อมต่อ…') : '⚪ ว่าง')) + '</div>' +
+        (on ? '<button type="button" class="hp-rn" data-hp="rn" data-i="' + i + '">✏️ เปลี่ยนชื่อฮับ</button>' : canAdd ? '<button type="button" class="hp-go" data-hp="go"' + (busy ? ' disabled' : '') + '>🔗 เชื่อมต่อฮับ ' + (i + 1) + '</button>' : '<small style="color:#6b5a7d">ต่อฮับ 1 ก่อน แล้วค่อยต่อฮับ 2</small>') + '</div>';
+    }).join('') + (n ? '<div style="grid-column:1/-1;text-align:right"><button type="button" class="hp-off" data-hp="off">⛔ ตัดการเชื่อมต่อทั้งหมด</button></div>' : '');
+  }
+  var tmr = 0;
+  function show(){ var p = $('hubPage'); if(!p) return; p.hidden = false; $('hpMsg').textContent = ''; render(); clearInterval(tmr); tmr = setInterval(render, 500); }
+  function hide(){ var p = $('hubPage'); if(p) p.hidden = true; clearInterval(tmr); }
+  window.__hubPage = show;
+  function click(id){ var b = $(id); if(!b) return; window.__hubPass = true; try{ b.click(); }finally{ window.__hubPass = false; } }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('#hubPage [data-hp], #hpDone, #prjHome [data-ph="hub"], #prjHome [data-open], #prjHome [data-ph="new"]'); if(!b) return;
+    if(b.id === 'hpDone'){ hide(); if(window.__goFs) window.__goFs(); return; }
+    if(b.closest('#prjHome')){ if(b.dataset.ph === 'hub'){ show(); } else if(window.__goFs) window.__goFs(); return; }
+    var a = b.dataset.hp;
+    if(a === 'go'){ $('hpMsg').textContent = 'เลือกฮับในหน้าต่างที่ขึ้นมา (ถ้าไม่เห็นชื่อ ให้กดปุ่มบนฮับจนไฟกะพริบก่อน)'; click('btnConnect'); setTimeout(render, 200); }
+    else if(a === 'rn'){ var h = hubs()[+b.dataset.i]; if(window.__hubRename) window.__hubRename(h); }
+    else if(a === 'off'){ click('btnDisconnect'); setTimeout(render, 400); }
+  }, true);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('hubPage').hidden){ hide(); } });
+  /* หน้าโปรเจกต์ (หน้าที่มีหุ่นทักทาย): แถบสถานะฮับ + ปุ่มเชื่อมต่อ */
+  setInterval(function(){
+    var say = document.querySelector('#prjHome .ph-say'); if(!say) return;
+    var row = say.querySelector('.ph-hub'); if(!row){ row = document.createElement('div'); row.className = 'ph-hub'; row.innerHTML = '<span id="phHubSt"></span><button type="button" data-ph="hub">🔗 เชื่อมต่อฮับ</button>'; say.appendChild(row); }
+    var H = hubs().filter(function(h){ return h && h.connected; }), t = H.length ? '🟢 ฮับ: ' + H.map(nm).join(' · ') : '⚪ ยังไม่ได้เชื่อมต่อฮับ WeDo 2.0';
+    var sEl = $('phHubSt'); if(sEl && sEl.textContent !== t) sEl.textContent = t;
+    var bt = row.querySelector('button'), bl = H.length ? '🧱 จัดการฮับ' : '🔗 เชื่อมต่อฮับ'; if(bt.textContent !== bl) bt.textContent = bl;
+  }, 700);
 })();
 </script>
 </body>
