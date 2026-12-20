@@ -3124,6 +3124,12 @@ html.mWedo #btnMode2{display:none!important}
 #lbFieldMenu{position:absolute;z-index:50;display:flex;flex-direction:column;gap:6px;padding:8px;min-width:190px;background:#fff;border:3px solid #2B1237;border-radius:14px;box-shadow:0 6px 0 #2B1237}
 #lbFieldMenu[hidden]{display:none}
 #lbFieldMenu button{width:100%;text-align:left;justify-content:flex-start}
+
+/* v346: ครูเปิด/ปิดสนาม · แจกโทเค็น */
+.fcgT{width:100%;border-collapse:collapse;margin-bottom:6px}.fcgT td,.fcgT th{padding:4px 6px;text-align:left;font-size:13px}
+.fcgB{min-height:32px;padding:0 10px;border-radius:10px;border:2px solid #2B1237;font-weight:800;font-size:12.5px;cursor:pointer}
+.fcgB.ok{background:#CFF5DD;color:#14532D}.fcgB.bad{background:#FFD1D9;color:#7A1023}
+.fcgOff{opacity:.55;filter:grayscale(.7)}.fcgOff::after{content:" 🔒"}
 </style>
 </head>
 <body>
@@ -11964,7 +11970,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v345';
+  var VER = 'v346';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12307,7 +12313,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
         '<button type="button" data-oa="act" data-u="' + esc(u.username) + '" data-v="' + (u.active ? '0' : '1') + '">' + (u.active ? 'ปิด' : 'เปิด') + '</button>' +
         '<button type="button" class="del" data-oa="del" data-u="' + esc(u.username) + '">ลบ</button></td></tr>';
     }).join('');
-    c.innerHTML = head + (localAdmin ? cupHtml() : '') + (window.__regAdminHtml ? window.__regAdminHtml() : '') +
+    c.innerHTML = head + (localAdmin ? cupHtml() : '') + (window.__fieldAdminHtml ? window.__fieldAdminHtml(users) : '') + (window.__regAdminHtml ? window.__regAdminHtml() : '') +
       '<div class="oasub">➕ เพิ่มผู้ใช้ใหม่</div>' +
       '<form class="oarow" data-oa="add"><input id="oaUn" placeholder="ชื่อผู้ใช้" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ชื่อผู้ใช้ใหม่"><input id="oaNp" placeholder="รหัสผ่าน" autocomplete="off" aria-label="รหัสผ่าน"><select id="oaRole" aria-label="บทบาท"><option value="student">นักเรียน</option><option value="teacher">ครู</option></select><select id="oaLevel" aria-label="ระดับ"><option value="junior">จูเนียร์</option><option value="senior">ซีเนียร์</option></select><button type="submit" class="oab">เพิ่ม</button></form>' +
       '<div class="oamsg" role="status"></div>' +
@@ -14797,7 +14803,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v345'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v346'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15652,6 +15658,127 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     b.hidden = !comp(); if(b.hidden){ var mm = document.getElementById('lbFieldMenu'); if(mm) mm.hidden = true; }
   }
   ensure(); setInterval(ensure, 800); window.addEventListener('hashchange', function(){ setTimeout(ensure, 50); });
+})();
+</script>
+
+<script>
+/* v346: ครูเปิด/ปิดสนาม (ฟุตบอล · Robo Arena · ซูโม่) · ปิดการเก็บโทเค็นรายสนาม · ครูแจกโทเค็นให้นักเรียน
+   เก็บใน Firebase: /spacerobots/fieldcfg/<fb|rsa|sm> = {off, notk} · /spacerobots/gift/<user>/<id> = {n, ts} */
+(function(){
+  var NAMES = {fb: '⚽ ฟุตบอล', rsa: '🤖 Robo Arena', sm: '⚫ ซูโม่'}, ORDER = ['fb', 'rsa', 'sm'];
+  var CFG = {}; try{ CFG = JSON.parse(localStorage.getItem('wedo.fieldcfg') || '{}') || {}; }catch(e){}
+  function base(){ var u = ''; try{ u = localStorage.getItem('wedo.lobbyurl') || ''; }catch(e){} u = (window.WEDO_LOBBY_URL || u || '').trim().replace(/\/+$/, ''); return /^https?:\/\/\S+$/.test(u) ? u : ''; }
+  function db(method, path, body){
+    var b = base();
+    if(!b){ /* ไม่มีเซิร์ฟเวอร์: เก็บในเครื่อง */
+      try{ var all = JSON.parse(localStorage.getItem('wedo.v346db') || '{}'); var parts = path.split('/'), n = all, i;
+        if(method === 'GET'){ for(i = 0; i < parts.length; i++){ n = n && n[parts[i]]; } return Promise.resolve(n === undefined ? null : n); }
+        for(i = 0; i < parts.length - 1; i++){ n[parts[i]] = n[parts[i]] || {}; n = n[parts[i]]; }
+        if(method === 'DELETE') delete n[parts[parts.length - 1]]; else n[parts[parts.length - 1]] = body;
+        localStorage.setItem('wedo.v346db', JSON.stringify(all)); return Promise.resolve(body || null); }catch(e){ return Promise.resolve(null); }
+    }
+    var o = {method: method, headers: {'Content-Type': 'application/json'}}; if(body !== undefined) o.body = JSON.stringify(body);
+    return fetch(b + '/spacerobots/' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function K(u){ return encodeURIComponent(u).replace(/\./g, '%2E'); }
+  function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  function pop(t){ try{ if(window.__pop) window.__pop(t); }catch(e){} }
+  function off(f){ return !!(CFG[f] && CFG[f].off); }
+  function notk(f){ return !!(CFG[f] && CFG[f].notk); }
+  function me(){ return window.WEDO_USER || ''; }
+  function isTeacher(){ try{ return (window.WEDO_ADMINS || []).indexOf(me()) >= 0; }catch(e){ return false; } }
+  function load(){ return db('GET', 'fieldcfg').then(function(d){ CFG = d && typeof d === 'object' ? d : {}; try{ localStorage.setItem('wedo.fieldcfg', JSON.stringify(CFG)); }catch(e){} paint(); }, function(){}); }
+  load(); setInterval(load, 15000);
+
+  /* ---------- ปิดสนาม: กันทางเข้าทุกทาง ---------- */
+  function blocked(f){ if(!off(f) || isTeacher()) return false; pop('🔒 ครูปิดสนาม' + NAMES[f].replace(/^\S+ /, '') + ' ชั่วคราว · ยังเข้าเล่นหรือซ้อมไม่ได้'); return true; }
+  var SEL = [['#pzFbBtn', 'fb'], ['[data-fm="send"]', 'fb'], ['[data-fm="accept"]', 'fb'], ['#pzRsaBtn', 'rsa'], ['[data-rm="send"]', 'rsa'], ['[data-rm="accept"]', 'rsa'], ['#pzSmBtn', 'sm'], ['[data-so="accept"]', 'sm'], ['[data-lbf="fb"]', 'fb'], ['[data-lbf="rsa"]', 'rsa'], ['[data-lbf="sm"]', 'sm']];
+  document.addEventListener('click', function(e){
+    if(!e.target.closest) return;
+    for(var i = 0; i < SEL.length; i++){ if(e.target.closest(SEL[i][0]) && blocked(SEL[i][1])){ e.preventDefault(); e.stopImmediatePropagation(); return; } }
+  }, true);
+  function wrap(o, k, f, test){ if(!o || typeof o[k] !== 'function' || o[k].__v346) return; var fn = o[k]; o[k] = function(){ if((!test || test.apply(null, arguments)) && blocked(f)) return; return fn.apply(this, arguments); }; o[k].__v346 = 1; }
+  function wrapAll(){
+    wrap(window.__fbOnline, 'open', 'fb'); wrap(window.__fbOnline, 'openRoom', 'fb');
+    wrap(window.__rsaOnline, 'open', 'rsa'); wrap(window.__rsaOnline, 'openRoom', 'rsa'); wrap(window, '__rsaMenu', 'rsa');
+    wrap(window.__ext, 'open', 'rsa', function(n){ return n === 'arena'; });
+    wrap(window.__smoOnline, 'invite', 'sm'); wrap(window.__sumoEditor, 'open', 'sm'); wrap(window.__sumo, 'startBot', 'sm');
+  }
+  wrapAll(); setInterval(wrapAll, 2000);
+  /* ป้ายบนปุ่มสนามที่ปิด */
+  function paint(){
+    [['pzFbBtn', 'fb'], ['pzRsaBtn', 'rsa'], ['pzSmBtn', 'sm']].forEach(function(x){ var b = document.getElementById(x[0]); if(b) b.classList.toggle('fcgOff', off(x[1])); });
+    document.querySelectorAll('[data-lbf]').forEach(function(b){ var f = b.dataset.lbf; if(NAMES[f]) b.classList.toggle('fcgOff', off(f)); });
+  }
+  setInterval(paint, 1500);
+
+  /* ---------- ปิดการเก็บโทเค็นรายสนาม ---------- */
+  function ctx(){
+    try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return 'sm'; }catch(e){}
+    try{ if(window.__rsaOnline && window.__rsaOnline.playing && window.__rsaOnline.playing()) return 'rsa'; var fr = [].slice.call(document.querySelectorAll('iframe')).filter(function(x){ return x.offsetParent && /Robo Smash/.test(x.title || ''); }); if(fr.length) return 'rsa'; }catch(e){}
+    try{ var st = window.__spBall && window.__spBall._st && window.__spBall._st(); if(st && st.f && st.f.type === 'ball') return 'fb'; if(window.__fbOnline && window.__fbOnline.active && window.__fbOnline.active()) return 'fb'; }catch(e){}
+    return '';
+  }
+  var ORIG = null;
+  function wrapTok(){
+    var I = window.__avatarInternals; if(!I || typeof I.addTokens !== 'function' || I.addTokens.__v346) return;
+    ORIG = I.addTokens;
+    I.addTokens = function(n){ var f = ctx(); if(f && notk(f) && n > 0){ setTimeout(function(){ pop('🚫 ตอนนี้ครูปิดการเก็บโทเค็นที่สนาม' + NAMES[f].replace(/^\S+ /, '') + ' · เล่นได้แต่ไม่ได้โทเค็น'); }, 400); return; } return ORIG.apply(this, arguments); };
+    I.addTokens.__v346 = 1;
+  }
+  wrapTok(); setInterval(wrapTok, 2000);
+
+  /* ---------- รับโทเค็นที่ครูแจก ---------- */
+  var gBusy = false;
+  function giftPoll(){
+    var u = me(); if(!u || gBusy) return; gBusy = true;
+    db('GET', 'gift/' + K(u)).then(function(d){
+      gBusy = false; if(!d || typeof d !== 'object') return;
+      Object.keys(d).forEach(function(id){
+        var g = d[id], n = g && Math.floor(+g.n); if(!(n > 0)) { db('DELETE', 'gift/' + K(u) + '/' + id).catch(function(){}); return; }
+        db('DELETE', 'gift/' + K(u) + '/' + id).then(function(){
+          var I = window.__avatarInternals; (ORIG || I.addTokens).call(I, n); try{ if(window.__starsUi) window.__starsUi(); }catch(e){}
+          pop('🎁 ครูให้โทเค็น ' + n + ' 🪙' + (g.why ? ' · ' + g.why : ''));
+        }).catch(function(){});
+      });
+    }, function(){ gBusy = false; });
+  }
+  setTimeout(giftPoll, 3000); setInterval(giftPoll, 12000);
+
+  /* ---------- หน้า "ครู: จัดการนักเรียน" ---------- */
+  var lastUsers = [];
+  function adminHtml(users){
+    lastUsers = (users || []).map(function(u){ return u.username; }).filter(Boolean);
+    var rows = ORDER.map(function(f){ var o = off(f), t = notk(f);
+      return '<tr><td><b>' + NAMES[f] + '</b></td><td><button type="button" class="fcgB ' + (o ? 'bad' : 'ok') + '" data-fcg="off" data-f="' + f + '">' + (o ? '🔒 ปิดอยู่ · กดเพื่อเปิด' : '🟢 เปิดอยู่ · กดเพื่อปิด') + '</button></td>' +
+        '<td><button type="button" class="fcgB ' + (t ? 'bad' : 'ok') + '" data-fcg="notk" data-f="' + f + '">' + (t ? '🚫 ไม่ได้โทเค็น · กดเพื่อเปิด' : '🪙 ได้โทเค็น · กดเพื่อปิด') + '</button></td></tr>'; }).join('');
+    var opts = '<option value="*">👥 นักเรียนทุกคน (' + lastUsers.length + ')</option>' + lastUsers.map(function(u){ return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('');
+    return '<div id="oaFields"><div class="oasub">🏟️ เปิด / ปิดสนาม</div><p style="margin:2px 0 6px">ปิดสนาม = นักเรียนเข้าเล่นหรือซ้อมไม่ได้ · ปิดโทเค็น = เล่นได้แต่ชนะแล้วไม่ได้โทเค็น · มีผลกับทุกเครื่องภายในไม่เกิน 15 วินาที</p>' +
+      '<table class="fcgT"><thead><tr><th>สนาม</th><th>การเข้าเล่น / ซ้อม</th><th>การเก็บโทเค็น</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="oasub">🎁 แจกโทเค็นเป็นรางวัล</div>' +
+      '<form class="oarow" data-oa="v346gift"><select id="fcgU" aria-label="ให้ใคร">' + opts + '</select><input id="fcgN" type="number" inputmode="numeric" min="1" max="9999" value="5" aria-label="จำนวนโทเค็น" style="width:90px"><input id="fcgW" placeholder="เหตุผล (ไม่ใส่ก็ได้)" maxlength="40" aria-label="เหตุผล"><button type="button" class="oab" data-fcg="gift">🎁 ให้โทเค็น</button></form>' +
+      '<div class="oamsg" id="fcgMsg" role="status"></div></div>';
+  }
+  window.__fieldAdminHtml = adminHtml;
+  function redraw(){ var w = document.getElementById('oaFields'); if(w){ var t = document.createElement('div'); t.innerHTML = adminHtml(lastUsers.map(function(u){ return {username: u}; })); w.replaceWith(t.firstChild); } }
+  function msg(t, ok){ var m = document.getElementById('fcgMsg'); if(m){ m.className = 'oamsg' + (ok ? ' ok' : ' err'); m.textContent = t; } }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-fcg]'); if(!b) return; e.preventDefault();
+    var a = b.dataset.fcg;
+    if(a === 'off' || a === 'notk'){
+      var f = b.dataset.f, cur = Object.assign({off: false, notk: false}, CFG[f] || {}); cur[a] = !cur[a]; b.disabled = true;
+      db('PUT', 'fieldcfg/' + f, cur).then(function(){ CFG[f] = cur; try{ localStorage.setItem('wedo.fieldcfg', JSON.stringify(CFG)); }catch(e){} redraw(); paint(); msg('บันทึกแล้ว · ' + NAMES[f] + (a === 'off' ? (cur.off ? ' ปิดสนาม' : ' เปิดสนาม') : (cur.notk ? ' ปิดการเก็บโทเค็น' : ' เปิดการเก็บโทเค็น')), true); },
+        function(){ b.disabled = false; msg('บันทึกไม่สำเร็จ · ตรวจสอบอินเทอร์เน็ต', false); });
+    } else if(a === 'gift'){
+      var who = (document.getElementById('fcgU') || {}).value, n = Math.floor(+(document.getElementById('fcgN') || {}).value), why = ((document.getElementById('fcgW') || {}).value || '').replace(/[<>]/g, '').slice(0, 40);
+      if(!(n >= 1 && n <= 9999)){ msg('ใส่จำนวนโทเค็น 1 – 9999', false); return; }
+      var list = who === '*' ? lastUsers.slice() : [who]; if(!list.length || !list[0]){ msg('ยังไม่มีนักเรียนให้เลือก', false); return; }
+      b.disabled = true; var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      Promise.all(list.map(function(u){ return db('PUT', 'gift/' + K(u) + '/' + id, {n: n, ts: Date.now(), why: why}); })).then(function(){
+        b.disabled = false; msg('🎁 ส่งแล้ว ' + n + ' โทเค็น ให้ ' + (who === '*' ? 'นักเรียนทุกคน (' + list.length + ' คน)' : who) + ' · นักเรียนจะได้รับเมื่อเปิดแอป', true);
+      }, function(){ b.disabled = false; msg('ส่งไม่สำเร็จ · ตรวจสอบอินเทอร์เน็ต', false); });
+    }
+  }, true);
 })();
 </script>
 </body>
