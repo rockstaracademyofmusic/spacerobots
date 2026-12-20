@@ -11956,7 +11956,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v341';
+  var VER = 'v342';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -13022,10 +13022,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   var SLOTS = [{k: 'g', c: '#2FBF71', n: 'เขียว', e: '🟢'}, {k: 'r', c: '#FF4D4D', n: 'แดง', e: '🔴'}, {k: 'y', c: '#FFC21F', n: 'เหลือง', e: '🟡'}, {k: 'o', c: '#FF8A2A', n: 'ส้ม', e: '🟠'}];
   /* v335: โปรแกรมหุ่นซูโม่ = บล็อกใหม่ 4 แบบเท่านั้น (ตรงไป · เลี้ยวซ้าย · เลี้ยวขวา · หมุนหาแล้วชน) · เก็บเป็นรายการบล็อก แล้วแปลงเป็นคำสั่งภายในตอนแข่ง (ผู้เล่นไม่เห็นโค้ด) */
   var BK = {
-    go:   {c: '#4C97FF', ic: '⬆', n: 'เดินตรง', f: [['deg', 'ระยะ', 720, 0, 99999, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
-    back: {c: '#3B6FD1', ic: '⬇', n: 'ถอยหลัง', f: [['deg', 'ระยะ', 360, 0, 99999, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},   /* v341 */
+    go:   {c: '#4C97FF', ic: '⬆', n: 'เดินตรง', f: [['deg', 'ระยะ', 720, 0, 10000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
+    back: {c: '#3B6FD1', ic: '⬇', n: 'ถอยหลัง', f: [['deg', 'ระยะ', 360, 0, 10000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},   /* v341 */
     turn: {c: '#7A5CFF', ic: '↱', n: 'เลี้ยว', f: [['dir', '', 'R', [['ขวา ↱', 'R'], ['ซ้าย ↰', 'L']]], ['ang', 'มุม', 45, 0, 360, 'องศา'], ['spd', 'ความเร็ว', 60, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
-    curve:{c: '#00A8B5', ic: '⤴', n: 'โค้ง 2 ล้อ', f: [['deg', 'ระยะ', 720, 0, 99999, 'ดีกรี'], ['l', 'ล้อซ้าย', 90, -100, 100, '%'], ['r', 'ล้อขวา', 80, -100, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
+    curve:{c: '#00A8B5', ic: '⤴', n: 'โค้ง 2 ล้อ', f: [['deg', 'ระยะ', 720, 0, 10000, 'ดีกรี'], ['l', 'ล้อซ้าย', 90, -100, 100, '%'], ['r', 'ล้อขวา', 80, -100, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
     hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหา เจอแล้วพุ่งตรง', f: [['dir', 'หมุนไป', 'R', [['ขวา ↻', 'R'], ['ซ้าย ↺', 'L']]], ['spd', 'ความเร็วหมุน', 40, 5, 100, '%'], ['cs', 'ความเร็วพุ่ง', 100, 10, 100, '%']], last: 1},  /* v337: ไม่มีดีกรี · เห็นอยู่ = พุ่งตรงไปเรื่อยๆ · ไม่เห็น = หมุนหาต่อ */
     /* v336: ปุ่มจอย (PS4 / จอยบลูทูธ) → ท่า · กดตอนแข่งเมื่อไหร่ หุ่นทำท่านั้นทันทีระหว่างที่กดค้าง (ปล่อยแล้วกลับไปทำตามบล็อก) */
     btn:  {c: '#2FBF71', ic: '🎮', n: 'เมื่อกดปุ่มจอย PS4 / Xbox', f: [['b', 'ปุ่ม', 'X', [['✕ (PS) / A (Xbox)', 'X'], ['○ (PS) / B (Xbox)', 'O'], ['□ (PS) / X (Xbox)', 'SQ'], ['△ (PS) / Y (Xbox)', 'TRI'], ['L1 / LB', 'L1'], ['R1 / RB', 'R1'], ['L2 / LT', 'L2'], ['R2 / RT', 'R2'], ['↑', 'UP'], ['↓', 'DOWN'], ['←', 'LEFT'], ['→', 'RIGHT']]],
@@ -14789,7 +14789,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v341'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v342'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
