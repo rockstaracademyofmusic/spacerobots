@@ -9471,6 +9471,7 @@ document.addEventListener('click', function(ev){
     return true;
   }
   function put(x, y, th){ s.x = x; s.y = y; s.th = th; s.pose = {sc: s.scene, x: x, y: y, th: th}; s.trail = [[x, y]]; s.bumpAt = 0; try{ var DD = window.__duel && window.__duel._D; if(DD && DD.on && DD.p0) DD.p0 = {x: x, y: y}; }catch(e){} }
+  function noDrag(){ try{ var st = window.__spBall && window.__spBall._st && window.__spBall._st(); return !!(st && st.f && st.f.type === 'ball'); }catch(e){ return false; } }   /* v347: สนามฟุตบอล ลากหุ่นด้วยเมาส์ไม่ได้ */
   function toSim(ev, t){
     var r = t.cv.getBoundingClientRect(), f = t.cw ? t.cw / r.width : 1, px = (ev.clientX - r.left) * f, py = (ev.clientY - r.top) * f;
     return {x: (px - t.ox) / t.k, y: (py - t.oy) / t.k};
@@ -9478,7 +9479,7 @@ document.addEventListener('click', function(ev){
   s.tg.forEach(function(t){
     var cv = t.cv, drag = null;
     cv.addEventListener('pointerdown', function(ev){
-      if(ev.button > 0 || !idle() || !t.k) return;
+      if(ev.button > 0 || !idle() || !t.k || noDrag()) return;
       var p = toSim(ev, t);
       if(Math.hypot(p.x - s.x, p.y - s.y) <= 11){
         if(s.won || s.result) S.reset();
@@ -9486,7 +9487,7 @@ document.addEventListener('click', function(ev){
       }
     });
     cv.addEventListener('pointermove', function(ev){
-      if(!drag){ if(t.k && idle()){ var p0 = toSim(ev, t); cv.style.cursor = Math.hypot(p0.x - s.x, p0.y - s.y) <= 11 ? 'grab' : ''; } return; }
+      if(!drag){ if(t.k && idle() && !noDrag()){ var p0 = toSim(ev, t); cv.style.cursor = Math.hypot(p0.x - s.x, p0.y - s.y) <= 11 ? 'grab' : ''; } return; }
       var p = toSim(ev, t);
       if(!drag.moved && Math.hypot(p.x - drag.sx, p.y - drag.sy) < 1.5) return;
       drag.moved = true;
@@ -11970,7 +11971,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v346';
+  var VER = 'v347';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14803,7 +14804,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v346'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v347'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
