@@ -7220,7 +7220,7 @@ document.addEventListener('click', function(ev){
     armor: ['คานงัดธรรมดา','คานงัดดีปานกลาง','คานงัดดีมาก'], /* v204: หุ่นซูโม่ · คานงัดด้านหน้าอย่างเดียว 3 แบบ */
     gun: ['ปืนธรรมดา (ยิงเบา)','ยิงทีละนัด','ยิงทีละ 2 นัด','ยิงทีละ 3 นัด','ยิงทีละ 4 นัด'],
     catcher: ['โค้งรับบอลเล็ก','โค้งรับบอลกลาง','โค้งรับบอลกว้าง'],
-    usonic: ['อัลตราโซนิกพื้นฐาน','อัลตราโซนิกระยะกลาง','อัลตราโซนิกระยะไกล','อัลตราโซนิกแม่นยำสูง','อัลตราโซนิกคู่ (2 ตัว)'], /* v216: เพิ่มชุดอัลตราโซนิกคู่ · v208: หุ่นซูโม่ อัลตราโซนิกหน้าตัวเดียว 4 ระดับ */
+    usonic: ['อัลตราโซนิกพื้นฐาน (เห็น 20 ซม.)','อัลตราโซนิกระยะกลาง (เห็น 30 ซม.)','อัลตราโซนิกระยะไกล (เห็น 40 ซม.)','อัลตราโซนิกแม่นยำสูง (เห็น 50 ซม.)','อัลตราโซนิกคู่ 2 ตัว (เห็น 60 ซม.)'], /* v216: เพิ่มชุดอัลตราโซนิกคู่ · v208: หุ่นซูโม่ อัลตราโซนิกหน้าตัวเดียว 4 ระดับ */
     spot: ['ด้านหน้า','ด้านหลัง','ด้านซ้าย','ด้านขวา'],
     part: {ch:'ตัวถัง', ct:'คอนโทรลเลอร์', sn:'เซนเซอร์อัลตราโซนิก', ar:'คานงัด'}
   };
@@ -7829,7 +7829,7 @@ document.addEventListener('click', function(ev){
   var INFO = {
     motor: [{s: 2, q: 2, t: 'ความเร็วต่ำ แรงบิดต่ำ เหมาะกับทุกสนาม'}, {s: 4, q: 2, t: 'ความเร็วสูง แรงบิดต่ำ เหมาะกับสนามที่ต้องการความเร็ว'}, {s: 3, q: 4, t: 'ความเร็วกลาง แรงบิดสูง เหมาะกับสนามที่ต้องการพลังแรงบิดของมอเตอร์'}, {s: 5, q: 5, t: 'ความเร็วสูง แรงบิดสูง เหมาะกับทุกสนาม'}],
     wheel: [{g: 2, t: 'แรงยึดเกาะต่ำ เหมาะกับทุกสนาม'}, {g: 3, t: 'แรงยึดเกาะปานกลาง เหมาะกับสนามที่ใช้ความเร็ว'}, {g: 5, t: 'แรงยึดเกาะสูง เหมาะกับสนามที่ต้องการใช้แรงบิดสูง'}],
-    usonic: [{r: 1, a: 1, t: 'เห็นระยะใกล้ ไม่ค่อยชัด (บางครั้งมองพลาด) · ติดมากับหุ่นฟรี'}, {r: 2, a: 2, t: 'เห็นไกลออกไปอีกนิด ความชัดปานกลาง'}, {r: 3, a: 3, t: 'เห็นระยะไกล ความชัดเกือบดี'}, {r: 4, a: 4, t: 'เห็นระยะไกลมาก แม่นยำสูง'}, {r: 5, a: 5, t: 'อัลตราโซนิกคู่ 2 ตัว เห็นไกลที่สุด มุมมองกว้าง แม่นยำสูงมาก ไม่มองพลาด'}],
+    usonic: [{r: 1, a: 1, t: 'ฟรี · เห็นไกล 20 ซม. ไม่ค่อยชัด (บางครั้งมองพลาด) · ติดมากับหุ่น'}, {r: 2, a: 2, t: '20 🪙 · เห็นไกล 30 ซม. ความชัดปานกลาง'}, {r: 3, a: 3, t: '20 🪙 · เห็นไกล 40 ซม. ความชัดเกือบดี'}, {r: 4, a: 4, t: '20 🪙 · เห็นไกล 50 ซม. แม่นยำสูง'}, {r: 5, a: 5, t: '100 🪙 · อัลตราโซนิกคู่ 2 ตัว เห็นไกล 60 ซม. มุมกว้าง แม่นยำสูงมาก ไม่มองพลาด'}],
     armor: [{g: 2, t: 'คานงัดพื้นฐาน ติดมากับหุ่นฟรี งัดใต้ตัวคู่แข่งได้เล็กน้อย'}, {g: 3, t: 'ขอบเหล็กคมขึ้น สอดใต้ตัวคู่แข่งได้ง่าย คู่แข่งล้อลอย ดันออกง่ายขึ้น'}, {g: 5, t: 'คานกว้างและคมที่สุด งัดคู่แข่งจนล้อลอยแทบทุกครั้งที่ชนด้านหน้า'}],
     gun: [{p: 1, t: 'ยิงนัดเดียว แรงเบา'}, {p: 2, t: 'ยิงครั้งละ 1 นัด แรงเต็ม'}, {p: 3, t: 'ยิงครั้งละ 2 นัด'}, {p: 4, t: 'ยิงครั้งละ 3 นัด'}, {p: 5, t: 'ยิงครั้งละ 4 นัด'}]
   };
@@ -7913,7 +7913,7 @@ document.addEventListener('click', function(ev){
     var p = cfg.u[0], h = instBtn('u0', !!p.on);
     h += levels('usonic', 'uL', {l: cfg.uL || 0, c: p.c}, p.on);
     if(p.on) h += sw('u0', p.c, 'สีอัลตราโซนิก');
-    return h + '<div class="lbrow lbnote">' + (sumo() ? 'หุ่นซูโม่' : 'หุ่นยนต์') + 'ติดอัลตราโซนิกได้ตัวเดียว <b>ด้านหน้า</b> · ใช้ในโค้ด Python ด้วย <code>see_front()</code> · ตัวที่ 1 ฟรี ตัวที่ 2–4 ตัวละ 20 🪙 · ชุดอัลตราโซนิกคู่ 100 🪙 · ต้องซื้อตามลำดับ</div>';
+    return h + '<div class="lbrow lbnote">' + (sumo() ? 'หุ่นซูโม่' : 'หุ่นยนต์') + 'ติดอัลตราโซนิกได้ตัวเดียว <b>ด้านหน้า</b> · ระยะที่เห็น: ฟรี 20 ซม. → 30 → 40 → 50 ซม. (ตัวละ 20 🪙) → อัลตราโซนิกคู่ 60 ซม. (100 🪙) · ต้องซื้อตามลำดับ</div>';
   }
   function sensorEditor(){
     return sonicEditor(); /* v222: หุ่นหลักใช้อัลตราโซนิกด้านหน้าตัวเดียว 5 ระดับ เหมือนหุ่นซูโม่ */
@@ -11907,7 +11907,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v336';
+  var VER = 'v337';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12976,7 +12976,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     go:   {c: '#4C97FF', ic: '⬆', n: 'ตรงไป', f: [['deg', 'ระยะ', 720, 0, 5000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%']]},
     left: {c: '#7A5CFF', ic: '↰', n: 'เลี้ยวซ้าย', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
     right:{c: '#7A5CFF', ic: '↱', n: 'เลี้ยวขวา', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
-    hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหาศัตรู เจอแล้วชน', f: [['spd', 'ความเร็วหมุน', 40, 5, 100, '%']], last: 1},
+    hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหา เจอแล้วพุ่งตรง', f: [['dir', 'หมุนไป', 'R', [['ขวา ↻', 'R'], ['ซ้าย ↺', 'L']]], ['spd', 'ความเร็วหมุน', 40, 5, 100, '%'], ['cs', 'ความเร็วพุ่ง', 100, 10, 100, '%']], last: 1},  /* v337: ไม่มีดีกรี · เห็นอยู่ = พุ่งตรงไปเรื่อยๆ · ไม่เห็น = หมุนหาต่อ */
     /* v336: ปุ่มจอย (PS4 / จอยบลูทูธ) → ท่า · กดตอนแข่งเมื่อไหร่ หุ่นทำท่านั้นทันทีระหว่างที่กดค้าง (ปล่อยแล้วกลับไปทำตามบล็อก) */
     btn:  {c: '#2FBF71', ic: '🎮', n: 'เมื่อกดปุ่มจอย', f: [['b', 'ปุ่ม', 'X', [['✕', 'X'], ['○', 'O'], ['□', 'SQ'], ['△', 'TRI'], ['L1', 'L1'], ['R1', 'R1'], ['L2', 'L2'], ['R2', 'R2'], ['↑', 'UP'], ['↓', 'DOWN'], ['←', 'LEFT'], ['→', 'RIGHT']]],
       ['a', 'ท่า', 'fwd', [['พุ่งไปข้างหน้า', 'fwd'], ['ถอยหลัง', 'back'], ['หมุนซ้าย', 'spl'], ['หมุนขวา', 'spr'], ['หยุด', 'stop']]], ['spd', 'ความเร็ว', 100, 0, 100, '%']], joy: 1}
@@ -12993,7 +12993,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       return m.a === 'fwd' ? {thr: k, rot: 0} : m.a === 'back' ? {thr: -k, rot: 0} : m.a === 'spl' ? {thr: 0, rot: -k} : m.a === 'spr' ? {thr: 0, rot: k} : {thr: 0, rot: 0}; }
     return c;
   }
-  var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80}}, {t: 'left', v: {deg: 90, spd: 60}}, {t: 'hunt', v: {spd: 40}}];
+  var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80}}, {t: 'left', v: {deg: 90, spd: 60}}, {t: 'hunt', v: {dir: 'R', spd: 40, cs: 100}}];
   function BKEY(){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumoblk2'; }
   function bkClean(list){ var out = [], hunt = null, js = []; (Array.isArray(list) ? list : []).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {};
       d.f.forEach(function(f){ var raw = b.v && b.v[f[0]]; if(Array.isArray(f[3])){ v[f[0]] = f[3].some(function(o){ return o[1] === raw; }) ? raw : f[2]; return; } var x = Math.round(Number(raw)); v[f[0]] = raw !== '' && raw !== null && raw !== undefined && isFinite(x) ? Math.max(f[3], Math.min(f[4], x)) : f[2]; });
@@ -13010,7 +13010,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       if(b.t === 'go') o.push('move(' + v.deg + ', ' + v.spd + ')');
       else if(b.t === 'left') o.push('turn_left(' + bkW(v.deg) + ', ' + v.spd + ')');
       else if(b.t === 'right') o.push('turn_right(' + bkW(v.deg) + ', ' + v.spd + ')');
-      else if(b.t === 'hunt') o.push('while True:', '    if edge():', '        backward(70)', '        wait(0.4)', '        turn_right(570, 70)', '    elif see_front():', '        forward(100)', '    else:', '        spin_right(' + v.spd + ')');
+      else if(b.t === 'hunt') o.push('while True:', '    if edge():', '        backward(70)', '        wait(0.4)', '        turn_' + (v.dir === 'L' ? 'left' : 'right') + '(570, 70)', '    elif see_front():', '        forward(' + v.cs + ')', '    else:', '        spin_' + (v.dir === 'L' ? 'left' : 'right') + '(' + v.spd + ')');
     });
     return o.join('\n') + '\n';
   }
@@ -13027,7 +13027,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   /* ให้หุ่นทำงานตามโค้ด: มอเตอร์ซ้าย/ขวา → เดินหน้า/เลี้ยว · เซ็นเซอร์อัลตราโซนิกเห็นได้เฉพาะตัวที่ติดไว้ */
   /* v208: อัลตราโซนิกด้านหน้าตัวเดียว 4 ระดับ (ระยะ · มุม · โอกาสมองเห็นแต่ละครั้ง) · เห็นเฉพาะคู่แข่งที่กำลังเคลื่อนไหว */
-  var TIER = [{r: 190, a: .32, p: .55}, {r: 260, a: .38, p: .75}, {r: 340, a: .44, p: .85}, {r: 440, a: .5, p: .95}, {r: 500, a: .66, p: 1}] /* v216: [4] = อัลตราโซนิกคู่ 2 ตัว */, MOVE_V = 12, MOVE_W = .6;
+  var TIER = [{r: 119, a: .32, p: .55}, {r: 179, a: .38, p: .75}, {r: 239, a: .44, p: .85}, {r: 299, a: .5, p: .95}, {r: 358, a: .66, p: 1}] /* v337: ระยะเห็น 20 · 30 · 40 · 50 · 60 ซม. (เวที 77 ซม. = 460px → 1 ซม. ≈ 5.97px) */ /* v216: [4] = อัลตราโซนิกคู่ 2 ตัว */, MOVE_V = 12, MOVE_W = .6;
   function moving(o){ return (o.mv || 0) > MOVE_V || (o.mw || 0) > MOVE_W; }
   function makeProg(r, src, onPrint){
     var c = window.SumoPy && window.SumoPy.compile(src || ''); if(!c || !c.ok) return null;
@@ -13605,7 +13605,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var d = BK[b.t];
     var inp = d.f.map(function(f){ if(Array.isArray(f[3])) return '<label class="bkF"><span>' + f[1] + '</span><select data-bi="' + i + '" data-bf="' + f[0] + '" aria-label="' + d.n + ' ' + f[1] + '">' + f[3].map(function(o){ return '<option value="' + o[1] + '"' + (o[1] === b.v[f[0]] ? ' selected' : '') + '>' + o[0] + '</option>'; }).join('') + '</select></label>';
       return '<label class="bkF"><span>' + f[1] + '</span><input type="number" inputmode="numeric" data-bi="' + i + '" data-bf="' + f[0] + '" min="' + f[3] + '" max="' + f[4] + '" step="1" value="' + b.v[f[0]] + '" aria-label="' + d.n + ' ' + f[1] + ' (' + f[5] + ')"><em>' + f[5] + '</em></label>'; }).join('');
-    var tip = b.t === 'hunt' ? '<p class="bkTip">เจอศัตรูแล้วพุ่งชนด้วยความเร็ว 100 · หมุนเร็วเกิน อัลตราโซนิกอาจเห็นไม่ทัน</p>' : d.joy ? '<p class="bkTip">กดค้างตอนแข่ง = หุ่นทำท่านี้ทันที · ปล่อยปุ่ม = กลับไปทำตามบล็อก</p>' : '';
+    var tip = b.t === 'hunt' ? '<p class="bkTip">หมุนหาไปเรื่อยๆ · อัลตราโซนิกเห็นคู่แข่ง = พุ่งตรงไปเรื่อยๆ (ไม่ต้องใส่ดีกรี) · คู่แข่งหลุดจากสายตา = กลับไปหมุนหาต่อ · หมุนเร็วเกิน อัลตราโซนิกอาจเห็นไม่ทัน</p>' : d.joy ? '<p class="bkTip">กดค้างตอนแข่ง = หุ่นทำท่านี้ทันที · ปล่อยปุ่ม = กลับไปทำตามบล็อก</p>' : '';
     return '<li class="bkC" style="--c:' + d.c + '"><span class="bkN" aria-hidden="true">' + (i + 1) + '</span><div class="bkB"><b><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</b><div class="bkFs">' + inp + '</div>' + tip + '</div>' +
       '<div class="bkAct">' + (d.last || d.joy ? '' : '<button type="button" data-bm="up" data-bi="' + i + '" aria-label="เลื่อนขึ้น"' + (i ? '' : ' disabled') + '>▲</button><button type="button" data-bm="dn" data-bi="' + i + '" aria-label="เลื่อนลง"' + (i < n - 1 && !BK[ED.list[i + 1].t].last && !BK[ED.list[i + 1].t].joy ? '' : ' disabled') + '>▼</button>') + '<button type="button" data-bm="del" data-bi="' + i + '" aria-label="ลบบล็อก">✕</button></div></li>';
   }
@@ -14696,7 +14696,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v336'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v337'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
