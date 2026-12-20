@@ -10108,7 +10108,7 @@ document.addEventListener('click', function(ev){
       var y = R[i ^ 1].out ? 40 : (i % 2 ? 47 : 33);
       r.tk = false; r.x = i < 2 ? mx : ox; r.y = y; r.th = i < 2 ? mt : ot;
       if(i >= 2 && !st.net){ r.y = clamp(y + (Math.random() - .5) * 26, 18, 62); r.x = ox + (ox > W / 2 ? -1 : 1) * Math.random() * 14; r.th = ot + (Math.random() - .5) * .8; } /* v301: บอทคู่แข่งเกิดคนละจุดทุกครั้ง เดาทางยาก */
-      if(st.net && r.hslot !== undefined){ var k = r.hslot; r.x = k < 2 ? 32 : W - 32; r.th = k < 2 ? 0 : Math.PI; r.y = R[i ^ 1].out ? 40 : (k % 2 ? 47 : 33); } /* v202: ตำแหน่งเริ่มตามที่นั่งจริง ทุกเครื่องตรงกัน */ r.v = r.vx = r.vy = 0; r.dashT = 0; r.dashCd = 0; r.sth = r.th; r.sv = {x: 0, y: 0}; r.aim = (Math.random() - .5) * 20;
+      if(st.net && r.hslot !== undefined){ var k = r.hslot; r.x = k < 2 ? 32 : W - 32; r.th = k < 2 ? 0 : Math.PI; r.y = R[i ^ 1].out ? 40 : (k % 2 ? 50 : 30); }   /* v344: เพื่อนร่วมทีมออนไลน์เกิดห่างกันขึ้น ไม่ชนกันตั้งแต่เริ่ม */ /* v202: ตำแหน่งเริ่มตามที่นั่งจริง ทุกเครื่องตรงกัน */ r.v = r.vx = r.vy = 0; r.dashT = 0; r.dashCd = 0; r.sth = r.th; r.sv = {x: 0, y: 0}; r.aim = (Math.random() - .5) * 20;
     });
     st.ball = {x: W / 2, y: 40, vx: 0, vy: 0, holder: null, cool: 0, ang: 0}; st.fe = (st.fe || 0) + 1;
     var s = S._s; s.x = R[0].x; s.y = R[0].y; s.th = R[0].th;
@@ -10619,7 +10619,7 @@ document.addEventListener('click', function(ev){
       if(in1.fire && !P.ko && t >= P.gcd){ var gl = gunLevel(P); if(gl >= 0 && !P.tk) noKick(t); else if(gl >= 0){ n.fn++; P.gcd = t + ((GN[gl] - 1) * .13 + .22) * 1000; } else if(t > st.noGunT){ st.tip = st.online && !st.online.cfg.gun ? 'แมตช์นี้ปิดปืนกล' : 'ยังไม่ได้ติดปืนกล · ไปติดที่โรงประกอบก่อนนะ'; st.tipT = t + 1800; st.noGunT = t + 2200; } }
     } else { P.v = 0; P.vx = P.vy = 0; }
     for(i = 1; i < 4; i++) if(!R[i].out) follow(R[i], dt);
-    for(i = 1; i < 4; i++){ var o = R[i]; if(o.out || o.ko || P.ko) continue; var dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy), m = RR * 2; if(d < m && d > 1e-4){ P.x += dx / d * (m - d); P.y += dy / d * (m - d); P.v *= .8; } }
+    for(i = 1; i < 4; i++){ var o = R[i]; if(o.out || o.ko || P.ko) continue; var dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy), m = RR * 2; if(d < m && d > 1e-4){ P.x += dx / d * (m - d); P.y += dy / d * (m - d); if((Math.cos(P.th) * dx + Math.sin(P.th) * dy) * P.v < 0) P.v *= .8; } }   /* v344: ชะลอเฉพาะตอนวิ่งเข้าหา · เดิมชะลอทุกเฟรมจนคนถูกชวนที่เกิดติดเพื่อนร่วมทีมขยับไม่ได้ */
     P.x = clamp(P.x, RR, W - RR); P.y = clamp(P.y, RR, H - RR);
     var s = S._s; s.x = P.x; s.y = P.y; s.th = P.th;
     if(b.hold && !b.hold.out){ var se = seatOf(b.hold), q0 = Math.min(1, 14 * dt); b.x += (se.x - b.x) * q0; b.y += (se.y - b.y) * q0; b.vx = b.hold.vx; b.vy = b.hold.vy; }
@@ -11956,7 +11956,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v343';
+  var VER = 'v344';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14789,7 +14789,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v343'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v344'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
