@@ -3284,6 +3284,9 @@ html:not(.mComp) .pzmenu [data-pz="cupreg"]{display:none}
 /* v359: ตัวละครบล็อก 3 มิติ */
 #chPage .chBig .chsvg{width:100%;height:100%}
 #chPage .chTh button .chsvg{width:100%;height:100%}
+
+#lobby .lbtop .lbMode{white-space:nowrap}#lobby .lbtop .lbMode[hidden]{display:none}
+@media (max-height:520px){#lobby .lbtop .lbMode span{display:none}}
 </style>
 </head>
 <body>
@@ -12125,7 +12128,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v359';
+  var VER = 'v360';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14999,7 +15002,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v359'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v360'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15559,10 +15562,10 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   var SK2 = ['#FFE3C8', '#FFD7B5', '#F1C7A0', '#D9A57A', '#C88B5C', '#8E5A3C'];
   var HC2 = ['#151515', '#3B2416', '#8B5A2B', '#FFC21F', '#FF7AB6', '#6B4BFF', '#2FE0C8', '#E8E8F0'];
   var TC2 = ['#3D8BFF', '#FF4D6D', '#2FBF71', '#FFD21F', '#9B5CFF', '#FF8C1A', '#1F2230', '#00A8B5'];
-  var OPT = {sk: 6, hs: 4, hc: 8, ey: 3, mo: 4, tp: 4, tc: 8, ht: 7, bg: 6};
+  var OPT = {sk: 6, hs: 14, hc: 8, ey: 3, mo: 4, tp: 4, tc: 8, ht: 7, bg: 6};   /* v360: ทรงผม 4 ใหม่ + 10 แบบเดิม */
   function fromOld(c){ /* ตัวละครแบบเดิม → แบบใหม่ที่ใกล้ที่สุด */
     function m(a, v, d){ v = parseInt(v, 10); return v >= 0 && v < a.length ? a[v] : d; }
-    return {v: 2, sk: m([0, 1, 2, 3, 4, 5, 1, 1], c.sk, 1), hs: m([0, 0, 1, 2, 2, 1, 2, 1, 3, 0, 1, 2], c.hr, 0), hc: m([1, 2, 2, 3, 4, 5, 5, 7, 4, 6, 3, 0], c.hc, 1),
+    return {v: 2, sk: m([0, 1, 2, 3, 4, 5, 1, 1], c.sk, 1), hs: m([4, 5, 1, 2, 6, 7, 8, 9, 10, 11, 12, 13], c.hr, 0), hc: m([1, 2, 2, 3, 4, 5, 5, 7, 4, 6, 3, 0], c.hc, 1),
       ey: [2, 5, 7].indexOf(+c.gl) >= 0 ? 2 : (+c.ey === 8 || +c.br === 2 ? 1 : 0), mo: m([1, 0, 3, 0, 1, 0, 2, 3, 2], c.mo, 0), tp: m([3, 0, 2, 1, 1, 1, 1, 1, 3, 2, 1], c.tp, 1),
       tc: m([1, 0, 2, 3, 5, 4, 1, 0, 7, 6, 1, 5], c.tc, 0), ht: m([0, 1, 3, 2, 5, 0, 0, 0, 0, 0, 0, 0], c.ht, 0), bg: Math.min(5, parseInt(c.bg, 10) || 0)}; }
   function U(){ return window.WEDO_USER || ''; }
@@ -15589,12 +15592,25 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     if(c.tp === 2) h += '<rect x="42" y="116" width="54" height="8" fill="#fff" stroke="none"/>';
     if(c.tp === 3) h += '<path d="M69 106l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFD21F" stroke-width="1.8"/>';
     if(c.hs === 2) h += '<rect x="20" y="36" width="16" height="66" rx="5" fill="' + hair + '"/><rect x="100" y="36" width="16" height="60" rx="5" fill="' + sh(hair, .8) + '"/>';
+    if(c.hs === 12) h += '<rect x="14" y="2" width="112" height="78" rx="22" fill="' + hair + '"/><rect x="100" y="8" width="24" height="66" rx="14" fill="' + sh(hair, .78) + '" stroke="none"/>';
+    if(c.hs === 13) h += [0, 1, 2, 3].map(function(i){ return '<rect x="18" y="' + (60 + i * 13) + '" width="14" height="14" rx="4" fill="' + hair + '"/><rect x="108" y="' + (56 + i * 13) + '" width="14" height="14" rx="4" fill="' + sh(hair, .8) + '"/>'; }).join('') + '<rect x="18" y="112" width="14" height="5" fill="#FF4D6D"/><rect x="108" y="108" width="14" height="5" fill="#FF4D6D"/>';
+    if(c.hs === 8) h += '<rect x="22" y="36" width="16" height="48" rx="5" fill="' + hair + '"/><rect x="100" y="34" width="16" height="44" rx="5" fill="' + sh(hair, .8) + '"/>';
     h += box(28, 30, 80, 68, 20, sk, 8);   /* หัว */
     var hs0 = (c.ht === 1 || c.ht === 5) && c.hs === 1 ? 0 : c.hs;   /* ใส่หมวกแก๊ป/หมวกเหล็ก ผมชี้จะถูกหมวกกด */
     if(hs0 === 0) h += '<path d="M28 30L48 19L128 19L108 30Z" fill="' + sh(hair, 1.12) + '"/><rect x="28" y="30" width="80" height="16" rx="4" fill="' + hair + '"/><path d="M108 30L128 19L128 50L108 61Z" fill="' + sh(hair, .72) + '"/><rect x="28" y="30" width="12" height="30" fill="' + hair + '"/>';
     if(hs0 === 1) h += '<path d="M26 44L30 18L42 30L50 8L62 26L72 4L82 24L94 6L100 26L116 12L110 34L124 30L108 46Z" fill="' + hair + '"/>';
     if(c.hs === 2) h += '<rect x="22" y="26" width="92" height="20" rx="6" fill="' + hair + '"/>';
-    if(c.hs === 3) h += '<rect x="28" y="28" width="80" height="16" rx="5" fill="' + hair + '"/><rect x="54" y="6" width="28" height="22" rx="8" fill="' + hair + '"/>';
+    if(hs0 === 3) h += '<rect x="28" y="28" width="80" height="16" rx="5" fill="' + hair + '"/><rect x="54" y="6" width="28" height="22" rx="8" fill="' + hair + '"/>';
+    var cap = '<path d="M28 30L48 19L128 19L108 30Z" fill="' + sh(hair, 1.12) + '"/>';
+    if(hs0 === 5) h += cap + '<rect x="28" y="30" width="80" height="8" rx="3" fill="' + hair + '"/><path d="M108 30L128 19L128 27L108 38Z" fill="' + sh(hair, .72) + '"/>';
+    if(hs0 === 6) h += cap + '<rect x="28" y="30" width="80" height="14" rx="4" fill="' + hair + '"/><rect x="10" y="40" width="20" height="26" rx="6" fill="' + hair + '"/><rect x="108" y="36" width="20" height="26" rx="6" fill="' + sh(hair, .8) + '"/><rect x="26" y="46" width="6" height="10" fill="#FF4D6D"/><rect x="106" y="42" width="6" height="10" fill="#FF4D6D"/>';
+    if(hs0 === 7) h += [32, 46, 60, 74, 88, 102].map(function(x, i){ return '<circle cx="' + x + '" cy="' + (30 - (i % 2) * 4) + '" r="10" fill="' + (i === 5 ? sh(hair, .8) : hair) + '"/>'; }).join('') + '<circle cx="116" cy="24" r="9" fill="' + sh(hair, .75) + '"/>';
+    if(hs0 === 8) h += cap + '<rect x="24" y="28" width="86" height="18" rx="6" fill="' + hair + '"/><path d="M110 28L128 18L128 46L110 56Z" fill="' + sh(hair, .72) + '"/>';
+    if(hs0 === 9) h += '<path d="M56 30L58 4L66 16L70 -2L76 14L82 2L84 18L92 8L90 30Z" fill="' + hair + '"/>';
+    if(hs0 === 10) h += '<rect x="28" y="28" width="80" height="14" rx="5" fill="' + hair + '"/><rect x="26" y="8" width="24" height="22" rx="8" fill="' + hair + '"/><rect x="88" y="4" width="24" height="22" rx="8" fill="' + sh(hair, .85) + '"/>';
+    if(hs0 === 11) h += cap + '<path d="M28 30H108V42L60 52L28 44Z" fill="' + hair + '"/><path d="M108 30L128 19L128 36L108 47Z" fill="' + sh(hair, .72) + '"/>';
+    if(hs0 === 12) h += '<rect x="26" y="22" width="84" height="16" rx="7" fill="' + hair + '"/>';
+    if(hs0 === 13) h += cap + '<rect x="28" y="30" width="80" height="14" rx="4" fill="' + hair + '"/><rect x="28" y="30" width="10" height="34" fill="' + hair + '"/><rect x="98" y="30" width="10" height="30" fill="' + hair + '"/>';
     if(c.ey === 2) h += '<rect x="38" y="52" width="26" height="15" rx="4" fill="#111"/><rect x="72" y="52" width="26" height="15" rx="4" fill="#111"/><path d="M64 58H72" stroke-width="3"/><rect x="42" y="55" width="8" height="3" fill="#7FD4FF" stroke="none"/><rect x="76" y="55" width="8" height="3" fill="#7FD4FF" stroke="none"/>';
     else h += '<rect x="42" y="51" width="16" height="18" rx="5" fill="#fff"/><rect x="78" y="51" width="16" height="18" rx="5" fill="#fff"/><rect x="47" y="55" width="10" height="13" rx="4" fill="#2B1237" stroke="none"/><rect x="83" y="55" width="10" height="13" rx="4" fill="#2B1237" stroke="none"/><rect x="49" y="57" width="4" height="4" fill="#fff" stroke="none"/><rect x="85" y="57" width="4" height="4" fill="#fff" stroke="none"/>' +
       (c.ey === 1 ? '<path d="M40 48L58 50" stroke-width="4"/><path d="M78 50L96 48" stroke-width="4"/>' : '<path d="M42 47L56 46" stroke-width="3.5"/><path d="M80 46L94 47" stroke-width="3.5"/>');
@@ -15655,7 +15671,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   /* ----- หน้าแต่งตัวละคร ----- */
   var TABS = [
     {id: 'f', lab: '😀 หน้าตา', rows: [{k: 'sk', lab: 'สีผิว', sw: SK2}, {k: 'ey', lab: 'ดวงตา', n: ['ตาโต', 'ดุเท่', 'แว่นดำ']}, {k: 'mo', lab: 'ปาก', n: ['ยิ้มกว้าง', 'ยิ้ม', 'มุมปาก', 'อ้าปาก']}]},
-    {id: 'h', lab: '💇 ทรงผม', rows: [{k: 'hs', lab: 'ทรงผม', n: ['เรียบ', 'ชี้ตั้ง', 'ยาว', 'มวย']}, {k: 'hc', lab: 'สีผม', sw: HC2}]},
+    {id: 'h', lab: '💇 ทรงผม', rows: [{k: 'hs', lab: 'ทรงผม', n: ['เรียบ', 'ชี้ตั้ง', 'ยาว', 'มวย', 'ไม่มีผม', 'สั้นเกรียน', 'แกละ', 'หยิก', 'บ๊อบ', 'โมฮอว์ก', 'มวยคู่', 'ปัดข้าง', 'แอฟโฟร', 'เปียคู่']}, {k: 'hc', lab: 'สีผม', sw: HC2}]},
     {id: 'b', lab: '👕 เสื้อ', rows: [{k: 'tp', lab: 'แบบเสื้อ', n: ['ฮู้ด', 'เสื้อยืด', 'เสื้อทีม', 'ดาวฮีโร่']}, {k: 'tc', lab: 'สีเสื้อ', sw: TC2}]},
     {id: 'a', lab: '🎩 ของบนหัว', rows: [{k: 'ht', lab: 'ของบนหัว', n: ['ไม่มี', 'แคป', 'หูฟัง', 'มงกุฎ', 'ผ้าคาด', 'หมวกเหล็ก', 'เขาปีศาจ']}]},
     {id: 'g', lab: '🎨 พื้นหลัง', rows: [{k: 'bg', lab: 'สีพื้นการ์ดตอนแข่ง', sw: BGC}]}
@@ -15687,7 +15703,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     $('chBody').innerHTML = T.rows.map(function(r){
       var h = '<div class="chRow"><b>' + r.lab + '</b><div class="' + (r.sw ? 'chSw' : 'chTh') + '">';
       if(r.sw) h += r.sw.map(function(col, i){ return '<button type="button" data-k="' + r.k + '" data-v="' + i + '" aria-pressed="' + (cur[r.k] === i) + '" aria-label="' + r.lab + ' ' + (i + 1) + '" style="background:' + col + '"></button>'; }).join('');
-      else h += r.n.map(function(nm, i){ var c2 = Object.assign({}, cur); c2[r.k] = i; return '<button type="button" data-k="' + r.k + '" data-v="' + i + '" aria-pressed="' + (cur[r.k] === i) + '">' + charSvg(c2, {name: U(), zoom: ['tp', 'tc'].indexOf(r.k) < 0}) + '<span>' + nm + '</span></button>'; }).join('');
+      else h += r.n.map(function(nm, i){ var c2 = Object.assign({}, cur); c2[r.k] = i; if(r.k === 'hs' || r.k === 'hc') c2.ht = 0; return '<button type="button" data-k="' + r.k + '" data-v="' + i + '" aria-pressed="' + (cur[r.k] === i) + '">' + charSvg(c2, {name: U(), zoom: ['tp', 'tc'].indexOf(r.k) < 0}) + '<span>' + nm + '</span></button>'; }).join('');
       return h + '</div></div>';
     }).join('');
   }
@@ -15902,7 +15918,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 /* v348: เด็กที่เปิดแอปค้างไว้ได้ระบบใหม่ทันที · เช็กเวอร์ชันบนเซิร์ฟเวอร์ทุก 60 วินาที
    มีเวอร์ชันใหม่ → ขึ้นแถบ "อัปเดต" · ถ้าไม่ได้แข่งอยู่ จะอัปเดตเองตอนสลับกลับมาที่แอปหรือว่างครบ 20 วินาที */
 (function(){
-  var MINE = 'v359', NEWV = '', bar = null, idleT = 0;
+  var MINE = 'v360', NEWV = '', bar = null, idleT = 0;
   function num(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
   function busy(){
     try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return true; }catch(e){}
@@ -16308,6 +16324,22 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
         try{ window.__cvStats[g] = h; }catch(e){} if(el.innerHTML !== h) el.innerHTML = h; }, function(){ gB = false; });
     }).catch(function(){ gB = false; });
   }, 700);
+})();
+</script>
+
+<script>
+/* v360: ปุ่มเปลี่ยนโหมด (กลับไป WeDo 2.0) บนแถบโรงประกอบหุ่นยนต์ */
+(function(){
+  function comp(){ try{ return window.__level && window.__level.mode && window.__level.mode() === 'senior'; }catch(e){ return false; } }
+  function ensure(){
+    var top = document.querySelector('#lobby .lbtop'); if(!top) return;
+    var b = document.getElementById('lbModeBtn');
+    if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'lbModeBtn'; b.className = 'lbMode'; b.title = 'เปลี่ยนโหมด · กลับไป WeDo 2.0'; b.innerHTML = '🔁 <span>เปลี่ยนโหมด</span>';
+      b.addEventListener('click', function(){ try{ location.hash = ''; }catch(e){} var m = document.getElementById('btnMode'); if(m) setTimeout(function(){ m.click(); }, 60); });
+      var on = document.getElementById('lbOn'); top.insertBefore(b, on || null); }
+    b.hidden = !comp();
+  }
+  ensure(); setInterval(ensure, 1000);
 })();
 </script>
 </body>
