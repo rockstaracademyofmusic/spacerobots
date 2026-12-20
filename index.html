@@ -3174,6 +3174,48 @@ html:not(.mComp) .pzmenu [data-pz="cupreg"]{display:none}
 #cupOv .cupSw{min-height:40px;padding:0 14px;border:3px solid #2B1237;border-radius:999px;background:#FFD21F;color:#2B1237;font-weight:800;box-shadow:0 3px 0 #1a0a24;cursor:pointer}
 #cupOv .cupGo{display:block;width:100%;margin-top:12px;min-height:44px;border:3px solid #2B1237;border-radius:14px;background:#FFD21F;font-weight:800;box-shadow:0 4px 0 #2B1237;cursor:pointer}
 #cupOv .cupLink{min-height:30px;padding:0 10px;border-radius:999px;border:2px solid #2B1237;background:#7CE0A8;font-weight:800;cursor:pointer}
+
+/* v352: สนามแข่ง · เลือกสนาม → สนามจริง + นักแข่งรอข้างสนาม */
+#cupOv .cxCallB,#cupOv .cxCall{display:none!important}
+#cupOv .cvPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:900px;margin:6px auto 12px}
+#cupOv .cvField{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:4px solid #2B1237;border-radius:22px;box-shadow:0 6px 0 #1a0a24;cursor:pointer;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#cupOv .cvField .cvIco{font-size:48px;line-height:1}#cupOv .cvField b{font-size:20px}#cupOv .cvField small{font-size:13px;font-weight:700}
+#cupOv .f-sm.cvField{background:radial-gradient(circle,#3a3a44 0 50%,#fff 51% 54%,#2a2a30 55%)}
+#cupOv .f-fb.cvField{background:repeating-linear-gradient(90deg,#3FAE5A 0 30px,#37A052 30px 60px)}
+#cupOv .f-rsa.cvField{background:linear-gradient(160deg,#5B5F7A,#2E3148)}
+#cupOv .cvTop{display:flex;align-items:center;gap:10px;margin-bottom:8px}#cupOv .cvTop h3{margin:0;font-size:22px}
+#cupOv .cvArena{border:4px solid #2B1237;border-radius:20px;padding:18px 12px;box-shadow:0 5px 0 #2B1237}
+#cupOv .cvArena.f-sm{background:radial-gradient(ellipse at center,#2f2f37 0 46%,#fff 46.5% 48.5%,#1b1b22 49%)}
+#cupOv .cvArena.f-fb{background:linear-gradient(90deg,transparent 49.6%,#fff 49.6% 50.4%,transparent 50.4%),repeating-linear-gradient(90deg,#3FAE5A 0 40px,#37A052 40px 80px)}
+#cupOv .cvArena.f-rsa{background:linear-gradient(160deg,#6B7090,#2E3148)}
+#cupOv .cvGround{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,40px);min-height:190px}
+#cupOv .cvVs{font:900 clamp(30px,5vw,54px)/1 'Lilita One','Arial Black',sans-serif;color:#FFD21F;-webkit-text-stroke:3px #2B1237;paint-order:stroke fill}
+#cupOv .cvSpot{width:clamp(120px,22vw,190px);min-height:160px;border-radius:18px;border:4px dashed rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;text-align:center;padding:8px;background:rgba(0,0,0,.18)}
+#cupOv .cvSpot.red{border-color:#FF6B6B}#cupOv .cvSpot.blue{border-color:#5EA8FF}
+#cupOv .cvSpot.placed{border-style:solid;background:rgba(255,255,255,.14)}
+#cupOv .cvSpot span{font-size:30px}#cupOv .cvSpot b{font-size:15px;text-shadow:0 1px 0 #000}#cupOv .cvSpot small{font-size:12px;font-weight:700}
+#cupOv .cvRobot{width:96px;height:96px}#cupOv .cvRobot svg{width:100%;height:100%}#cupOv .cvBot{font-size:60px}
+#cupOv .cvWait{font-size:40px;animation:cvPulse 1s ease-in-out infinite alternate}
+@keyframes cvPulse{from{opacity:.45}to{opacity:1}}
+#cupOv .cvCtl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+#cupOv .cvCtl button{min-height:42px;padding:0 14px;border:3px solid #2B1237;border-radius:14px;font-weight:800;box-shadow:0 3px 0 #2B1237;cursor:pointer;background:#fff}
+#cupOv .cvCtl .cvGo{background:#FFD21F;font-size:17px}
+#cupOv .cvHint{text-align:center;font-weight:800;color:#6B2A86;margin:4px 0 10px}
+#cupOv .cvH{margin:14px 0 8px}
+#cupOv .cvBench{display:flex;flex-wrap:wrap;gap:10px}
+#cupOv .cvP{position:relative;width:118px;padding:6px 6px 8px;border:3px solid #2B1237;border-radius:16px;background:#fff;box-shadow:0 4px 0 #2B1237;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#cupOv .cvP.in{background:#FFF1A8;outline:3px solid #FFD21F;opacity:.8}
+#cupOv .cvP .cvPic{width:96px;height:110px;overflow:hidden}#cupOv .cvP .cvPic svg{width:100%;height:100%}
+#cupOv .cvP i{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#bbb;border:2px solid #2B1237}#cupOv .cvP.on i{background:#2FBF71}
+#cupOv .cvP b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cupOv .cvP em{font-style:normal;font-size:11px;font-weight:800;color:#8a5a00}
+#cupOv .cvRes{margin:0;padding-left:22px;font-size:14px}
+#cvChip{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:100100;width:min(340px,92vw);padding:10px 12px;border-radius:16px;background:#fff;border:3px solid #2B1237;box-shadow:0 6px 0 #2B1237;color:#2B1237;font-family:Kanit,"Noto Sans Thai",sans-serif;animation:cxIn .35s ease-out}
+#cvChip[hidden]{display:none}
+#cvChip .cxChT{font-weight:900;font-size:15px;color:#C2185B}#cvChip .cxChV{margin:4px 0;font-size:15px}
+#cvChip .cxChS{font-size:13px;font-weight:700;color:#14532D;margin:4px 0}#cvChip .cxChS.warn{color:#B45309;font-size:15px}
+#cvChip .cxChB{display:flex;gap:6px;margin-top:6px}#cvChip .cxChB button{flex:1;min-height:40px;border-radius:12px;border:2.5px solid #2B1237;background:#F3ECF8;font-weight:800;cursor:pointer}
+#cvChip .cxChB button.ok{background:#2FBF71;color:#fff;flex:2}
+@media (max-width:640px),(max-height:500px){#cupOv .cvPick{gap:8px}#cupOv .cvField{min-height:110px}#cupOv .cvField .cvIco{font-size:34px}#cupOv .cvField b{font-size:15px}#cupOv .cvGround{min-height:140px}#cupOv .cvSpot{min-height:120px}#cupOv .cvRobot{width:64px;height:64px}#cupOv .cvP{width:96px}#cupOv .cvP .cvPic{width:76px;height:86px}}
 </style>
 </head>
 <body>
@@ -12015,7 +12057,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v351';
+  var VER = 'v352';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14111,6 +14153,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       (S.view === 'race' ? (window.__cupBr ? window.__cupBr(G0.g, reg, adm) : '') +
         (mine ? '<p class="cupNote">✅ คุณอยู่ในรายการนี้ · ถึงคิวแล้วแอดมินจะเรียก มีกล่อง 📣 เด้งที่มุมล่างขวา กดตอบรับแล้วเข้าแข่งได้เลย</p>' : '<p class="cupNote">ยังไม่ได้สมัครรายการนี้? <button type="button" class="cupLink" data-cup="view" data-v="reg">📝 ไปหน้าสมัครแข่งขัน</button></p>') +
         '<p class="cupNote">สนามแข่งใช้แข่งตามสายเท่านั้น · ผลการแข่งแอดมินเป็นคนบันทึก</p>' : '') + '</section>';
+    if(S.view === 'race' && window.__cupVenue){ ov.innerHTML = frame(window.__cupVenue(S.field || '', S.reg, adm, GL()) + (adm ? '<p class="cupNote">🛡️ คุณเป็นแอดมิน · แตะรูปนักแข่งเพื่อเรียกลงสนาม</p>' : '')); return; }
     ov.innerHTML = frame(tabs + h + (adm ? '<p class="cupNote">🛡️ คุณเป็นแอดมิน · เปลี่ยนรหัสเข้าหน้าแข่งขันได้ที่หน้าล็อกอิน ปุ่ม 🔐 Admin</p>' : ''));
   }
   function load(){
@@ -14120,7 +14163,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   var poll = 0;
   function open(v){
-    if(v === 'reg' || v === 'race') S.view = v;
+    if(v === 'reg' || v === 'race'){ S.view = v; S.field = ''; }
     mk(); ov.hidden = false; S.open = true; draw(); load();
     clearInterval(poll); poll = setInterval(function(){ if(ov.hidden){ clearInterval(poll); return; } if(allowed()) load(); }, 4000);
   }
@@ -14141,7 +14184,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     if(e.target === ov){ return; }
     var b = e.target.closest('[data-cup]'); if(!b || b.tagName === 'FORM') return; var a = b.dataset.cup;
     if(a === 'close') close();
-    else if(a === 'view'){ S.view = b.dataset.v === 'reg' ? 'reg' : 'race'; draw(); if(ov) ov.scrollTop = 0; }
+    else if(a === 'view'){ S.view = b.dataset.v === 'reg' ? 'reg' : 'race'; if(S.view === 'race') S.field = ''; draw(); if(ov) ov.scrollTop = 0; }
+    else if(a === 'field'){ S.field = b.dataset.g || ''; if(S.field) S.sel = S.field; draw(); if(ov) ov.scrollTop = 0; }
     else if(a === 'tab'){ S.sel = b.dataset.g; draw(); var t = ov.querySelector('[data-cup=tab][aria-selected=true]'); if(t) t.focus(); }
     else if(!allowed()) return;
     else if(a === 'join'){
@@ -14170,10 +14214,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   /* ปุ่มเหลือง 🏁 สนามแข่ง → หน้าแข่งขัน (ไม่ไปหน้าภารกิจ/Python เดิมแล้ว) */
   document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('[data-pz="arena"],[data-pz="cupreg"]'); if(!b) return;
+    var b = e.target.closest && e.target.closest('[data-pz="arena"],[data-pz="cupreg"]'); if(!b) return; window.__cupRedraw = draw;
     e.preventDefault(); e.stopPropagation(); open(b.dataset.pz === 'cupreg' ? 'reg' : 'race');
   }, true);
-  window.__cup = {open: open, close: close, _S: function(){ return S; }};
+  window.__cup = {open: open, close: close, draw: function(){ draw(); }, _S: function(){ return S; }};
 })();
 
 /* ===== v223: ระดับผู้เล่น จูเนียร์ / ซีเนียร์ · แอดมินตั้งในหน้า Admin (ฐานข้อมูล)
@@ -14856,7 +14900,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v351'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v352'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15813,7 +15857,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 /* v348: เด็กที่เปิดแอปค้างไว้ได้ระบบใหม่ทันที · เช็กเวอร์ชันบนเซิร์ฟเวอร์ทุก 60 วินาที
    มีเวอร์ชันใหม่ → ขึ้นแถบ "อัปเดต" · ถ้าไม่ได้แข่งอยู่ จะอัปเดตเองตอนสลับกลับมาที่แอปหรือว่างครบ 20 วินาที */
 (function(){
-  var MINE = 'v351', NEWV = '', bar = null, idleT = 0;
+  var MINE = 'v352', NEWV = '', bar = null, idleT = 0;
   function num(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
   function busy(){
     try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return true; }catch(e){}
@@ -15874,7 +15918,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     return {p: p, w: {}, t: {}, ts: Date.now()};
   }
   function myCall(){ var me = U(), g, k, c; for(g in CALL){ for(k in CALL[g] || {}){ c = CALL[g][k]; if(c && (c.a === me || c.b === me) && Date.now() - (c.ts || 0) < 3 * 3600e3) return {g: g, k: k, c: c}; } } return null; }
-  window.__cupAllow = function(f){ var m = myCall(); return !!(m && m.g === f && m.c.acc && m.c.acc[K(U())]); };
+  window.__cupAllow = function(f){ var m = myCall(); if(m && m.g === f && m.c.acc && m.c.acc[K(U())]) return true; try{ return !!(window.__cupVenueAllow && window.__cupVenueAllow(f)); }catch(e){ return false; } };
 
   /* ---------- ส่วนสายแข่งในหน้าแข่งขัน ---------- */
   window.__cupBr = function(g, reg, adm){
@@ -15970,6 +16014,136 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     else if(m.g === 'rsa'){ if(window.__rsaOnline) window.__rsaOnline.open(opp, 'solo'); }
     else if(window.__smoOnline) window.__smoOnline.invite(opp);
   }
+})();
+</script>
+
+<script>
+/* v352: สนามแข่ง = เลือก 1 ใน 3 สนาม → เข้าสนามจริง · นักแข่งที่สมัครรอข้างสนามเป็นรูปตัวละคร
+   แอดมินแตะรูป = เรียกคนนั้น → นักแข่งกด "วางหุ่น" → แอดมินกด "⚡ เตรียมพร้อม" → นักแข่งกด "✅ พร้อมแข่ง" ครบ 2 คน → เข้าสนามแข่งอัตโนมัติ
+   ข้อมูล: cup/ar/<g> = {p:[u,u], pl:{key:ts}, st:'call'|'ready', rd:{key:ts}, ts} · cup/res/<g>/<id> = {a, b, w, ts} */
+(function(){
+  var F = {sm: {ico: '⚫', n: 'ซูโม่', c: 'sm'}, fb: {ico: '⚽', n: 'ฟุตบอล', c: 'fb'}, rsa: {ico: '🤖', n: 'Robo Smash', c: 'rsa'}}, ORD = ['sm', 'fb', 'rsa'];
+  var AR = {}, RES = {}, started = {}, autoAcc = {};
+  function P(){ return window.__plaza; }
+  function U(){ return window.WEDO_USER || ''; }
+  function api(m, path, body){ var p = P(); return p && p.api ? p.api(m, path, body) : Promise.reject(new Error('no api')); }
+  function K(n){ var p = P(); return p && p.K ? p.K(n) : encodeURIComponent(n).replace(/\./g, '%2E'); }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  function isAdmin(){ try{ return (window.WEDO_ADMINS || []).indexOf(U()) >= 0 || !!window.__teacherOK || sessionStorage.getItem('wedo.cup.adm') === '1'; }catch(e){ return false; } }
+  function pop(t){ try{ if(window.__pop) window.__pop(t); }catch(e){} }
+  var REGS = {};
+  function nm(g, u){ var r = REGS[g] || {}, k; for(k in r){ if(r[k] && r[k].u === u) return r[k].n || u; } try{ return P().nameOf(u); }catch(e){ return u; } }
+  function online(){ var m = {}; try{ (P().list() || []).forEach(function(p){ if(p && p.u) m[p.u] = p; }); }catch(e){} return m; }
+  function robotSvg(u){ try{ var p = online()[u]; if(p && p.av && window.__avatar && window.__avatar.svgOf) return window.__avatar.svgOf(p.av, {top: 1}); }catch(e){} return '<span class="cvBot">🤖</span>'; }
+  function redraw(){ try{ if(window.__cup && window.__cup.draw) window.__cup.draw(); }catch(e){} }
+  function save(g){ var a = AR[g]; return a ? api('PUT', 'cup/ar/' + g, a) : api('DELETE', 'cup/ar/' + g); }
+
+  /* ---------- หน้า "สนามแข่ง" ---------- */
+  window.__cupVenue = function(g, reg, adm, games){
+    REGS = reg || {};
+    if(!g){
+      return '<div class="cvPick">' + ORD.map(function(k){ var f = F[k], n = Object.keys(REGS[k] || {}).length, a = AR[k], live = a && a.p && a.p.length;
+        return '<button type="button" class="cvField f-' + k + '" data-cup="field" data-g="' + k + '"><span class="cvIco">' + f.ico + '</span><b>สนาม ' + f.n + '</b><small>นักแข่ง ' + n + ' คน' + (live ? ' · 🔴 กำลังแข่ง' : '') + '</small></button>'; }).join('') + '</div>' +
+        '<p class="cupNote">เลือกสนามเพื่อเข้าไปดูนักแข่งและการแข่งขัน · ยังไม่ได้สมัคร? <button type="button" class="cupLink" data-cup="view" data-v="reg">📝 ไปหน้าสมัครแข่งขัน</button></p>';
+    }
+    var f = F[g], r = REGS[g] || {}, us = Object.keys(r).sort(function(a, b){ return (r[a].ts || 0) - (r[b].ts || 0); }).map(function(k){ return r[k].u; }).filter(Boolean);
+    var a = AR[g] || {p: [], pl: {}, rd: {}}, p = a.p || [], pl = a.pl || {}, rd = a.rd || {}, on = online(), me = U();
+    function spot(i){ var u = p[i], col = i ? 'blue' : 'red';
+      if(!u) return '<div class="cvSpot ' + col + ' empty"><span>' + (i ? '🔵' : '🔴') + '</span><small>ว่าง</small></div>';
+      var placed = !!pl[K(u)], ready = !!rd[K(u)];
+      return '<div class="cvSpot ' + col + (placed ? ' placed' : '') + '">' + (placed ? '<div class="cvRobot">' + robotSvg(u) + '</div>' : '<div class="cvWait">⏳</div>') + '<b>' + esc(nm(g, u)) + (u === me ? ' (คุณ)' : '') + '</b><small>' + (ready ? '✅ พร้อมแข่ง' : a.st === 'ready' && placed ? '⚡ รอกดพร้อม' : placed ? '🤖 วางหุ่นแล้ว' : '📣 ถูกเรียก · รอวางหุ่น') + '</small>' +
+        (adm && placed && a.st === 'ready' ? '' : '') + '</div>'; }
+    var both = p.length === 2 && p.every(function(u){ return pl[K(u)]; }), allRd = p.length === 2 && p.every(function(u){ return rd[K(u)]; });
+    var ctl = '';
+    if(adm){
+      ctl = '<div class="cvCtl">' +
+        (both && a.st !== 'ready' ? '<button type="button" class="cvGo" data-cv="ready" data-g="' + g + '">⚡ เตรียมพร้อม</button>' : '') +
+        (p.length === 2 ? p.map(function(u){ return '<button type="button" data-cv="win" data-g="' + g + '" data-u="' + esc(u) + '">🏆 ' + esc(nm(g, u)) + ' ชนะ</button>'; }).join('') : '') +
+        (p.length ? '<button type="button" class="cupOut" data-cv="clear" data-g="' + g + '">🔄 เคลียร์สนาม</button>' : '') + '</div>' +
+        '<p class="cvHint">' + (p.length < 2 ? 'แตะรูปนักแข่งด้านล่างเพื่อเรียกลงสนาม (' + p.length + '/2)' : !both ? 'รอนักแข่งกด “วางหุ่น”' : a.st !== 'ready' ? 'หุ่นอยู่บนสนามครบแล้ว · กด ⚡ เตรียมพร้อม' : allRd ? '🔥 พร้อมทั้งคู่ · กำลังเข้าสนามแข่ง' : 'รอนักแข่งกด ✅ พร้อมแข่ง') + '</p>';
+    } else if(p.indexOf(me) >= 0) ctl = '<p class="cvHint">ดูปุ่มที่มุมล่างขวาของจอ</p>';
+    var bench = us.map(function(u){ var inn = p.indexOf(u) >= 0, o = u === me || on[u];
+      return '<button type="button" class="cvP' + (inn ? ' in' : '') + (o ? ' on' : '') + '" data-cv="' + (adm ? 'pick' : 'nop') + '" data-g="' + g + '" data-u="' + esc(u) + '" aria-label="' + esc(nm(g, u)) + (adm ? (inn ? ' (แตะเพื่อเอาออก)' : ' (แตะเพื่อเรียก)') : '') + '"><div class="cvPic" data-cu="' + esc(u) + '"></div><i></i><b>' + esc(nm(g, u)) + (u === me ? ' (คุณ)' : '') + '</b>' + (inn ? '<em>อยู่ในสนาม</em>' : '') + '</button>'; }).join('');
+    var res = RES[g] || {}, rk = Object.keys(res).sort(function(x, y){ return (res[y].ts || 0) - (res[x].ts || 0); }).slice(0, 8);
+    return '<section class="cupCard cvCard"><div class="cvTop"><button type="button" class="cupLink" data-cup="field" data-g="">← เลือกสนาม</button><h3>' + f.ico + ' สนาม ' + f.n + '</h3></div>' +
+      '<div class="cvArena f-' + g + '"><div class="cvGround">' + spot(0) + '<div class="cvVs">VS</div>' + spot(1) + '</div></div>' + ctl +
+      '<h4 class="cvH">👥 นักแข่งรอข้างสนาม (' + us.length + ')</h4>' + (us.length ? '<div class="cvBench">' + bench + '</div>' : '<p class="cupDim">ยังไม่มีผู้สมัครรายการนี้</p>') +
+      (rk.length ? '<h4 class="cvH">📋 ผลการแข่ง</h4><ol class="cvRes">' + rk.map(function(k){ var x = res[k]; return '<li>🏆 <b>' + esc(nm(g, x.w)) + '</b> ชนะ ' + esc(nm(g, x.w === x.a ? x.b : x.a)) + '</li>'; }).join('') + '</ol>' : '') +
+      (window.__cupBr ? window.__cupBr(g, REGS[g] || {}, adm) : '') + '</section>';
+  };
+  /* รูปตัวละคร */
+  setInterval(function(){
+    var els = document.querySelectorAll('#cupOv .cvPic[data-cu]:not([data-done])'); if(!els.length || !window.__charOf || !window.__charSvg) return;
+    [].forEach.call(els, function(el){ var u = el.dataset.cu; el.dataset.done = '1'; window.__charOf(u).then(function(c){ try{ el.innerHTML = window.__charSvg(c, {name: u}); }catch(e){} }); });
+  }, 400);
+  /* ---------- ข้อมูล ---------- */
+  var busy = false;
+  function load(){ if(busy || !P() || !U()) return; busy = true;
+    Promise.all([api('GET', 'cup/ar'), api('GET', 'cup/res')]).then(function(r){ busy = false; var ch = JSON.stringify(r[0] || {}) !== JSON.stringify(AR); AR = r[0] || {}; RES = r[1] || {}; tick(); if(ch) redraw(); }, function(){ busy = false; }); }
+  setTimeout(load, 2000); setInterval(load, 3000);
+  /* ---------- แอดมิน ---------- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-cv]'); if(!b) return; var a = b.dataset.cv; e.preventDefault(); e.stopPropagation();
+    if(a === 'place' || a === 'rdy' || a === 'later'){ player(a); return; }
+    if(a === 'nop' || !isAdmin()) return;
+    var g = b.dataset.g, u = b.dataset.u, x = AR[g] = AR[g] || {p: [], pl: {}, rd: {}, ts: Date.now()}; x.p = x.p || []; x.pl = x.pl || {}; x.rd = x.rd || {};
+    if(a === 'pick'){
+      var i = x.p.indexOf(u);
+      if(i >= 0){ x.p.splice(i, 1); delete x.pl[K(u)]; delete x.rd[K(u)]; x.st = 'call'; }
+      else { if(x.p.length >= 2){ pop('ในสนามมีครบ 2 คนแล้ว · แตะคนในสนามเพื่อเอาออกก่อน'); return; } x.p.push(u); x.st = 'call'; x.ts = Date.now(); }
+      if(!x.p.length) delete AR[g]; save(g).then(redraw, redraw); redraw();
+    } else if(a === 'ready'){ x.st = 'ready'; x.rd = {}; x.ts = Date.now(); save(g).then(redraw); redraw(); pop('⚡ เตรียมพร้อม · รอนักแข่งกดพร้อมแข่ง'); }
+    else if(a === 'win'){ var o = x.p[0] === u ? x.p[1] : x.p[0], id = Date.now().toString(36);
+      (RES[g] = RES[g] || {})[id] = {a: x.p[0], b: x.p[1], w: u, ts: Date.now()}; api('PUT', 'cup/res/' + g + '/' + id, RES[g][id]).catch(function(){});
+      delete AR[g]; save(g).then(redraw, redraw); redraw(); pop('🏆 บันทึกผล: ' + nm(g, u) + ' ชนะ ' + nm(g, o)); }
+    else if(a === 'clear'){ delete AR[g]; save(g).then(redraw, redraw); redraw(); }
+  }, true);
+  /* ---------- นักแข่ง ---------- */
+  function mine(){ var me = U(), g; for(g in AR){ var x = AR[g]; if(x && x.p && x.p.indexOf(me) >= 0 && Date.now() - (x.ts || 0) < 3 * 3600e3) return {g: g, x: x}; } return null; }
+  window.__cupVenueAllow = function(f){ var m = mine(); return !!(m && m.g === f && m.x.pl && m.x.pl[K(U())]); };
+  var box = null, hid = {};
+  function player(a){
+    var m = mine(); if(!m) return; var g = m.g, k = K(U());
+    if(a === 'later'){ hid[g + m.x.ts + m.x.st] = 1; tick(); return; }
+    if(a === 'place'){ if(g === 'sm' && window.__sumo && window.__sumo.built && !window.__sumo.built()){ if(window.__needRobot) window.__needRobot({kind: 's', what: 'สนามแข่งซูโม่'}); return; }
+      if(g !== 'sm' && window.__needRobot && !window.__needRobot({gun: g === 'rsa', what: 'สนามแข่ง'})) return;
+      m.x.pl = m.x.pl || {}; m.x.pl[k] = Date.now(); api('PUT', 'cup/ar/' + g + '/pl/' + k, Date.now()).then(function(){ pop('🤖 วางหุ่นลงสนามแล้ว'); }, function(){ pop('ส่งไม่สำเร็จ ลองใหม่'); }); }
+    else if(a === 'rdy'){ m.x.rd = m.x.rd || {}; m.x.rd[k] = Date.now(); api('PUT', 'cup/ar/' + g + '/rd/' + k, Date.now()).then(function(){ pop('✅ พร้อมแข่ง'); }, function(){ pop('ส่งไม่สำเร็จ ลองใหม่'); }); }
+    tick(); redraw();
+  }
+  function inGame(){ try{ return !!((window.__fbOnline && window.__fbOnline.active && window.__fbOnline.active()) || (window.__rsaOnline && window.__rsaOnline._M && window.__rsaOnline._M()) || (window.__smoOnline && window.__smoOnline._M && window.__smoOnline._M())); }catch(e){ return false; } }
+  function tick(){
+    var m = mine(), me = U();
+    if(!m || inGame()){ if(box) box.hidden = true; return; }
+    var g = m.g, x = m.x, k = K(me), opp = x.p[0] === me ? x.p[1] : x.p[0], placed = x.pl && x.pl[k], rdy = x.rd && x.rd[k], orr = opp && x.rd && x.rd[K(opp)];
+    if(!placed && hid[g + x.ts + x.st]){ if(box) box.hidden = true; return; }
+    if(!box){ box = document.createElement('div'); box.id = 'cvChip'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-live', 'assertive'); document.body.appendChild(box); }
+    var f = F[g], h = '<div class="cxChT">📣 ' + f.ico + ' สนาม' + f.n + '</div><div class="cxChV">' + (opp ? '<b>คุณ</b> vs <b>' + esc(nm(g, opp)) + '</b>' : '<b>คุณถูกเรียกลงสนาม</b> · รอคู่แข่ง') + '</div>';
+    if(!placed) h += '<div class="cxChS warn">แอดมินเรียกคุณ! นำหุ่นมาวางที่สนาม</div><div class="cxChB"><button type="button" class="ok" data-cv="place">🤖 วางหุ่นลงสนาม</button><button type="button" data-cv="later">ไว้ก่อน</button></div>';
+    else if(x.st !== 'ready') h += '<div class="cxChS">🤖 วางหุ่นแล้ว · รอแอดมินกด ⚡ เตรียมพร้อม</div>';
+    else if(!rdy) h += '<div class="cxChS warn">⚡ เตรียมพร้อม!</div><div class="cxChB"><button type="button" class="ok" data-cv="rdy">✅ พร้อมแข่ง</button></div>';
+    else if(!orr) h += '<div class="cxChS">✅ คุณพร้อมแล้ว · รอ ' + esc(nm(g, opp)) + ' กดพร้อม</div>';
+    else h += '<div class="cxChS">🔥 พร้อมทั้งคู่ · กำลังเข้าสนามแข่ง…</div>';
+    if(box.innerHTML !== h) box.innerHTML = h; box.hidden = false;
+    if(!placed && box.dataset.vib !== String(x.ts)){ box.dataset.vib = x.ts; try{ if(navigator.vibrate) navigator.vibrate([200, 100, 200]); }catch(e){} }
+    /* พร้อมทั้งคู่ → คนแรกส่งคำเชิญเข้าสนาม · อีกคนรับเอง */
+    if(x.st === 'ready' && rdy && orr && opp){
+      var key = g + x.ts;
+      if(x.p[0] === me && !started[key]){ started[key] = 1; setTimeout(function(){ go(g, opp); }, 600); }
+      if(x.p[1] === me) autoAcc[g] = Date.now() + 45000;
+    }
+  }
+  function go(g, opp){
+    try{ var co = document.getElementById('cupOv'); if(co && !co.hidden && window.__cup) window.__cup.close(); }catch(e){}
+    if(g === 'fb'){ if(window.__fbOnline){ window.__fbOnline.open(opp, 'solo'); setTimeout(function(){ var s = document.querySelector('[data-fm="send"]'); if(s) s.click(); }, 500); } }
+    else if(g === 'rsa'){ if(window.__rsaOnline){ window.__rsaOnline.open(opp, 'solo'); setTimeout(function(){ var s = document.querySelector('[data-rm="send"]'); if(s) s.click(); }, 500); } }
+    else if(window.__smoOnline) window.__smoOnline.invite(opp);
+  }
+  setInterval(function(){
+    var g; for(g in autoAcc){ if(Date.now() > autoAcc[g]){ delete autoAcc[g]; continue; }
+      var sel = g === 'fb' ? '[data-fm="accept"]' : g === 'rsa' ? '[data-rm="accept"]' : '[data-so="accept"]', b = document.querySelector(sel);
+      if(b && b.offsetParent){ delete autoAcc[g]; try{ var co = document.getElementById('cupOv'); if(co && !co.hidden && window.__cup) window.__cup.close(); }catch(e){} b.click(); } }
+  }, 400);
 })();
 </script>
 </body>
