@@ -3116,6 +3116,14 @@ html.mWedo #btnMode2{display:none!important}
 #scSolo div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #scSolo button{min-height:0;padding:6px 12px;border-radius:999px;border:2.5px solid #2B1237;background:var(--c);color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.3);box-shadow:0 3px 0 #2B1237}
 @media (max-height:500px){#scSolo{padding:5px;inset:auto 6px 6px 6px}#scSolo small{display:none}#scSolo button{padding:3px 9px;font-size:12px}#scOv .scSoloB{padding:4px 8px!important;font-size:12px!important}}
+
+/* v345: ปุ่มสนามแข่งขันบนแถบโรงประกอบหุ่น */
+#lobby .lbtop{position:relative}
+#lobby .lbtop .lbField{white-space:nowrap}
+#lobby .lbtop .lbField[hidden]{display:none}
+#lbFieldMenu{position:absolute;z-index:50;display:flex;flex-direction:column;gap:6px;padding:8px;min-width:190px;background:#fff;border:3px solid #2B1237;border-radius:14px;box-shadow:0 6px 0 #2B1237}
+#lbFieldMenu[hidden]{display:none}
+#lbFieldMenu button{width:100%;text-align:left;justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -11956,7 +11964,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v344';
+  var VER = 'v345';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -14789,7 +14797,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v344'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v345'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15616,6 +15624,34 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   window.addEventListener('resize', fit); window.addEventListener('orientationchange', function(){ setTimeout(fit, 250); });
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit); else fit();
   setTimeout(fit, 0);
+})();
+</script>
+
+<script>
+/* v345: ปุ่ม "🏁 สนามแข่งขัน" บนแถบโรงประกอบหุ่น (โหมดแข่งขันเท่านั้น) · ขนาดเท่าปุ่มอื่น · กดแล้วเลือกสนาม */
+(function(){
+  function comp(){ try{ return window.__level && window.__level.mode && window.__level.mode() === 'senior'; }catch(e){ return false; } }
+  var F = [['fb', '⚽ ฟุตบอล', 'pzFbBtn'], ['rsa', '🤖 Robo Arena', 'pzRsaBtn'], ['sm', '⚫ ซูโม่', 'pzSmBtn'], ['sp', '🏟️ สนามพิเศษ', 'pzSpBtn']];
+  function ensure(){
+    var top = document.querySelector('#lobby .lbtop'); if(!top) return;
+    var b = document.getElementById('lbFieldBtn');
+    if(!b){
+      b = document.createElement('button'); b.type = 'button'; b.id = 'lbFieldBtn'; b.className = 'lbField'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = '🏁 สนามแข่งขัน';
+      var m = document.createElement('div'); m.id = 'lbFieldMenu'; m.setAttribute('role', 'menu'); m.hidden = true;
+      m.innerHTML = F.map(function(f){ return '<button type="button" role="menuitem" data-lbf="' + f[0] + '">' + f[1] + '</button>'; }).join('');
+      var on = document.getElementById('lbOn'); top.insertBefore(b, on || null); top.appendChild(m);
+      b.addEventListener('click', function(e){ e.stopPropagation(); var open = m.hidden; m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if(open){ var r = b.getBoundingClientRect(), tr = top.getBoundingClientRect(); m.style.left = Math.max(4, r.left - tr.left) + 'px'; m.style.top = (r.bottom - tr.top + 6) + 'px'; } });
+      m.addEventListener('click', function(e){
+        var it = e.target.closest('[data-lbf]'); if(!it) return; e.stopPropagation(); m.hidden = true; b.setAttribute('aria-expanded', 'false');
+        var f = F.filter(function(x){ return x[0] === it.dataset.lbf; })[0]; location.hash = 'lobby';
+        var n = 0, iv = setInterval(function(){ var t = document.getElementById(f[2]); if(t && t.offsetParent){ clearInterval(iv); t.click(); } else if(++n > 25){ clearInterval(iv); } }, 120);
+      });
+      document.addEventListener('click', function(){ if(!m.hidden){ m.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+    }
+    b.hidden = !comp(); if(b.hidden){ var mm = document.getElementById('lbFieldMenu'); if(mm) mm.hidden = true; }
+  }
+  ensure(); setInterval(ensure, 800); window.addEventListener('hashchange', function(){ setTimeout(ensure, 50); });
 })();
 </script>
 </body>
