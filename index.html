@@ -3067,6 +3067,37 @@ html.mWedo #btnMode2{display:none!important}
 }
 
 @media (max-height:520px){.wt-strip .pl{overflow:hidden!important;background:linear-gradient(180deg,var(--c) 0,var(--c) 25px,#fff 25px)!important;padding-top:2px!important}.wt-strip .pl{height:58px!important}.wt-strip .pl span{max-width:100%!important;padding:0 2px;white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:8.5px!important;line-height:1.08!important;overflow:hidden;word-break:break-word}.wt-strip .pl>svg{padding:2px!important;margin-bottom:2px!important}}
+
+/* ===== v338: บล็อกซูโม่แบบ PyBlock คลาสสิก ===== */
+#scOv #bkList{gap:0;padding:14px 10px 30px;border-radius:14px;background-color:#1C2350;background-image:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.5px);background-size:22px 22px;align-items:flex-start}
+#scOv #bkList .bkEmpty{color:#C9D3FF;border-color:#4A5A9C;width:100%}
+#scOv #bkList .bkStart{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px 6px 12px;border-radius:18px 18px 4px 4px;background:#FFB21F;color:#2B1237;font-weight:900;font-size:15px;position:relative}
+#scOv #bkList .bkStart::after,#scOv #bkList .bkC::after{content:"";position:absolute;left:18px;bottom:-7px;width:22px;height:8px;border-radius:0 0 6px 6px;background:inherit;z-index:1}
+#scOv #bkList .bkC{position:relative;display:flex;align-items:center;gap:8px;max-width:100%;background:var(--c);color:#fff;border:0;border-radius:4px;padding:6px 6px 6px 4px;margin-top:-1px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+#scOv #bkList .bkC::before{content:"";position:absolute;left:18px;top:0;width:22px;height:7px;border-radius:0 0 6px 6px;background:rgba(0,0,0,.22)}
+#scOv #bkList .bkC.bkHat{border-radius:18px 18px 4px 4px;margin-top:22px;padding-top:10px}
+#scOv #bkList .bkC.bkHat::before{display:none}
+#scOv #bkList .bkC.bkLoop{border-left:8px solid rgba(0,0,0,.2)}
+#scOv #bkList .bkC.bkLoop::after,#scOv #bkList .bkC.bkHat::after{display:none}
+#scOv #bkList .bkC.hot{box-shadow:0 0 0 3px #FFE45C,0 0 14px #FFE45C;background:var(--c)}
+#scOv #bkList .bkN{width:34px;height:32px;border-radius:0;background:none;border-right:2px solid rgba(255,255,255,.35);font-size:20px;color:#fff}
+#scOv #bkList .bkB{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+#scOv #bkList .bkB b{font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+#scOv #bkList .bkF{gap:4px;color:#fff;font-size:13px}
+#scOv #bkList .bkF em{color:rgba(255,255,255,.85)}
+#scOv #bkList .bkF input,#scOv #bkList .bkF select{background:rgba(0,0,0,.25)!important;color:#fff!important;border:0!important;border-radius:8px;box-shadow:none!important;margin:0!important;min-height:28px;-moz-appearance:textfield}
+#scOv #bkList .bkF input{width:62px}
+#scOv #bkList .bkF select option{color:#2B1237;background:#fff}
+#scOv #bkList .bkF input::-webkit-inner-spin-button,#scOv #bkList .bkF input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#scOv #bkList .bkTip{flex-basis:100%;margin:0;color:rgba(255,255,255,.9);font-size:11.5px}
+#scOv #bkList .bkAct{flex-direction:row;gap:3px;align-self:center}
+#scOv #bkList .bkAct button{width:26px;height:26px;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.25)!important;color:#fff!important;box-shadow:none!important;font-size:11px}
+#scOv .bkPal button{border-radius:4px!important;border:0!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)!important;font-weight:800}
+@media (max-height:500px){#scOv #bkList{padding:8px 6px 20px}#scOv #bkList .bkC{padding:3px 4px}#scOv #bkList .bkF input{width:52px;font-size:13px}#scOv #bkList .bkB b{font-size:13px}#scOv #bkList .bkN{width:28px;font-size:16px}}
+
+@media (max-height:500px){#scOv #bkList .bkF input,#scOv #bkList .bkF select{min-height:22px!important;height:22px;padding:0 4px!important;font-size:12px!important}#scOv #bkList .bkF input{width:46px}#scOv #bkList .bkF{font-size:11.5px}#scOv #bkList .bkTip{display:none}#scOv #bkList .bkAct button{width:22px;height:22px}#scOv #bkList .bkC{min-height:0;gap:5px}#scOv #bkList .bkB{gap:3px 6px}#scOv #bkList .bkStart{min-height:28px;padding:4px 12px;font-size:13px}#scOv .bkPal button{min-height:0!important;padding:3px 4px!important;font-size:11px!important;line-height:1.1!important}#scOv .bkPal button i{font-size:14px!important}#scOv #bkJoy,#scOv #scOut{font-size:11px!important;line-height:1.3!important}}
+
+#scOv #bkList>li{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -11907,7 +11938,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v337';
+  var VER = 'v338';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12973,15 +13004,15 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   var SLOTS = [{k: 'g', c: '#2FBF71', n: 'เขียว', e: '🟢'}, {k: 'r', c: '#FF4D4D', n: 'แดง', e: '🔴'}, {k: 'y', c: '#FFC21F', n: 'เหลือง', e: '🟡'}, {k: 'o', c: '#FF8A2A', n: 'ส้ม', e: '🟠'}];
   /* v335: โปรแกรมหุ่นซูโม่ = บล็อกใหม่ 4 แบบเท่านั้น (ตรงไป · เลี้ยวซ้าย · เลี้ยวขวา · หมุนหาแล้วชน) · เก็บเป็นรายการบล็อก แล้วแปลงเป็นคำสั่งภายในตอนแข่ง (ผู้เล่นไม่เห็นโค้ด) */
   var BK = {
-    go:   {c: '#4C97FF', ic: '⬆', n: 'ตรงไป', f: [['deg', 'ระยะ', 720, 0, 5000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%']]},
-    left: {c: '#7A5CFF', ic: '↰', n: 'เลี้ยวซ้าย', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
-    right:{c: '#7A5CFF', ic: '↱', n: 'เลี้ยวขวา', f: [['deg', 'มุม', 90, 0, 360, 'ดีกรี'], ['spd', 'ความเร็ว', 60, 0, 100, '%']]},
+    go:   {c: '#4C97FF', ic: '⬆', n: 'เดินตรง', f: [['deg', 'ระยะ', 720, 0, 5000, 'ดีกรี'], ['spd', 'ความเร็ว', 80, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
+    turn: {c: '#7A5CFF', ic: '↱', n: 'เลี้ยว', f: [['dir', '', 'R', [['ขวา ↱', 'R'], ['ซ้าย ↰', 'L']]], ['ang', 'มุม', 45, 0, 360, 'องศา'], ['spd', 'ความเร็ว', 60, 0, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
+    curve:{c: '#00A8B5', ic: '⤴', n: 'โค้ง 2 ล้อ', f: [['deg', 'ระยะ', 720, 0, 5000, 'ดีกรี'], ['l', 'ล้อซ้าย', 90, -100, 100, '%'], ['r', 'ล้อขวา', 80, -100, 100, '%'], ['stop', 'จบบล็อก', '1', [['หยุด', '1'], ['ไม่หยุด', '0']]]]},
     hunt: {c: '#FF8C1A', ic: '⟳', n: 'หมุนหา เจอแล้วพุ่งตรง', f: [['dir', 'หมุนไป', 'R', [['ขวา ↻', 'R'], ['ซ้าย ↺', 'L']]], ['spd', 'ความเร็วหมุน', 40, 5, 100, '%'], ['cs', 'ความเร็วพุ่ง', 100, 10, 100, '%']], last: 1},  /* v337: ไม่มีดีกรี · เห็นอยู่ = พุ่งตรงไปเรื่อยๆ · ไม่เห็น = หมุนหาต่อ */
     /* v336: ปุ่มจอย (PS4 / จอยบลูทูธ) → ท่า · กดตอนแข่งเมื่อไหร่ หุ่นทำท่านั้นทันทีระหว่างที่กดค้าง (ปล่อยแล้วกลับไปทำตามบล็อก) */
-    btn:  {c: '#2FBF71', ic: '🎮', n: 'เมื่อกดปุ่มจอย', f: [['b', 'ปุ่ม', 'X', [['✕', 'X'], ['○', 'O'], ['□', 'SQ'], ['△', 'TRI'], ['L1', 'L1'], ['R1', 'R1'], ['L2', 'L2'], ['R2', 'R2'], ['↑', 'UP'], ['↓', 'DOWN'], ['←', 'LEFT'], ['→', 'RIGHT']]],
-      ['a', 'ท่า', 'fwd', [['พุ่งไปข้างหน้า', 'fwd'], ['ถอยหลัง', 'back'], ['หมุนซ้าย', 'spl'], ['หมุนขวา', 'spr'], ['หยุด', 'stop']]], ['spd', 'ความเร็ว', 100, 0, 100, '%']], joy: 1}
+    btn:  {c: '#2FBF71', ic: '🎮', n: 'เมื่อกดปุ่มจอย PS4 / Xbox', f: [['b', 'ปุ่ม', 'X', [['✕ (PS) / A (Xbox)', 'X'], ['○ (PS) / B (Xbox)', 'O'], ['□ (PS) / X (Xbox)', 'SQ'], ['△ (PS) / Y (Xbox)', 'TRI'], ['L1 / LB', 'L1'], ['R1 / RB', 'R1'], ['L2 / LT', 'L2'], ['R2 / RT', 'R2'], ['↑', 'UP'], ['↓', 'DOWN'], ['←', 'LEFT'], ['→', 'RIGHT']]],
+      ['a', 'ให้หุ่น', 'fwd', [['เดินตรง (พุ่ง)', 'fwd'], ['ถอยหลัง', 'back'], ['หมุนซ้าย', 'spl'], ['หมุนขวา', 'spr'], ['โค้งซ้าย', 'cl'], ['โค้งขวา', 'cr'], ['หยุด', 'stop']]], ['spd', 'ความเร็ว', 100, 0, 100, '%']], joy: 1}
   };
-  var BK_ORDER = ['go', 'left', 'right', 'hunt', 'btn'];
+  var BK_ORDER = ['go', 'turn', 'curve', 'hunt', 'btn'];
   var JOY_IX = {X: 0, O: 1, SQ: 2, TRI: 3, L1: 4, R1: 5, L2: 6, R2: 7, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15};
   function joyPad(){ try{ return window.__joy && window.__joy.pad ? window.__joy.pad() : null; }catch(e){ return null; } }
   function joyDown(g, k){ var b = g && g.buttons && g.buttons[JOY_IX[k]]; return !!(b && (b.pressed || b.value > .5)); }
@@ -12990,12 +13021,12 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function joyOver(map, c){
     if(!map || !map.length) return c; var g = joyPad(); if(!g) return c;
     for(var i = 0; i < map.length; i++){ var m = map[i]; if(!joyDown(g, m.b)) continue; var k = (m.spd || 0) / 100;
-      return m.a === 'fwd' ? {thr: k, rot: 0} : m.a === 'back' ? {thr: -k, rot: 0} : m.a === 'spl' ? {thr: 0, rot: -k} : m.a === 'spr' ? {thr: 0, rot: k} : {thr: 0, rot: 0}; }
+      return m.a === 'fwd' ? {thr: k, rot: 0} : m.a === 'back' ? {thr: -k, rot: 0} : m.a === 'spl' ? {thr: 0, rot: -k} : m.a === 'spr' ? {thr: 0, rot: k} : m.a === 'cl' ? {thr: k, rot: -k * .45} : m.a === 'cr' ? {thr: k, rot: k * .45} : {thr: 0, rot: 0}; }
     return c;
   }
-  var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80}}, {t: 'left', v: {deg: 90, spd: 60}}, {t: 'hunt', v: {dir: 'R', spd: 40, cs: 100}}];
+  var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80, stop: '1'}}, {t: 'turn', v: {dir: 'R', ang: 45, spd: 60, stop: '1'}}, {t: 'hunt', v: {dir: 'R', spd: 40, cs: 100}}];
   function BKEY(){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumoblk2'; }
-  function bkClean(list){ var out = [], hunt = null, js = []; (Array.isArray(list) ? list : []).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {};
+  function bkClean(list){ var out = [], hunt = null, js = []; (Array.isArray(list) ? list : []).map(function(b){ return b && (b.t === 'left' || b.t === 'right') ? {t: 'turn', v: {dir: b.t === 'left' ? 'L' : 'R', ang: b.v && b.v.deg, spd: b.v && b.v.spd, stop: '1'}} : b; }).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {};
       d.f.forEach(function(f){ var raw = b.v && b.v[f[0]]; if(Array.isArray(f[3])){ v[f[0]] = f[3].some(function(o){ return o[1] === raw; }) ? raw : f[2]; return; } var x = Math.round(Number(raw)); v[f[0]] = raw !== '' && raw !== null && raw !== undefined && isFinite(x) ? Math.max(f[3], Math.min(f[4], x)) : f[2]; });
       if(d.last) hunt = {t: b.t, v: v}; else if(d.joy) js.push({t: b.t, v: v}); else out.push({t: b.t, v: v}); });
     if(hunt) out.push(hunt); return out.slice(0, 30).concat(js.slice(0, 12)); }
@@ -13007,9 +13038,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var o = ['from sumo import *'];
     list.forEach(function(b){ var v = b.v;
       if(BK[b.t].joy) return;
-      if(b.t === 'go') o.push('move(' + v.deg + ', ' + v.spd + ')');
-      else if(b.t === 'left') o.push('turn_left(' + bkW(v.deg) + ', ' + v.spd + ')');
-      else if(b.t === 'right') o.push('turn_right(' + bkW(v.deg) + ', ' + v.spd + ')');
+      var go = v.stop === '0';   /* v338: ไม่หยุด = มอเตอร์หมุนต่อเนื่องเข้าบล็อกถัดไป */
+      if(b.t === 'go'){ o.push('move(' + v.deg + ', ' + v.spd + ')'); if(go) o.push('forward(' + v.spd + ')'); }
+      else if(b.t === 'turn'){ var sd = v.dir === 'L' ? 'left' : 'right'; o.push('turn_' + sd + '(' + bkW(v.ang) + ', ' + v.spd + ')'); if(go) o.push('spin_' + sd + '(' + v.spd + ')'); }
+      else if(b.t === 'curve'){ o.push('move_tank(' + v.deg + ', ' + v.l + ', ' + v.r + ')'); if(go) o.push('motors(' + v.l + ', ' + v.r + ')'); }
       else if(b.t === 'hunt') o.push('while True:', '    if edge():', '        backward(70)', '        wait(0.4)', '        turn_' + (v.dir === 'L' ? 'left' : 'right') + '(570, 70)', '    elif see_front():', '        forward(' + v.cs + ')', '    else:', '        spin_' + (v.dir === 'L' ? 'left' : 'right') + '(' + v.spd + ')');
     });
     return o.join('\n') + '\n';
@@ -13601,12 +13633,16 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
 
   /* ---------- v335: หน้าต่อบล็อกหุ่นซูโม่ (บล็อกใหม่ 4 แบบ) · ซ้าย = บล็อก · ขวา = สนามทดลองแข่ง ---------- */
   var ED = {run: false, lv: 2, list: []};
-  function bkCard(b, i, n){
+  function bkCard(b, i, n){   /* v338: บล็อกแบบ PyBlock คลาสสิก · ช่องตัวเลขอยู่ในบล็อก */
     var d = BK[b.t];
-    var inp = d.f.map(function(f){ if(Array.isArray(f[3])) return '<label class="bkF"><span>' + f[1] + '</span><select data-bi="' + i + '" data-bf="' + f[0] + '" aria-label="' + d.n + ' ' + f[1] + '">' + f[3].map(function(o){ return '<option value="' + o[1] + '"' + (o[1] === b.v[f[0]] ? ' selected' : '') + '>' + o[0] + '</option>'; }).join('') + '</select></label>';
-      return '<label class="bkF"><span>' + f[1] + '</span><input type="number" inputmode="numeric" data-bi="' + i + '" data-bf="' + f[0] + '" min="' + f[3] + '" max="' + f[4] + '" step="1" value="' + b.v[f[0]] + '" aria-label="' + d.n + ' ' + f[1] + ' (' + f[5] + ')"><em>' + f[5] + '</em></label>'; }).join('');
-    var tip = b.t === 'hunt' ? '<p class="bkTip">หมุนหาไปเรื่อยๆ · อัลตราโซนิกเห็นคู่แข่ง = พุ่งตรงไปเรื่อยๆ (ไม่ต้องใส่ดีกรี) · คู่แข่งหลุดจากสายตา = กลับไปหมุนหาต่อ · หมุนเร็วเกิน อัลตราโซนิกอาจเห็นไม่ทัน</p>' : d.joy ? '<p class="bkTip">กดค้างตอนแข่ง = หุ่นทำท่านี้ทันที · ปล่อยปุ่ม = กลับไปทำตามบล็อก</p>' : '';
-    return '<li class="bkC" style="--c:' + d.c + '"><span class="bkN" aria-hidden="true">' + (i + 1) + '</span><div class="bkB"><b><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</b><div class="bkFs">' + inp + '</div>' + tip + '</div>' +
+    var inp = d.f.map(function(f){ var lb = f[1] ? '<span>' + f[1] + '</span>' : '';
+      if(Array.isArray(f[3])) return '<label class="bkF">' + lb + '<select data-bi="' + i + '" data-bf="' + f[0] + '" aria-label="' + d.n + ' ' + (f[1] || 'ทิศ') + '">' + f[3].map(function(o){ return '<option value="' + o[1] + '"' + (o[1] === b.v[f[0]] ? ' selected' : '') + '>' + o[0] + '</option>'; }).join('') + '</select></label>';
+      return '<label class="bkF">' + lb + '<input type="number" inputmode="numeric" data-bi="' + i + '" data-bf="' + f[0] + '" min="' + f[3] + '" max="' + f[4] + '" step="1" value="' + b.v[f[0]] + '" aria-label="' + d.n + ' ' + f[1] + ' (' + f[5] + ')"><em>' + f[5] + '</em></label>'; }).join('');
+    var tip = b.t === 'hunt' ? '<p class="bkTip">หมุนหาไปเรื่อยๆ · เห็นคู่แข่ง = พุ่งตรงไปเรื่อยๆ · หลุดสายตา = หมุนหาต่อ</p>' : d.joy ? '<p class="bkTip">กดค้างตอนแข่ง = หุ่นทำท่านี้ทันที · ปล่อย = กลับไปทำตามบล็อก</p>' : '';
+    var first = !d.joy && (i === 0 || BK[ED.list[i - 1].t].joy);
+    var hat = d.joy ? ' bkHat' : '';
+    return (first ? '<li class="bkStart" aria-hidden="true">▶ เมื่อเริ่มแข่ง</li>' : '') +
+      '<li class="bkC' + hat + (d.last ? ' bkLoop' : '') + '" style="--c:' + d.c + '"><span class="bkN" aria-hidden="true">' + d.ic + '</span><div class="bkB"><b>' + d.n + '</b>' + inp + tip + '</div>' +
       '<div class="bkAct">' + (d.last || d.joy ? '' : '<button type="button" data-bm="up" data-bi="' + i + '" aria-label="เลื่อนขึ้น"' + (i ? '' : ' disabled') + '>▲</button><button type="button" data-bm="dn" data-bi="' + i + '" aria-label="เลื่อนลง"' + (i < n - 1 && !BK[ED.list[i + 1].t].last && !BK[ED.list[i + 1].t].joy ? '' : ' disabled') + '>▼</button>') + '<button type="button" data-bm="del" data-bi="' + i + '" aria-label="ลบบล็อก">✕</button></div></li>';
   }
   function edDraw(){
@@ -13626,12 +13662,12 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function edLog(t, cls){ var o = $('scOut'); if(!o) return; o.textContent = t; o.className = cls || ''; }
   function edNote(){
     var n = $('scNote'), c = sumoCfg(), on = c && c.u && c.u[0] && c.u[0].on, nm0 = ['พื้นฐาน', 'ระยะกลาง', 'ระยะไกล', 'แม่นยำสูง', 'คู่ 2 ตัว แม่นยำสูงมาก'][(c && c.uL) | 0];
-    if(n) n.textContent = 'บันทึกอัตโนมัติ · อัลตราโซนิกหน้า: ' + (on ? nm0 : 'ยังไม่ได้ติด (ติดที่โรงประกอบหุ่น ไม่งั้นหุ่นมองไม่เห็นศัตรู)');
+    if(n) n.textContent = 'บันทึกอัตโนมัติ · อัลตราโซนิกหน้า: ' + (on ? nm0 + ' · เห็นไกล ' + [20, 30, 40, 50, 60][(c && c.uL) | 0] + ' ซม.' : 'ยังไม่ได้ติด (ติดที่โรงประกอบหุ่น ไม่งั้นหุ่นมองไม่เห็นศัตรู)');
   }
   /* v336: แสดงสถานะจอยแบบสด ๆ · ปุ่มที่กำลังกดอยู่จะขึ้นไฟบนบล็อกปุ่มจอย (ทดสอบได้ทันที) */
   setInterval(function(){
     var o = $('scOv'); if(!o || o.hidden) return; var g = joyPad(), st = $('bkJoy'); if(!st) return;
-    st.textContent = g ? '🎮 เชื่อมต่อจอยแล้ว · กดปุ่มดูได้เลย' : '🎮 ยังไม่เจอจอย · ต่อจอย PS4 / บลูทูธกับเครื่องนี้ แล้วกดปุ่มใดก็ได้ 1 ครั้ง'; st.classList.toggle('on', !!g);
+    st.textContent = g ? '🎮 เชื่อมต่อจอยแล้ว · กดปุ่มดูได้เลย' : '🎮 ยังไม่เจอจอย · ต่อจอย PS4 / Xbox (บลูทูธหรือสาย) กับเครื่องนี้ แล้วกดปุ่มใดก็ได้ 1 ครั้ง'; st.classList.toggle('on', !!g);
     [].forEach.call(o.querySelectorAll('#bkList select[data-bf="b"]'), function(sel){ var li = sel.closest('.bkC'); if(li) li.classList.toggle('hot', !!g && joyDown(g, sel.value)); });
   }, 80);
   function edUi(){
@@ -14696,7 +14732,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v337'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v338'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
