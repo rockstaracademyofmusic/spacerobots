@@ -3098,6 +3098,15 @@ html.mWedo #btnMode2{display:none!important}
 @media (max-height:500px){#scOv #bkList .bkF input,#scOv #bkList .bkF select{min-height:22px!important;height:22px;padding:0 4px!important;font-size:12px!important}#scOv #bkList .bkF input{width:46px}#scOv #bkList .bkF{font-size:11.5px}#scOv #bkList .bkTip{display:none}#scOv #bkList .bkAct button{width:22px;height:22px}#scOv #bkList .bkC{min-height:0;gap:5px}#scOv #bkList .bkB{gap:3px 6px}#scOv #bkList .bkStart{min-height:28px;padding:4px 12px;font-size:13px}#scOv .bkPal button{min-height:0!important;padding:3px 4px!important;font-size:11px!important;line-height:1.1!important}#scOv .bkPal button i{font-size:14px!important}#scOv #bkJoy,#scOv #scOut{font-size:11px!important;line-height:1.3!important}}
 
 #scOv #bkList>li{flex-shrink:0}
+
+/* v339: ป้ายระยะอัลตราโซนิกในร้าน · แท็บโปรแกรม 1–4 ของบล็อกซูโม่ */
+.lbth button span.usR{position:static!important;transform:none!important;height:auto!important;min-width:0!important;aspect-ratio:auto!important;display:block!important;margin:2px auto 0!important;padding:1px 7px!important;border-radius:999px!important;background:#2B1237;color:#FFE45C;font:800 11px/1.35 Kanit,"Noto Sans Thai",sans-serif;white-space:nowrap;width:max-content!important;max-width:100%}
+.lbth button span.usR b{display:inline!important;margin:0!important;line-height:inherit!important;font-size:14px;color:#fff}
+#scOv .bkSlots{align-items:center}
+#scOv .bkSlots .bkSlT{font-weight:900;font-size:13px;margin-right:2px}
+#scOv .bkSlots button{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:4px 6px!important;min-height:0}
+#scOv .bkSlots button b{font-size:17px}
+@media (max-height:500px){#scOv .bkSlots button{padding:2px 4px!important;font-size:11px!important}#scOv .bkSlots button b{font-size:14px}#scOv .bkSlots .dot{width:9px;height:9px}}
 </style>
 </head>
 <body>
@@ -7251,7 +7260,7 @@ document.addEventListener('click', function(ev){
     armor: ['คานงัดธรรมดา','คานงัดดีปานกลาง','คานงัดดีมาก'], /* v204: หุ่นซูโม่ · คานงัดด้านหน้าอย่างเดียว 3 แบบ */
     gun: ['ปืนธรรมดา (ยิงเบา)','ยิงทีละนัด','ยิงทีละ 2 นัด','ยิงทีละ 3 นัด','ยิงทีละ 4 นัด'],
     catcher: ['โค้งรับบอลเล็ก','โค้งรับบอลกลาง','โค้งรับบอลกว้าง'],
-    usonic: ['อัลตราโซนิกพื้นฐาน (เห็น 20 ซม.)','อัลตราโซนิกระยะกลาง (เห็น 30 ซม.)','อัลตราโซนิกระยะไกล (เห็น 40 ซม.)','อัลตราโซนิกแม่นยำสูง (เห็น 50 ซม.)','อัลตราโซนิกคู่ 2 ตัว (เห็น 60 ซม.)'], /* v216: เพิ่มชุดอัลตราโซนิกคู่ · v208: หุ่นซูโม่ อัลตราโซนิกหน้าตัวเดียว 4 ระดับ */
+    usonic: ['อัลตราโซนิกพื้นฐาน','อัลตราโซนิกระยะกลาง','อัลตราโซนิกระยะไกล','อัลตราโซนิกแม่นยำสูง','อัลตราโซนิกคู่ 2 ตัว'], /* v216: เพิ่มชุดอัลตราโซนิกคู่ · v208: หุ่นซูโม่ อัลตราโซนิกหน้าตัวเดียว 4 ระดับ */
     spot: ['ด้านหน้า','ด้านหลัง','ด้านซ้าย','ด้านขวา'],
     part: {ch:'ตัวถัง', ct:'คอนโทรลเลอร์', sn:'เซนเซอร์อัลตราโซนิก', ar:'คานงัด'}
   };
@@ -7881,7 +7890,7 @@ document.addEventListener('click', function(ev){
     var nm = N[kind];
     return '<div class="lbrow"><b>'+(kind === 'wheel' ? 'เลือกยางของ ' : 'อัปเกรด ')+lbl(key)+'</b><div class="lbth">'+nm.map(function(t, l){
       var own = I.isOwned(kind, l), price = I.PRICE[kind][l], sq = seqBlock(kind, l);
-      return '<button type="button" class="'+(own ? '' : 'lock')+(sq ? ' sqlk' : '')+(peek && peek.k === 'lvl' && peek.key === key && peek.i === l ? ' peek' : '')+'" data-act="lvl" data-key="'+key+'" data-i="'+l+'" aria-pressed="'+(p.l === l)+'" aria-label="'+t+(own ? '' : ' ล็อก ราคา '+price+' โทเค็น')+'">'+A.partSvg(kind, l, p.c, p.p)+'<small>'+t.replace(' (', '<br>(')+'</small>'+(sq ? '<span class="shp sqlk"><i class="coin"></i> ' + price + '</span>' : tag(own, price, !!inst && p.l === l))+'</button>';
+      return '<button type="button" class="'+(own ? '' : 'lock')+(sq ? ' sqlk' : '')+(peek && peek.k === 'lvl' && peek.key === key && peek.i === l ? ' peek' : '')+'" data-act="lvl" data-key="'+key+'" data-i="'+l+'" aria-pressed="'+(p.l === l)+'" aria-label="'+t+(kind === 'usonic' ? ' เห็นไกล ' + [20, 30, 40, 50, 60][l] + ' เซนติเมตร' : '')+(own ? '' : ' ล็อก ราคา '+price+' โทเค็น')+'">'+A.partSvg(kind, l, p.c, p.p)+(kind === 'usonic' ? '<span class="usR">เห็นไกล <b>' + [20, 30, 40, 50, 60][l] + '</b> ซม.</span>' : '')+'<small>'+t.replace(' (', '<br>(')+'</small>'+(sq ? '<span class="shp sqlk"><i class="coin"></i> ' + price + '</span>' : tag(own, price, !!inst && p.l === l))+'</button>';
     }).join('')+'</div></div>' + (INFO[kind] ? infoBox(kind, key, p.l) : '');
   }
   function pats(key, p){
@@ -11938,7 +11947,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v338';
+  var VER = 'v339';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -13025,13 +13034,14 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     return c;
   }
   var BK_DEF = [{t: 'go', v: {deg: 720, spd: 80, stop: '1'}}, {t: 'turn', v: {dir: 'R', ang: 45, spd: 60, stop: '1'}}, {t: 'hunt', v: {dir: 'R', spd: 40, cs: 100}}];
-  function BKEY(){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumoblk2'; }
+  function BKEY(k){ return 'u.' + (window.WEDO_USER || 'x') + '.wedo.sumoblk2' + (k && k !== 'g' ? '.' + k : ''); }   /* v339: โปรแกรม 1–4 (g · r · y · o) */
   function bkClean(list){ var out = [], hunt = null, js = []; (Array.isArray(list) ? list : []).map(function(b){ return b && (b.t === 'left' || b.t === 'right') ? {t: 'turn', v: {dir: b.t === 'left' ? 'L' : 'R', ang: b.v && b.v.deg, spd: b.v && b.v.spd, stop: '1'}} : b; }).forEach(function(b){ var d = b && BK[b.t]; if(!d) return; var v = {};
       d.f.forEach(function(f){ var raw = b.v && b.v[f[0]]; if(Array.isArray(f[3])){ v[f[0]] = f[3].some(function(o){ return o[1] === raw; }) ? raw : f[2]; return; } var x = Math.round(Number(raw)); v[f[0]] = raw !== '' && raw !== null && raw !== undefined && isFinite(x) ? Math.max(f[3], Math.min(f[4], x)) : f[2]; });
       if(d.last) hunt = {t: b.t, v: v}; else if(d.joy) js.push({t: b.t, v: v}); else out.push({t: b.t, v: v}); });
     if(hunt) out.push(hunt); return out.slice(0, 30).concat(js.slice(0, 12)); }
-  function loadBlk(){ try{ var j = localStorage.getItem(BKEY()); return j ? bkClean(JSON.parse(j)) : null; }catch(e){ return null; } }
-  function saveBlk(list){ try{ localStorage.setItem(BKEY(), JSON.stringify(bkClean(list))); }catch(e){} }
+  function loadBlk(k){ try{ var j = localStorage.getItem(BKEY(k)); return j ? bkClean(JSON.parse(j)) : null; }catch(e){ return null; } }
+  function saveBlk(list, k){ k = k || (typeof ED !== 'undefined' && ED && ED.sk) || 'g'; try{ localStorage.setItem(BKEY(k), JSON.stringify(bkClean(list))); }catch(e){} }
+  function joyAll(){ var seen = {}, out = []; SLOTS.forEach(function(sl){ joyMapOf(loadBlk(sl.k) || []).forEach(function(m){ if(!seen[m.b]){ seen[m.b] = 1; out.push(m); } }); }); return out; }
   function bkW(a){ return Math.round(a * 570 / 90); }   /* มุมที่หุ่นหัน → ดีกรีล้อ (90° ≈ 570) */
   function bkGen(list){
     list = bkClean(list).filter(function(b){ return !BK[b.t].joy; }); if(!list.length) return '';
@@ -13046,8 +13056,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     });
     return o.join('\n') + '\n';
   }
-  function loadCode(k){ if(k && k !== 'g') return ''; var b = loadBlk(); return b ? bkGen(b) : ''; }
-  function loadAll(){ return {g: loadCode('g'), r: '', y: '', o: ''}; }
+  function loadCode(k){ var b = loadBlk(k || 'g'); return b ? bkGen(b) : ''; }
+  function loadAll(){ return {g: loadCode('g'), r: loadCode('r'), y: loadCode('y'), o: loadCode('o')}; }
   /* ล้างโค้ด Python และบล็อกซูโม่แบบเก่าที่เคยบันทึกไว้ในเครื่อง */
   try{ for(var q = localStorage.length - 1; q >= 0; q--){ var kq = localStorage.key(q); if(kq && (/\.wedo\.sumocode(\.|$)/.test(kq) || /^wedo\.sumo(tiles|blk)\./.test(kq) || kq === 'wedo.sumoTab')) localStorage.removeItem(kq); } }catch(e){}
   function srcOk(src){ if(!src || !src.replace(/#.*$/gm, '').replace(/from sumo import \*/g, '').trim() || !window.SumoPy) return false; return window.SumoPy.compile(src).ok; }
@@ -13269,7 +13279,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     if(pv){ o.srcs = {g: bkGen(BK_DEF), r: '', y: '', o: ''}; o.hunt = false; }
     var me = pv && !built() ? botCfg(2) : sumoCfg(), bc = botCfg(lv);
     var g = {lv: lv, lim: 180, net: null, A: mkRobot(me, 0, 'คุณ'), B: mkRobot(bc, 1, 'บอท' + ['มือใหม่', 'กลาง', 'เก่ง'][lv - 1]), ai: {t: 0, thr: 0, rot: 0}};
-    g.joyMap = o.joyMap || joyMapOf(loadBlk() || []); g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv || !!o.test;
+    g.joyMap = o.joyMap || joyAll(); g.A.srcs = o.srcs || loadAll(); g.B.isBot = true; g.B.botLv = lv; g.embed = !!o.embed; g.onPrint = o.onPrint || null; g.hunt = !!o.hunt; g.preview = pv || !!o.test;
     g.B.p.spd *= [.95, 1.04, 1.15][lv - 1]; g.B.p.turn *= [.95, 1.06, 1.22][lv - 1]; g.B.p.tq *= [1, 1.1, 1.28][lv - 1]; g.B.p.gr *= [1, 1.08, 1.2][lv - 1]; /* v301 */
     open(g);
     var ov0 = $('smOv'); ov0.classList.toggle('smEmbed', g.embed); fitEmbed();
@@ -13632,7 +13642,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   window.__smoOnline = {invite: invite, _M: function(){ return M; }};
 
   /* ---------- v335: หน้าต่อบล็อกหุ่นซูโม่ (บล็อกใหม่ 4 แบบ) · ซ้าย = บล็อก · ขวา = สนามทดลองแข่ง ---------- */
-  var ED = {run: false, lv: 2, list: []};
+  var ED = {run: false, lv: 2, list: [], sk: 'g', si: 0};
   function bkCard(b, i, n){   /* v338: บล็อกแบบ PyBlock คลาสสิก · ช่องตัวเลขอยู่ในบล็อก */
     var d = BK[b.t];
     var inp = d.f.map(function(f){ var lb = f[1] ? '<span>' + f[1] + '</span>' : '';
@@ -13645,7 +13655,16 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       '<li class="bkC' + hat + (d.last ? ' bkLoop' : '') + '" style="--c:' + d.c + '"><span class="bkN" aria-hidden="true">' + d.ic + '</span><div class="bkB"><b>' + d.n + '</b>' + inp + tip + '</div>' +
       '<div class="bkAct">' + (d.last || d.joy ? '' : '<button type="button" data-bm="up" data-bi="' + i + '" aria-label="เลื่อนขึ้น"' + (i ? '' : ' disabled') + '>▲</button><button type="button" data-bm="dn" data-bi="' + i + '" aria-label="เลื่อนลง"' + (i < n - 1 && !BK[ED.list[i + 1].t].last && !BK[ED.list[i + 1].t].joy ? '' : ' disabled') + '>▼</button>') + '<button type="button" data-bm="del" data-bi="' + i + '" aria-label="ลบบล็อก">✕</button></div></li>';
   }
+  function edSlots(){
+    var w = $('bkSlots'); if(!w) return;
+    w.innerHTML = '<span class="bkSlT">โปรแกรม</span>' + SLOTS.map(function(sl, i){ var has = !!loadCode(sl.k); return '<button type="button" role="tab" data-bs="' + i + '" style="--c:' + sl.c + '" aria-selected="' + (ED.si === i) + '" class="' + (has ? '' : 'empty') + '"><span class="dot"></span><b>' + (i + 1) + '</b>' + (has ? '' : ' <i>ว่าง</i>') + '</button>'; }).join('');
+  }
+  function edSlot(i){
+    if(i === ED.si) return; ED.si = i; ED.sk = SLOTS[i].k; ED.list = loadBlk(ED.sk) || [];
+    edDraw(); edLog('โปรแกรม ' + (i + 1) + (ED.list.length ? ' · ทำจากบนลงล่าง' : ' ยังว่าง · แตะบล็อกด้านบนเพื่อเริ่มต่อ') + ' · ตอนแข่ง กดปุ่ม ' + (i + 1) + ' เพื่อใช้โปรแกรมนี้', 'ok');
+  }
   function edDraw(){
+    edSlots();
     var ul = $('bkList'); if(!ul) return; var n = ED.list.length;
     ul.innerHTML = n ? ED.list.map(function(b, i){ return bkCard(b, i, n); }).join('') : '<li class="bkEmpty">แตะบล็อกด้านบนเพื่อเพิ่มลงในโปรแกรม</li>';
     var hasHunt = ED.list.some(function(b){ return BK[b.t].last; });
@@ -13674,7 +13693,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var o = $('scOv'); if(o) return o;
     o = document.createElement('div'); o.id = 'scOv'; o.hidden = true; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'ต่อบล็อกหุ่นยนต์ซูโม่');
     o.innerHTML = '<div class="scBar"><b>🧱 โปรแกรมหุ่นยนต์ซูโม่</b><button type="button" data-sc="run" class="scRun">▶ ทดลองแข่ง</button><button type="button" data-sc="close" class="scX" aria-label="ปิด">✕</button></div>' +
-      '<div class="scMain"><div class="scLeft"><div class="bkPal" role="group" aria-label="เพิ่มบล็อก">' + BK_ORDER.map(function(t){ var d = BK[t]; return '<button type="button" data-ba="' + t + '" style="--c:' + d.c + '"><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</button>'; }).join('') + '</div>' +
+      '<div class="scMain"><div class="scLeft"><div class="scSlots bkSlots" id="bkSlots" role="tablist" aria-label="โปรแกรม 1–4 (ตอนแข่งกดเลือกได้)"></div><div class="bkPal" role="group" aria-label="เพิ่มบล็อก">' + BK_ORDER.map(function(t){ var d = BK[t]; return '<button type="button" data-ba="' + t + '" style="--c:' + d.c + '"><i aria-hidden="true">' + d.ic + '</i>' + d.n + '</button>'; }).join('') + '</div>' +
       '<ol id="bkList" aria-label="โปรแกรม (ทำจากบนลงล่าง)"></ol><p id="bkJoy" role="status"></p><p id="scOut" role="status" aria-live="polite"></p><p class="scNote" id="scNote"></p></div>' +
       '<div class="scRight"><div class="scCtl"><label>แข่งกับบอท <select id="scLv"><option value="1">มือใหม่</option><option value="2" selected>กลาง</option><option value="3">เก่ง</option></select></label><button type="button" data-sc="stop" class="scStop">■ หยุด</button></div>' +
       '<div class="scStage"><canvas id="scCv" aria-label="สนามซูโม่"></canvas><div id="scMsg" aria-live="polite"></div></div></div></div>';
@@ -13684,6 +13703,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     o.addEventListener('change', function(e){ var t = e.target; if(!t.dataset || t.dataset.bf === undefined) return; ED.list = bkClean(ED.list); saveBlk(ED.list); var b = ED.list[+t.dataset.bi]; if(b) t.value = b.v[t.dataset.bf]; });
     o.addEventListener('click', function(e){
       var ad = e.target.closest('[data-ba]'); if(ad){ edAdd(ad.dataset.ba); return; }
+      var bs = e.target.closest('[data-bs]'); if(bs){ edSlot(+bs.dataset.bs); return; }
       var m = e.target.closest('[data-bm]'); if(m){ var i = +m.dataset.bi, L0 = ED.list;
         if(m.dataset.bm === 'del') L0.splice(i, 1); else if(m.dataset.bm === 'up' && i > 0){ var x0 = L0[i - 1]; L0[i - 1] = L0[i]; L0[i] = x0; } else if(m.dataset.bm === 'dn' && i < L0.length - 1){ var x1 = L0[i + 1]; L0[i + 1] = L0[i]; L0[i] = x1; }
         ED.list = bkClean(L0); saveBlk(ED.list); edDraw(); return; }
@@ -13695,7 +13715,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   }
   function openEditor(){
     if(G && !G.embed) return; var o = edUi(); o.hidden = false; document.documentElement.classList.add('scOpen');
-    var saved = loadBlk(); ED.list = saved || BK_DEF.map(function(b){ return {t: b.t, v: JSON.parse(JSON.stringify(b.v))}; }); if(!saved) saveBlk(ED.list);
+    ED.si = 0; ED.sk = 'g'; var saved = loadBlk('g'); ED.list = saved || BK_DEF.map(function(b){ return {t: b.t, v: JSON.parse(JSON.stringify(b.v))}; }); if(!saved) saveBlk(ED.list, 'g');
     edLog(saved ? 'เปิดโปรแกรมที่บันทึกไว้ · ทำจากบนลงล่าง' : 'เริ่มจากโปรแกรมตัวอย่าง · แก้ตัวเลขหรือแตะบล็อกด้านบนเพื่อเพิ่ม', 'ok');
     edDraw(); edIdle();
   }
@@ -13703,10 +13723,10 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   /* สนามว่าง (ยังไม่รัน) */
   function edIdle(){ if(G) return; G = {edit: 1, ph: 'pick', over: true, sp: [-1, -1], my: 0, op: 0, A: mkRobot({}, 0, ''), B: mkRobot({}, 1, '')}; draw(); G = null; }
   function edRun(){
-    ED.list = bkClean(ED.list); if(!bkGen(ED.list)){ edLog('ยังไม่มีบล็อกเดินเลย · แตะบล็อกด้านบนเพื่อเพิ่มก่อน', 'warn'); return; }
+    ED.list = bkClean(ED.list); saveBlk(ED.list); var all = loadAll(); if(!SLOTS.some(function(sl){ return all[sl.k]; })){ edLog('ยังไม่มีบล็อกเดินเลย · แตะบล็อกด้านบนเพื่อเพิ่มก่อน', 'warn'); return; }
     if(G && !G.embed) return; if(G) close();
-    edLog('▶ ทดลองแข่งกับบอท' + ['มือใหม่', 'กลาง', 'เก่ง'][(ED.lv || 2) - 1] + ' · ตอนขึ้น START กดปุ่ม 🟢 เพื่อเริ่ม (ทดลองไม่ได้โทเค็น)', 'ok');
-    startBot(ED.lv || 2, {srcs: {g: bkGen(ED.list), r: '', y: '', o: ''}, embed: true, test: true, joyMap: joyMapOf(ED.list)});
+    edLog('▶ ทดลองแข่งกับบอท' + ['มือใหม่', 'กลาง', 'เก่ง'][(ED.lv || 2) - 1] + ' · ตอนขึ้น START กดปุ่ม 1–4 เลือกโปรแกรมที่จะใช้ (ทดลองไม่ได้โทเค็น)', 'ok');
+    startBot(ED.lv || 2, {srcs: all, embed: true, test: true, joyMap: joyAll()});
   }
   function edStop(msg){ if(G && (G.edit || G.embed)){ close(); if(msg) edLog(msg); } }
   function edDone(){ }
@@ -14732,7 +14752,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v338'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v339'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
