@@ -12131,7 +12131,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v361';
+  var VER = 'v362';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -15005,7 +15005,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v361'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v362'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -15974,7 +15974,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   function wrapTok(){
     var I = window.__avatarInternals; if(!I || typeof I.addTokens !== 'function' || I.addTokens.__v346) return;
     ORIG = I.addTokens;
-    I.addTokens = function(n){ var f = ctx(); if(f && notk(f) && n > 0){ setTimeout(function(){ pop('🚫 ตอนนี้ครูปิดการเก็บโทเค็นที่สนาม' + NAMES[f].replace(/^\S+ /, '') + ' · เล่นได้แต่ไม่ได้โทเค็น'); }, 400); return; } return ORIG.apply(this, arguments); };
+    I.addTokens = function(n){ var f = ctx(); if(!window.__tokSyncing && f && notk(f) && n > 0){ setTimeout(function(){ pop('🚫 ตอนนี้ครูปิดการเก็บโทเค็นที่สนาม' + NAMES[f].replace(/^\S+ /, '') + ' · เล่นได้แต่ไม่ได้โทเค็น'); }, 400); return; } return ORIG.apply(this, arguments); };
     I.addTokens.__v346 = 1;
   }
   wrapTok(); setInterval(wrapTok, 2000);
@@ -16037,7 +16037,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 /* v348: เด็กที่เปิดแอปค้างไว้ได้ระบบใหม่ทันที · เช็กเวอร์ชันบนเซิร์ฟเวอร์ทุก 60 วินาที
    มีเวอร์ชันใหม่ → ขึ้นแถบ "อัปเดต" · ถ้าไม่ได้แข่งอยู่ จะอัปเดตเองตอนสลับกลับมาที่แอปหรือว่างครบ 20 วินาที */
 (function(){
-  var MINE = 'v361', NEWV = '', bar = null, idleT = 0;
+  var MINE = 'v362', NEWV = '', bar = null, idleT = 0;
   function num(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
   function busy(){
     try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return true; }catch(e){}
@@ -16459,6 +16459,99 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     b.hidden = !comp();
   }
   ensure(); setInterval(ensure, 1000);
+})();
+</script>
+
+<script>
+/* v362: ข้อมูลผู้เล่นอยู่บนเซิร์ฟเวอร์ · user + พาสเวิร์ดเดิม เปิดเครื่องไหนก็เหมือนเดิม
+   โทเค็น: /spacerobots/tok/<user>/mig/<เครื่อง> = โทเค็นตอนย้ายครั้งแรก · /tok/<user>/log/<id> = {d: +/-, ts, dv}
+           ยอดจริง = ค่า mig ที่มากที่สุด (เอาเครื่องที่มากที่สุด) + ผลรวม log ทั้งหมด (เขียนเพิ่มได้อย่างเดียว ห้ามแก้/ลบ)
+   ของอื่น: /spacerobots/prof/<user>/<คีย์> = {v, ts} · หุ่น ของที่ซื้อ ตัวละคร โปรแกรมซูโม่ ฯลฯ · ของที่ซื้อรวมกันทุกเครื่อง */
+(function(){
+  var U = window.WEDO_USER || ''; if(!U) return;
+  var PRE = 'u.' + U + '.wedo.', TKEY = PRE + 'tokens', OKEY = PRE + 'owned', META = 'wedo.syncmeta.' + U, MIGK = 'wedo.tokmig.' + U;
+  var ST = Storage.prototype, rawSet = ST.setItem, rawGet = ST.getItem;
+  function base(){ var u = ''; try{ u = rawGet.call(localStorage, 'wedo.lobbyurl') || ''; }catch(e){} u = (window.WEDO_LOBBY_URL || u || '').trim().replace(/\/+$/, ''); return /^https?:\/\/\S+$/.test(u) ? u : ''; }
+  function K(n){ return encodeURIComponent(n).replace(/\./g, '%2E'); }
+  function db(m, path, body){ var b = base(); if(!b) return Promise.reject(new Error('no server')); var o = {method: m, headers: {'Content-Type': 'application/json'}}; if(body !== undefined) o.body = JSON.stringify(body);
+    return fetch(b + '/spacerobots/' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  function dev(){ var d = rawGet.call(localStorage, 'wedo.devid'); if(!d){ d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); rawSet.call(localStorage, 'wedo.devid', d); } return d; }
+  function meta(){ try{ return JSON.parse(rawGet.call(localStorage, META) || '{}') || {}; }catch(e){ return {}; } }
+  function setMeta(m){ try{ rawSet.call(localStorage, META, JSON.stringify(m)); }catch(e){} }
+  var SKIP = {tokens: 1, done: 0};
+  function syncable(k){ if(k.indexOf(PRE) !== 0) return false; var n = k.slice(PRE.length); return !SKIP[n] && n.length < 80; }
+  var pid = K(U), suppress = false, ready = false;
+  function pop(t){ try{ if(window.__pop) window.__pop(t); }catch(e){} }
+  /* ---------- โทเค็น ---------- */
+  var bal = null, pendingTok = [], tokBusy = false;
+  function balOf(d){ if(!d) return null; var m = 0, k, sum = 0; for(k in d.mig || {}) m = Math.max(m, +d.mig[k] || 0); for(k in d.log || {}){ var e = d.log[k]; if(e && typeof e.d === 'number') sum += e.d; } return Math.max(0, m + sum); }
+  function localTok(){ return parseInt(rawGet.call(localStorage, TKEY), 10) || 0; }
+  function applyTok(n){ /* ตั้งโทเค็นในเครื่องให้ตรงกับเซิร์ฟเวอร์ */
+    var diff = n - localTok(); if(!diff) return;
+    var I = window.__avatarInternals; window.__tokSyncing = true; suppress = true;
+    try{ if(I && I.addTokens) I.addTokens(diff); else rawSet.call(localStorage, TKEY, String(n)); }catch(e){} suppress = false; window.__tokSyncing = false;
+    if(localTok() !== n) rawSet.call(localStorage, TKEY, String(n));
+    try{ if(window.__starsUi) window.__starsUi(); }catch(e){}
+  }
+  function pushTok(d){ /* แตกเป็นรายการละไม่เกิน +300 / -1000 ตามกฎกันโกง */
+    while(d !== 0){ var c = d > 0 ? Math.min(d, 300) : Math.max(d, -1000); pendingTok.push({d: c, ts: Date.now(), dv: dev()}); d -= c; }
+    flushTok();
+  }
+  function flushTok(){ if(tokBusy || !pendingTok.length) return; tokBusy = true; var e = pendingTok[0], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    db('PUT', 'tok/' + pid + '/log/' + id, e).then(function(){ pendingTok.shift(); tokBusy = false; savePend(); if(bal !== null) bal += e.d; flushTok(); }, function(){ tokBusy = false; savePend(); }); }
+  function savePend(){ try{ rawSet.call(localStorage, 'wedo.tokpend.' + U, JSON.stringify(pendingTok)); }catch(e){} }
+  try{ pendingTok = JSON.parse(rawGet.call(localStorage, 'wedo.tokpend.' + U) || '[]') || []; }catch(e){ pendingTok = []; }
+  function pullTok(first){
+    return db('GET', 'tok/' + pid).then(function(d){
+      var mig = rawGet.call(localStorage, MIGK);
+      if(!mig){ /* ย้ายครั้งแรกของเครื่องนี้: ส่งยอดในเครื่องขึ้นไป · ใช้เครื่องที่มากที่สุด */
+        var L = Math.min(5000, localTok());
+        return db('PUT', 'tok/' + pid + '/mig/' + dev(), L).then(function(){ rawSet.call(localStorage, MIGK, '1'); d = d || {}; d.mig = d.mig || {}; d.mig[dev()] = L; bal = balOf(d); applyTok(bal + pendSum()); });
+      }
+      bal = balOf(d) || 0; var want = bal + pendSum(); if(want !== localTok()) applyTok(want);
+    });
+  }
+  function pendSum(){ return pendingTok.reduce(function(a, e){ return a + e.d; }, 0); }
+  /* ---------- ข้อมูลอื่น ---------- */
+  var queue = {}, qt = 0;
+  function markPush(k, v){ var m = meta(); m[k] = Date.now(); setMeta(m); queue[k] = v; clearTimeout(qt); qt = setTimeout(flush, 1500); }
+  function flush(){ var ks = Object.keys(queue); if(!ks.length) return; var body = {}, m = meta();
+    ks.forEach(function(k){ var v = queue[k]; if(v != null && v.length > 300000) return; body[K(k.slice(PRE.length))] = {v: v == null ? null : v, ts: m[k] || Date.now()}; });
+    queue = {}; if(!Object.keys(body).length) return;
+    db('PATCH', 'prof/' + pid, body).catch(function(){ ks.forEach(function(k){ queue[k] = rawGet.call(localStorage, k); }); qt = setTimeout(flush, 8000); }); }
+  function mergeOwned(a, b){ var x = {}, y = {}, k; try{ x = JSON.parse(a || '{}') || {}; }catch(e){} try{ y = JSON.parse(b || '{}') || {}; }catch(e){}
+    for(k in y){ var arr = (x[k] = Array.isArray(x[k]) ? x[k] : []); (Array.isArray(y[k]) ? y[k] : []).forEach(function(i){ if(arr.indexOf(i) < 0) arr.push(i); }); } return JSON.stringify(x); }
+  function pullProf(){
+    return db('GET', 'prof/' + pid).then(function(d){
+      d = d || {}; var m = meta(), changed = false, push = {}, k;
+      for(k in d){ var key = PRE + decodeURIComponent(k), e = d[k]; if(!e || !syncable(key)) continue; var loc = rawGet.call(localStorage, key), lts = m[key] || 0;
+        if(key === OKEY){ var mg = mergeOwned(loc, e.v); if(mg !== loc){ rawSet.call(localStorage, key, mg); changed = true; } if(mg !== e.v) push[key] = mg; m[key] = Math.max(lts, e.ts || 0); continue; }
+        if((e.ts || 0) > lts && e.v !== loc){ if(e.v == null) localStorage.removeItem(key); else rawSet.call(localStorage, key, e.v); m[key] = e.ts; changed = true; }
+        else if(lts > (e.ts || 0) && loc !== e.v) push[key] = loc; }
+      for(var i = 0; i < localStorage.length; i++){ var lk = localStorage.key(i); if(syncable(lk) && !d[K(lk.slice(PRE.length))]){ push[lk] = rawGet.call(localStorage, lk); if(!m[lk]) m[lk] = 1; } }
+      setMeta(m); for(k in push){ queue[k] = push[k]; } if(Object.keys(push).length){ clearTimeout(qt); qt = setTimeout(flush, 300); }
+      return changed;
+    });
+  }
+  /* ---------- ดักการบันทึกในเครื่อง ---------- */
+  ST.setItem = function(k, v){
+    var old = this === localStorage ? rawGet.call(this, k) : null; rawSet.call(this, k, v);
+    if(this !== localStorage || suppress || !ready) return;
+    try{ if(k === TKEY){ var d = (parseInt(v, 10) || 0) - (parseInt(old, 10) || 0); if(d && !(window.__avatarInternals && window.__avatarInternals.isAdmin && window.__avatarInternals.isAdmin())) pushTok(d); }
+      else if(syncable(k) && old !== String(v)) markPush(k, String(v)); }catch(e){}
+  };
+  var rawRm = ST.removeItem; ST.removeItem = function(k){ rawRm.call(this, k); if(this === localStorage && ready && !suppress && syncable(k)) markPush(k, null); };
+  /* ---------- เริ่ม ---------- */
+  if(!base()) return;
+  var reloaded = false; try{ reloaded = sessionStorage.getItem('wedo.syncrl') === U; }catch(e){}
+  Promise.all([pullProf().catch(function(){ return false; }), pullTok(true).catch(function(){})]).then(function(r){
+    ready = true; flushTok();
+    if(r[0] && !reloaded){ try{ sessionStorage.setItem('wedo.syncrl', U); }catch(e){} location.reload(); return; }
+    try{ if(reloaded){ sessionStorage.removeItem('wedo.syncrl'); pop('☁️ โหลดข้อมูลของคุณจากเครื่องอื่นแล้ว'); } }catch(e){}
+  });
+  setTimeout(function(){ ready = true; }, 15000);
+  setInterval(function(){ if(ready && !tokBusy) pullTok().catch(function(){}); flushTok(); }, 8000);
+  window.__cloudSync = {now: function(){ return Promise.all([pullProf(), pullTok()]); }, bal: function(){ return bal; }};
 })();
 </script>
 </body>
