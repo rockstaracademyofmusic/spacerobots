@@ -3302,6 +3302,10 @@ html:not(.mComp) .pzmenu [data-pz="cupreg"]{display:none}
 #oaBox details.oaInst .oaIn{flex:1}
 #oaBox details.oaInst .oaIc{font-size:13px;font-weight:600;background:#2B1237;color:#fff;border-radius:999px;padding:2px 10px}
 #oaBox details.oaInst table{margin:0}
+
+/* v369: ย้ายสถาบัน */
+#oaBox details.oaInst td:nth-child(2),#oaBox details.oaInst td:nth-child(3){white-space:nowrap}
+#oaBox select.oaMv{max-width:170px;min-height:32px;border:2px solid #2B1237;border-radius:10px;font:600 12.5px inherit;font-family:inherit;margin:2px 4px 2px 0;background:#FFF8E1;color:#2B1237}
 </style>
 </head>
 <body>
@@ -12143,7 +12147,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v368';
+  var VER = 'v369';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12480,8 +12484,12 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       setTimeout(function(){ var p = document.getElementById('oaPw'); if(p) p.focus(); }, 30);
       return;
     }
+    var gOf = function(u){ return (u.inst && String(u.inst).trim()) || (window.__inst ? window.__inst.of(u.username) : 'Space Robot'); };
+    var SCL = window.__inst ? window.__inst.list() : ['Space Robot'];
+    users.forEach(function(u){ var g = gOf(u); if(SCL.indexOf(g) < 0) SCL.push(g); });
     var rowOf = function(u){
       return '<tr class="' + (u.active ? '' : 'off') + '"><td><b>' + esc(u.username) + '</b></td><td>' + (u.role === 'admin' || u.role === 'teacher' ? '👩‍🏫 ครู' : '🧒 นักเรียน') + '' + '</td><td>' + (u.active ? '🟢 ใช้งาน' : '⛔ ปิด') + '</td><td>' +
+        '<select class="oaMv" data-mv="' + esc(u.username) + '" aria-label="ย้าย ' + esc(u.username) + ' ไปสถาบัน">' + SCL.map(function(n){ return '<option value="' + esc(n) + '"' + (n === gOf(u) ? ' selected' : '') + '>🏫 ' + esc(n) + '</option>'; }).join('') + '</select>' +
         '<button type="button" data-oa="pw" data-u="' + esc(u.username) + '">เปลี่ยนรหัส</button>' +
         '<button type="button" data-oa="act" data-u="' + esc(u.username) + '" data-v="' + (u.active ? '0' : '1') + '">' + (u.active ? 'ปิด' : 'เปิด') + '</button>' +
         '<button type="button" class="del" data-oa="del" data-u="' + esc(u.username) + '">ลบ</button></td></tr>';
@@ -12490,15 +12498,20 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var OPN = window.__oaInstOpen || (window.__oaInstOpen = {});
     try{ c.querySelectorAll('details.oaInst').forEach(function(d){ OPN[d.dataset.g] = d.open; }); }catch(e){}
     var GRP = {}, GORD = [];
-    users.forEach(function(u){ var g = (u.inst && String(u.inst).trim()) || (window.__inst ? window.__inst.of(u.username) : 'Space Robot'); if(!GRP[g]){ GRP[g] = []; GORD.push(g); } GRP[g].push(u); });
+    SCL.forEach(function(g){ GRP[g] = []; GORD.push(g); });
+    users.forEach(function(u){ var g = gOf(u); if(!GRP[g]){ GRP[g] = []; GORD.push(g); } GRP[g].push(u); });
     var groups = GORD.map(function(g){ var L = GRP[g], ns = L.filter(function(u){ return !(u.role === 'admin' || u.role === 'teacher'); }).length;
       return '<details class="oaInst" data-g="' + esc(g) + '"' + (OPN[g] ? ' open' : '') + '><summary><span class="oaIn">🏫 สถาบัน ' + esc(g) + '</span><span class="oaIc">' + ns + ' นักเรียน' + (L.length > ns ? ' · ' + (L.length - ns) + ' ครู' : '') + '</span></summary>' +
-        '<table><thead><tr><th>ชื่อ</th><th>บทบาท</th><th>สถานะ</th><th></th></tr></thead><tbody>' + L.map(rowOf).join('') + '</tbody></table></details>'; }).join('');
+        (L.length ? '<table><thead><tr><th>ชื่อ</th><th>บทบาท</th><th>สถานะ</th><th>ย้ายสถาบัน / จัดการ</th></tr></thead><tbody>' + L.map(rowOf).join('') + '</tbody></table>' :
+          '<p style="margin:8px 12px;font-size:13px;color:#6b5a7d">ยังไม่มีนักเรียน · ย้ายเข้ามาได้จากช่อง 🏫 ในแถวของนักเรียน' + (g !== 'Space Robot' ? ' <button type="button" class="del" data-oa="schdel" data-g="' + esc(g) + '">ลบโรงเรียนนี้</button>' : '') + '</p>') + '</details>'; }).join('');
+    var schHtml = '<div class="oasub">🏫 โรงเรียน / สถาบัน (' + SCL.length + ')</div>' +
+      '<form class="oarow" data-oa="sch"><input id="oaSch" maxlength="60" autocomplete="off" placeholder="ชื่อโรงเรียนหรือสถาบันใหม่" aria-label="ชื่อโรงเรียนใหม่"><button type="submit" class="oab">➕ เพิ่มโรงเรียน</button></form>' +
+      '<div style="font-size:12px;color:#6b5a7d;margin:2px 0 6px">โรงเรียนที่เพิ่มจะขึ้นให้นักเรียนเลือกตอนสมัคร · ย้ายนักเรียนได้จากช่อง 🏫 ในแถวของแต่ละคน</div>';
     c.innerHTML = head + (localAdmin ? cupHtml() : '') + (window.__fieldAdminHtml ? window.__fieldAdminHtml(users) : '') + (window.__regAdminHtml ? window.__regAdminHtml() : '') +
       '<div class="oasub">➕ เพิ่มผู้ใช้ใหม่</div>' +
-      '<form class="oarow" data-oa="add"><input id="oaUn" placeholder="ชื่อผู้ใช้" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ชื่อผู้ใช้ใหม่"><input id="oaNp" placeholder="รหัสผ่าน" autocomplete="off" aria-label="รหัสผ่าน"><select id="oaRole" aria-label="บทบาท"><option value="student">นักเรียน</option><option value="teacher">ครู</option></select><select id="oaLevel" aria-label="ระดับ"><option value="junior">จูเนียร์</option><option value="senior">ซีเนียร์</option></select><input id="oaInst" list="oaInstL" maxlength="60" autocomplete="off" placeholder="🏫 สถาบัน" aria-label="สถาบัน" value="Space Robot"><datalist id="oaInstL">' + (window.__inst ? window.__inst.list().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') : '') + '</datalist><button type="submit" class="oab">เพิ่ม</button></form>' +
+      '<form class="oarow" data-oa="add"><input id="oaUn" placeholder="ชื่อผู้ใช้" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ชื่อผู้ใช้ใหม่"><input id="oaNp" placeholder="รหัสผ่าน" autocomplete="off" aria-label="รหัสผ่าน"><select id="oaRole" aria-label="บทบาท"><option value="student">นักเรียน</option><option value="teacher">ครู</option></select><select id="oaLevel" aria-label="ระดับ"><option value="junior">จูเนียร์</option><option value="senior">ซีเนียร์</option></select><input id="oaInst" list="oaInstL" maxlength="60" autocomplete="off" placeholder="🏫 สถาบัน" aria-label="สถาบัน" value="Space Robot"><datalist id="oaInstL">' + SCL.map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist><button type="submit" class="oab">เพิ่ม</button></form>' +
       '<div class="oamsg" role="status"></div>' +
-      '<div class="oasub">👥 ผู้ใช้ทั้งหมด (' + users.length + ')</div>' +
+      schHtml + '<div class="oasub">👥 ผู้ใช้ทั้งหมด (' + users.length + ')</div>' +
       (users.length ? groups : '<p>ยังไม่มีผู้ใช้</p>');
   }
   var pendingYes = null;
@@ -12513,11 +12526,17 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
       box = document.createElement('div'); box.id = 'oaBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'ครู: จัดการนักเรียน');
       box.innerHTML = '<div class="oac"></div>';
       (document.getElementById('gate') || document.body).appendChild(box);
+      box.addEventListener('change', function(ev){
+        var se = ev.target.closest && ev.target.closest('select[data-mv]'); if(!se || !localAdmin || !window.__inst) return;
+        var mu = se.dataset.mv, to = se.value; (window.__oaInstOpen || {})[to] = true; box.querySelectorAll('details.oaInst').forEach(function(d){ if(d.dataset.g === to) d.open = true; });
+        window.__inst.set(mu, to).then(function(){ draw(); msg('ย้าย ' + mu + ' ไป ' + to + ' แล้ว', true); }, function(){ draw(); msg('ย้าย ' + mu + ' ไม่สำเร็จ (ออนไลน์ไม่ได้)', false); });
+      });
       box.addEventListener('click', function(ev){
         if(ev.target === box){ close(); return; }
         var b = ev.target.closest('button[data-oa]'); if(!b) return;
         var a = b.dataset.oa, u = b.dataset.u;
         if(a === 'close') close();
+        else if(a === 'schdel' && localAdmin && window.__inst){ var gd = b.dataset.g; window.__inst.delSchool(gd).then(function(){ draw(); msg('ลบโรงเรียน ' + gd + ' แล้ว', true); }, function(){ draw(); msg('ลบไม่สำเร็จ', false); }); }
         else if(a === 'yes'){ var f = pendingYes; pendingYes = null; msg(''); if(f) f(); }
         else if(a === 'no'){ pendingYes = null; msg(''); }
         else if(a === 'cupgen'){ var A0 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', g = ''; for(var i0 = 0; i0 < 6; i0++) g += A0[Math.floor(Math.random() * A0.length)]; var ic = document.getElementById('oaCup'); if(ic){ ic.value = g; ic.focus(); } }
@@ -12537,7 +12556,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
         if(fm.dataset.oa === 'login'){
           var p = document.getElementById('oaPw'); adminPw = p ? p.value : '';
           if(!adminPw){ msg('กรุณาใส่รหัส admin', false); return; }
-          localAdmin = adminPw === ADMIN_CODE; if(localAdmin){ draw(); loadCup(); if(window.__inst) window.__inst.load().then(function(){ if(adminPw) draw(); }); }
+          localAdmin = adminPw === ADMIN_CODE; if(localAdmin){ draw(); loadCup(); if(window.__inst) Promise.all([window.__inst.load(), window.__inst.loadSchools()]).then(function(){ if(adminPw) draw(); }); }
           var apw0 = adminPw; if(localAdmin && window.__regAdminLoad) window.__regAdminLoad(apw0); else if(!localAdmin){ adminPw = ''; draw(); msg('รหัสไม่ถูกต้อง', false); return; } run('list', {}, '');
         }else if(fm.dataset.oa === 'cup'){
           if(!localAdmin) return;
@@ -12545,6 +12564,13 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
           if(!/^[A-Z0-9]{4,12}$/.test(nc)){ msg('รหัสหน้าแข่งขันใช้ได้เฉพาะ A-Z 0-9 ยาว 4-12 ตัว', false); return; }
           msg('กำลังบันทึก…', true);
           cupApi('PUT', {c: nc, ts: Date.now()}).then(function(){ cupCode = {c: nc}; var e = document.getElementById('oaCupCur'); if(e) e.textContent = nc; document.getElementById('oaCup').value = ''; msg('ตั้งรหัสหน้าแข่งขันใหม่เป็น ' + nc + ' แล้ว · ผู้เล่นต้องใส่รหัสใหม่ก่อนเข้า', true); }, function(){ msg('บันทึกไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', false); });
+        }else if(fm.dataset.oa === 'sch'){
+          if(!localAdmin || !window.__inst) return;
+          var sn = window.__inst.clean((document.getElementById('oaSch') || {}).value);
+          if(sn.length < 2){ msg('ใส่ชื่อโรงเรียนอย่างน้อย 2 ตัวอักษร', false); return; }
+          if(window.__inst.list().some(function(x){ return x.toLowerCase() === sn.toLowerCase(); })){ msg('มีโรงเรียน ' + sn + ' อยู่แล้ว', false); return; }
+          msg('กำลังบันทึก…', true);
+          window.__inst.addSchool(sn).then(function(){ draw(); box.querySelectorAll('details.oaInst').forEach(function(d){ if(d.dataset.g === sn) d.open = true; }); msg('เพิ่มโรงเรียน ' + sn + ' แล้ว', true); }, function(){ draw(); msg('บันทึกโรงเรียนขึ้นออนไลน์ไม่สำเร็จ ตรวจอินเทอร์เน็ต', false); });
         }else if(fm.dataset.oa === 'add'){
           var un = (document.getElementById('oaUn').value || '').trim().toLowerCase(), np = document.getElementById('oaNp').value || '', role = document.getElementById('oaRole').value, level = (document.getElementById('oaLevel') || {}).value || 'junior';
           if(!un || !np){ msg('ใส่ชื่อผู้ใช้และรหัสผ่านให้ครบ', false); return; }
@@ -14844,15 +14870,23 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
   function base(){ return String(window.WEDO_LOBBY_URL || '').trim().replace(/\/+$/, ''); }
   function key(un){ return encodeURIComponent(un).replace(/\./g, '%2E'); }
   function clean(n){ return String(n || '').replace(/[<>"'`\\\/\[\]#$.]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
-  var MAP = {};
+  var MAP = {}, SCH = {};
   try{ MAP = JSON.parse(localStorage.getItem('wedo.instMap') || '{}') || {}; }catch(e){}
+  try{ SCH = JSON.parse(localStorage.getItem('wedo.instList') || '{}') || {}; }catch(e){}
+  function listApi(path, method, body){ var b = base(); if(!b || !window.fetch) return Promise.reject(new Error('offline'));
+    var o = {method: method || 'GET', headers: {'Content-Type': 'application/json'}, cache: 'no-store'}; if(body !== undefined) o.body = JSON.stringify(body);
+    return fetch(b + '/spacerobots/instList' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function api(path, method, body){ var b = base(); if(!b || !window.fetch) return Promise.reject(new Error('offline'));
     var o = {method: method || 'GET', headers: {'Content-Type': 'application/json'}, cache: 'no-store'}; if(body !== undefined) o.body = JSON.stringify(body);
     return fetch(b + '/spacerobots/inst' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   window.__inst = {
     DEF: DEF, clean: clean,
     of: function(un){ var v = MAP[key(String(un || ''))]; return (v && clean(v)) || DEF; },
-    list: function(){ var o = {}; o[DEF] = 1; Object.keys(MAP).forEach(function(k){ var v = clean(MAP[k]); if(v) o[v] = 1; }); return Object.keys(o).sort(function(a, b){ return a === DEF ? -1 : b === DEF ? 1 : a.localeCompare(b, 'th'); }); },
+    schools: function(){ var o = {}; o[DEF] = 1; Object.keys(SCH).forEach(function(k){ var v = clean(SCH[k]); if(v) o[v] = 1; }); return Object.keys(o).sort(function(a, b){ return a === DEF ? -1 : b === DEF ? 1 : a.localeCompare(b, 'th'); }); },
+    loadSchools: function(){ return listApi('').then(function(d){ SCH = d || {}; try{ localStorage.setItem('wedo.instList', JSON.stringify(SCH)); }catch(e){} return SCH; }, function(){ return SCH; }); },
+    addSchool: function(name){ name = clean(name); if(name.length < 2) return Promise.reject(new Error('short')); var k = key(name.toLowerCase()); SCH[k] = name; return listApi('/' + k, 'PUT', name); },
+    delSchool: function(name){ var k = key(clean(name).toLowerCase()); delete SCH[k]; return listApi('/' + k, 'DELETE'); },
+    list: function(){ var o = {}; o[DEF] = 1; Object.keys(SCH).forEach(function(k){ var v = clean(SCH[k]); if(v) o[v] = 1; }); Object.keys(MAP).forEach(function(k){ var v = clean(MAP[k]); if(v) o[v] = 1; }); return Object.keys(o).sort(function(a, b){ return a === DEF ? -1 : b === DEF ? 1 : a.localeCompare(b, 'th'); }); },
     load: function(){ return api('').then(function(d){ MAP = d || {}; try{ localStorage.setItem('wedo.instMap', JSON.stringify(MAP)); }catch(e){} return MAP; }, function(){ return MAP; }); },
     set: function(un, name){ name = clean(name) || DEF; var k = key(String(un || '').toLowerCase()); MAP[k] = name; try{ localStorage.setItem('wedo.instMap', JSON.stringify(MAP)); }catch(e){} return api('/' + k, 'PUT', name); }
   };
@@ -14913,14 +14947,18 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
         '<div class="rhint">a-z 0-9 ภาษาไทย . _ - · ไม่มีช่องว่าง · ไม่เกิน 30 ตัว</div>' +
         '<label for="regPw">รหัสผ่าน</label><input type="password" id="regPw" autocomplete="new-password" placeholder="อย่างน้อย 4 ตัว">' +
         '<label for="regPw2">พิมพ์รหัสผ่านอีกครั้ง</label><input type="password" id="regPw2" autocomplete="new-password">' +
-        '<label for="regInst">🏫 มาจากโรงเรียน / สถาบัน</label><input type="text" id="regInst" maxlength="60" list="regInstL" autocomplete="off" placeholder="มาจากสถาบันหรือโรงเรียนไหน"><datalist id="regInstL"></datalist>' +
+        '<label for="regInstS">🏫 มาจากโรงเรียน / สถาบัน</label><select id="regInstS" style="width:100%;box-sizing:border-box;min-height:46px;border:3px solid #2B1237;border-radius:14px;padding:0 10px;font:600 16px inherit;font-family:inherit;background:#fff;color:#2B1237"><option value="">มาจากสถาบันหรือโรงเรียนไหน</option></select>' +
+        '<input type="text" id="regInst" maxlength="60" autocomplete="off" placeholder="พิมพ์ชื่อสถาบันหรือโรงเรียน" hidden style="margin-top:6px">' +
         
         '<div class="rmsg" role="status"></div><div class="rb"><button type="button" class="rno" data-r="close">ยกเลิก</button><button type="submit" class="rgo">ส่งคำขอสมัคร</button></div></form>';
       (document.getElementById('gate') || document.body).appendChild(box);
       box.addEventListener('click', function(e){ if(e.target === box || (e.target.closest && e.target.closest('[data-r="close"]'))) box.hidden = true; });
       box.querySelector('form').addEventListener('submit', submit);
     }
-    try{ var fillI = function(){ var dl = document.getElementById('regInstL'); if(dl && window.__inst) dl.innerHTML = window.__inst.list().map(function(n){ return '<option value="' + n.replace(/"/g, '') + '">'; }).join(''); }; fillI(); if(window.__inst) window.__inst.load().then(fillI); }catch(x){}
+    try{ var fillI = function(){ var se = document.getElementById('regInstS'); if(!se || !window.__inst) return; var cur = se.value;
+        se.innerHTML = '<option value="">มาจากสถาบันหรือโรงเรียนไหน</option>' + window.__inst.schools().map(function(n){ var v = n.replace(/[<>"&]/g, ''); return '<option value="' + v + '">' + v + '</option>'; }).join('') + '<option value="__other">อื่นๆ (พิมพ์เอง)</option>'; se.value = cur; if(se.value !== cur) se.value = '';
+        if(!se.__w){ se.__w = 1; se.addEventListener('change', function(){ var t = document.getElementById('regInst'); if(t){ t.hidden = se.value !== '__other'; if(!t.hidden) t.focus(); } }); } };
+      fillI(); if(window.__inst) window.__inst.loadSchools().then(fillI); }catch(x){}
     box.hidden = false; rmsg(''); var g = box.querySelector('.rgo'); g.disabled = false; g.textContent = 'ส่งคำขอสมัคร';
     setTimeout(function(){ var u = document.getElementById('regUn'); if(u) u.focus(); }, 30);
   }
@@ -14932,8 +14970,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     if(!NAME_RE.test(un)) return rmsg('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z 0-9 ภาษาไทย . _ - (ไม่มีช่องว่าง ไม่เกิน 30 ตัว)');
     if(p1.length < 4) return rmsg('รหัสผ่านต้องยาวอย่างน้อย 4 ตัว');
     if(p1 !== p2) return rmsg('รหัสผ่านสองช่องไม่ตรงกัน');
-    var inst = window.__inst ? window.__inst.clean((document.getElementById('regInst') || {}).value) : '';
-    if(inst.length < 2) return rmsg('กรุณาใส่ชื่อโรงเรียนหรือสถาบันที่มา');
+    var seI = document.getElementById('regInstS'), inst = window.__inst ? window.__inst.clean(seI && seI.value && seI.value !== '__other' ? seI.value : (document.getElementById('regInst') || {}).value) : '';
+    if(inst.length < 2) return rmsg('กรุณาเลือกโรงเรียนหรือสถาบันที่มา');
     try{ if(window.WEDO_USERS && Object.prototype.hasOwnProperty.call(window.WEDO_USERS, un)) return rmsg('ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น'); }catch(x){}
     var recent = []; try{ recent = (JSON.parse(localStorage.getItem('wedo.reg.ts') || '[]') || []).filter(function(t){ return Date.now() - t < 3600000; }); }catch(x){}
     if(!C || !base()) return rmsg('เครื่องนี้สมัครออนไลน์ไม่ได้ (ต้องเปิดผ่าน https และต่ออินเทอร์เน็ต)');
@@ -15051,7 +15089,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v368'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v369'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -16083,7 +16121,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 /* v348: เด็กที่เปิดแอปค้างไว้ได้ระบบใหม่ทันที · เช็กเวอร์ชันบนเซิร์ฟเวอร์ทุก 60 วินาที
    มีเวอร์ชันใหม่ → ขึ้นแถบ "อัปเดต" · ถ้าไม่ได้แข่งอยู่ จะอัปเดตเองตอนสลับกลับมาที่แอปหรือว่างครบ 20 วินาที */
 (function(){
-  var MINE = 'v368', NEWV = '', bar = null, idleT = 0;
+  var MINE = 'v369', NEWV = '', bar = null, idleT = 0;
   function num(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
   function busy(){
     try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return true; }catch(e){}
