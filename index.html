@@ -12143,7 +12143,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v366';
+  var VER = 'v367';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -12490,13 +12490,13 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     var OPN = window.__oaInstOpen || (window.__oaInstOpen = {});
     try{ c.querySelectorAll('details.oaInst').forEach(function(d){ OPN[d.dataset.g] = d.open; }); }catch(e){}
     var GRP = {}, GORD = [];
-    users.forEach(function(u){ var g = (u.inst && String(u.inst).trim()) || 'Space Robot'; if(!GRP[g]){ GRP[g] = []; GORD.push(g); } GRP[g].push(u); });
+    users.forEach(function(u){ var g = (u.inst && String(u.inst).trim()) || (window.__inst ? window.__inst.of(u.username) : 'Space Robot'); if(!GRP[g]){ GRP[g] = []; GORD.push(g); } GRP[g].push(u); });
     var groups = GORD.map(function(g){ var L = GRP[g], ns = L.filter(function(u){ return !(u.role === 'admin' || u.role === 'teacher'); }).length;
       return '<details class="oaInst" data-g="' + esc(g) + '"' + (OPN[g] ? ' open' : '') + '><summary><span class="oaIn">🏫 สถาบัน ' + esc(g) + '</span><span class="oaIc">' + ns + ' นักเรียน' + (L.length > ns ? ' · ' + (L.length - ns) + ' ครู' : '') + '</span></summary>' +
         '<table><thead><tr><th>ชื่อ</th><th>บทบาท</th><th>สถานะ</th><th></th></tr></thead><tbody>' + L.map(rowOf).join('') + '</tbody></table></details>'; }).join('');
     c.innerHTML = head + (localAdmin ? cupHtml() : '') + (window.__fieldAdminHtml ? window.__fieldAdminHtml(users) : '') + (window.__regAdminHtml ? window.__regAdminHtml() : '') +
       '<div class="oasub">➕ เพิ่มผู้ใช้ใหม่</div>' +
-      '<form class="oarow" data-oa="add"><input id="oaUn" placeholder="ชื่อผู้ใช้" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ชื่อผู้ใช้ใหม่"><input id="oaNp" placeholder="รหัสผ่าน" autocomplete="off" aria-label="รหัสผ่าน"><select id="oaRole" aria-label="บทบาท"><option value="student">นักเรียน</option><option value="teacher">ครู</option></select><select id="oaLevel" aria-label="ระดับ"><option value="junior">จูเนียร์</option><option value="senior">ซีเนียร์</option></select><button type="submit" class="oab">เพิ่ม</button></form>' +
+      '<form class="oarow" data-oa="add"><input id="oaUn" placeholder="ชื่อผู้ใช้" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ชื่อผู้ใช้ใหม่"><input id="oaNp" placeholder="รหัสผ่าน" autocomplete="off" aria-label="รหัสผ่าน"><select id="oaRole" aria-label="บทบาท"><option value="student">นักเรียน</option><option value="teacher">ครู</option></select><select id="oaLevel" aria-label="ระดับ"><option value="junior">จูเนียร์</option><option value="senior">ซีเนียร์</option></select><input id="oaInst" list="oaInstL" maxlength="60" autocomplete="off" placeholder="🏫 สถาบัน" aria-label="สถาบัน" value="Space Robot"><datalist id="oaInstL">' + (window.__inst ? window.__inst.list().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') : '') + '</datalist><button type="submit" class="oab">เพิ่ม</button></form>' +
       '<div class="oamsg" role="status"></div>' +
       '<div class="oasub">👥 ผู้ใช้ทั้งหมด (' + users.length + ')</div>' +
       (users.length ? groups : '<p>ยังไม่มีผู้ใช้</p>');
@@ -12537,7 +12537,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
         if(fm.dataset.oa === 'login'){
           var p = document.getElementById('oaPw'); adminPw = p ? p.value : '';
           if(!adminPw){ msg('กรุณาใส่รหัส admin', false); return; }
-          localAdmin = adminPw === ADMIN_CODE; if(localAdmin){ draw(); loadCup(); }
+          localAdmin = adminPw === ADMIN_CODE; if(localAdmin){ draw(); loadCup(); if(window.__inst) window.__inst.load().then(function(){ if(adminPw) draw(); }); }
           var apw0 = adminPw; if(localAdmin && window.__regAdminLoad) window.__regAdminLoad(apw0); else if(!localAdmin){ adminPw = ''; draw(); msg('รหัสไม่ถูกต้อง', false); return; } run('list', {}, '');
         }else if(fm.dataset.oa === 'cup'){
           if(!localAdmin) return;
@@ -12548,7 +12548,8 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
         }else if(fm.dataset.oa === 'add'){
           var un = (document.getElementById('oaUn').value || '').trim().toLowerCase(), np = document.getElementById('oaNp').value || '', role = document.getElementById('oaRole').value, level = (document.getElementById('oaLevel') || {}).value || 'junior';
           if(!un || !np){ msg('ใส่ชื่อผู้ใช้และรหัสผ่านให้ครบ', false); return; }
-          run('add', {username: un, password: np, role: role, level: level}, function(r){ return (r.updated ? 'เปลี่ยนรหัสของ ' : 'เพิ่มผู้ใช้ ') + un + ' แล้ว'; });
+          var ins = window.__inst ? (window.__inst.clean((document.getElementById('oaInst') || {}).value) || window.__inst.DEF) : '';
+          run('add', {username: un, password: np, role: role, level: level}, function(r){ return (r.updated ? 'เปลี่ยนรหัสของ ' : 'เพิ่มผู้ใช้ ') + un + ' แล้ว'; }).then(function(r){ if(r && r.ok && ins && window.__inst && !r.updated){ window.__inst.set(un, ins).then(function(){ draw(); }, function(){ msg('เพิ่มแล้ว แต่บันทึกสถาบันไม่สำเร็จ', false); }); draw(); } });
         }
       });
       document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && box && !box.hidden) close(); });
@@ -14837,6 +14838,27 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
 })();
 </script>
 <script>
+/* v367: สถาบันของผู้ใช้ เก็บที่ spacerobots/inst/<ชื่อ> · ไม่มีข้อมูล = Space Robot */
+(function(){
+  var DEF = 'Space Robot';
+  function base(){ return String(window.WEDO_LOBBY_URL || '').trim().replace(/\/+$/, ''); }
+  function key(un){ return encodeURIComponent(un).replace(/\./g, '%2E'); }
+  function clean(n){ return String(n || '').replace(/[<>"'`\\\/\[\]#$.]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
+  var MAP = {};
+  try{ MAP = JSON.parse(localStorage.getItem('wedo.instMap') || '{}') || {}; }catch(e){}
+  function api(path, method, body){ var b = base(); if(!b || !window.fetch) return Promise.reject(new Error('offline'));
+    var o = {method: method || 'GET', headers: {'Content-Type': 'application/json'}, cache: 'no-store'}; if(body !== undefined) o.body = JSON.stringify(body);
+    return fetch(b + '/spacerobots/inst' + path + '.json', o).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  window.__inst = {
+    DEF: DEF, clean: clean,
+    of: function(un){ var v = MAP[key(String(un || ''))]; return (v && clean(v)) || DEF; },
+    list: function(){ var o = {}; o[DEF] = 1; Object.keys(MAP).forEach(function(k){ var v = clean(MAP[k]); if(v) o[v] = 1; }); return Object.keys(o).sort(function(a, b){ return a === DEF ? -1 : b === DEF ? 1 : a.localeCompare(b, 'th'); }); },
+    load: function(){ return api('').then(function(d){ MAP = d || {}; try{ localStorage.setItem('wedo.instMap', JSON.stringify(MAP)); }catch(e){} return MAP; }, function(){ return MAP; }); },
+    set: function(un, name){ name = clean(name) || DEF; var k = key(String(un || '').toLowerCase()); MAP[k] = name; try{ localStorage.setItem('wedo.instMap', JSON.stringify(MAP)); }catch(e){} return api('/' + k, 'PUT', name); }
+  };
+})();
+</script>
+<script>
 /* ---------- v279: สมัครสมาชิกเอง + ครูอนุมัติ ---------- */
 window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA-OAEP-256\",\"kty\":\"RSA\",\"n\":\"68ixX7lhmtk-IljZATNt6Er4dEkNk8lc18_p-LT8cJYfUi31lWsOAQ1SFFf6KSHih4gmQ31scjzHRE-U8_wXiR1jzB6EdCdHlY8iHLmD-6ExmTJTF6gEHThOh2jRKpW1P61uy4SykpbHxiuU8vfcqGjJ2_CtMUdw2rbvBMG5osk_Uerk_-MooL2fFuwXwTsJHSeA_9KKeBOU2_0aPsQ3yuBGmnUahg_AxsNVjLO_Mu2OIJ4jIeS0X9-GhK4Xivg0TLKaPekyomTR7Yb0gN9YgFoJC-Ocu2oalHrOTqzCr8NOejnY--WvINK5V5dOEzFnBJPeogkFCuPjNZdVvcNO_Q\",\"e\":\"AQAB\"}","ct":"tYQ1tnxsguGGuzjifQO6aaRJ5D6hMVtdypT9LSO7G7R8wx2o+gdO/QfTI98uz5GHVBg377ob7hzBOHmkehLj6jqT//4okqhHgZOEkgiJOgrH76wS9MTV9peJuzltA6G0Qo408Kgi51hNnGog5qYeVa8PZ8pxdRVPiqb9Wd3YhQNaKvNUtlJy9cbPEeD0QKnqziLPsi9Iro/DiyMxvWaB1jbcoMFqrUE7EvwubPFQzq8tEi16tQHYjnz8rPJLUq+WUJnrZoqmqCeFn/riPYQTT/mO8PadLHa4UJNj0rXcNfgU8TXBdRhvjKZ3CKUI9yhFdKVWPmB2HnbVIDfktHQMkkjyLmrdxfsJVX8ao4IVZrW3GRnpqCuta6oXTGj7LqKzzvzk8yBQ9nHeEG+TFhNmuW0WKLRMw8Fe5PtPjmy5O7PlYqJZYcD+TwEZZGWk5JTXAjTJg9fSJ5RPgDXmGmgVwGuHZroSmXx/WOhJ0MzFThGL+V7hyqzNhVd5YizMPyJZ7wqVfgB7zM/LcmPBiwo99+REJk0q5z8jVsuugAxbqx96wo1O45698IcyXel2iPN6k+iIIajE4YB3WkUbe+wbiDrHj1rJoQPavuX33phYtpFe1cewCRHZpU/h6wiHUWybXi9a2o1DuMPHq7iIMBJXhGrHC/SufBqK2TEg3J3EU9Mc+gQ/5Gv0hJS8FcG6EIaspJd8kmm/bqYDIoLaZVjDgJUT4AetWAlfTB6v1Q2kDqkS3dcaoMC/ffguAAs5rTXK+Wrqvw+qMggtxNjOAVzZOPkiorHZarA+yg8OLpfV1pAPha39kRL0IadliDsVjPSTIS/mCO+7N/GY1fZN5v9vfBKrIfZLcIZKlIZzupXkaoUWpJTnt9Iek5TphC+wVVk/YAuA37uSv7VQDgxs8XTPxm46xwFsZRAHULwCetCXtoSUVfnzW45sMBOReWl6s+kMNsDZgGPmhR5c7A8x/0uuzFvfR/llKqoohqV6pBu/2+/IAJ3wPJ16yIm++OjWZf7wjastpec29uHw034DUolgNjZZGqnJHWiqZD9mzzOsMM2qyVQOYMaSygWQMxny1iA8OSf7yc8FXtvVHtD7aI5HjW5D8zkPQ9EFk3UJFGJXu3cvucuGh/2d3VM5rhomDlA53PNC0yMaqFLWAuMuo1gFz/MkrMV/raT9vvsGgjn7dETTe1H0h1fhHIiFKlX1JOJWziaTAVnwt3FshVmxWEdebrcvJsuRjitCJCZ+J6SKZoag1twATOD3BJ+2OAR4PddK6hgFOkUpzJUMmwE4EAyOpYG4H1InQs6ylDCY2sQrxkVY0t3MHT1JXAPlyr2L1zvMB/6Nh99xbjJvkdzRBxv2X7Tdz6E8jMxRpmL8jd76ntNpdKECoqHpwmyMMtbon6rxTq6AXXSa/ubKijWIcw2782PQHZ+6fU+LxWRLNh/e7rfkWT/SjBIjoD96TF+DU00QuZKxaqMV1UhbVji7e7VZFmOyyz9+4LM6sVU7jgGjgR9Kz/qbsbxyKEC4d+FSS03MDVDfn5HnK9LdfFqTHHo3EZQUagaH+O495u3d9/b6KCqQDl4xMoYIQjHl7NT0kjlNrdrUoj0M2oNazjFhLglY0Rv7ytwDHvTwfm7B1CfsCN9B","iv":"vFuVcsiPtps0lObD","salt":"Odcb7kO0T7tcH/Cy0U5euw=="};   /* v281: กุญแจสาธารณะ (กุญแจลับล็อกด้วยรหัสครู) */
 (function(){
@@ -14891,12 +14913,15 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
         '<div class="rhint">a-z 0-9 ภาษาไทย . _ - · ไม่มีช่องว่าง · ไม่เกิน 30 ตัว</div>' +
         '<label for="regPw">รหัสผ่าน</label><input type="password" id="regPw" autocomplete="new-password" placeholder="อย่างน้อย 4 ตัว">' +
         '<label for="regPw2">พิมพ์รหัสผ่านอีกครั้ง</label><input type="password" id="regPw2" autocomplete="new-password">' +
+        '<label for="regInst">🏫 มาจากโรงเรียน / สถาบัน</label><input type="text" id="regInst" maxlength="60" list="regInstL" autocomplete="off" placeholder="เช่น Space Robot หรือชื่อโรงเรียน"><datalist id="regInstL"></datalist>' +
+        '<div class="rhint">พิมพ์ชื่อเต็ม หรือเลือกจากรายการ · ครูใช้แยกกลุ่มนักเรียน</div>' +
         
         '<div class="rmsg" role="status"></div><div class="rb"><button type="button" class="rno" data-r="close">ยกเลิก</button><button type="submit" class="rgo">ส่งคำขอสมัคร</button></div></form>';
       (document.getElementById('gate') || document.body).appendChild(box);
       box.addEventListener('click', function(e){ if(e.target === box || (e.target.closest && e.target.closest('[data-r="close"]'))) box.hidden = true; });
       box.querySelector('form').addEventListener('submit', submit);
     }
+    try{ var fillI = function(){ var dl = document.getElementById('regInstL'); if(dl && window.__inst) dl.innerHTML = window.__inst.list().map(function(n){ return '<option value="' + n.replace(/"/g, '') + '">'; }).join(''); }; fillI(); if(window.__inst) window.__inst.load().then(fillI); }catch(x){}
     box.hidden = false; rmsg(''); var g = box.querySelector('.rgo'); g.disabled = false; g.textContent = 'ส่งคำขอสมัคร';
     setTimeout(function(){ var u = document.getElementById('regUn'); if(u) u.focus(); }, 30);
   }
@@ -14908,6 +14933,8 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     if(!NAME_RE.test(un)) return rmsg('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z 0-9 ภาษาไทย . _ - (ไม่มีช่องว่าง ไม่เกิน 30 ตัว)');
     if(p1.length < 4) return rmsg('รหัสผ่านต้องยาวอย่างน้อย 4 ตัว');
     if(p1 !== p2) return rmsg('รหัสผ่านสองช่องไม่ตรงกัน');
+    var inst = window.__inst ? window.__inst.clean((document.getElementById('regInst') || {}).value) : '';
+    if(inst.length < 2) return rmsg('กรุณาใส่ชื่อโรงเรียนหรือสถาบันที่มา');
     try{ if(window.WEDO_USERS && Object.prototype.hasOwnProperty.call(window.WEDO_USERS, un)) return rmsg('ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น'); }catch(x){}
     var recent = []; try{ recent = (JSON.parse(localStorage.getItem('wedo.reg.ts') || '[]') || []).filter(function(t){ return Date.now() - t < 3600000; }); }catch(x){}
     if(!C || !base()) return rmsg('เครื่องนี้สมัครออนไลน์ไม่ได้ (ต้องเปิดผ่าน https และต่ออินเทอร์เน็ต)');
@@ -14917,7 +14944,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
       return api('req/' + key(un)).then(function(ex){ if(ex) throw new Error('dup');
         return C.importKey('jwk', JSON.parse(rec.pub), RSA, false, ['encrypt']); });
     }).then(function(pk){ return C.encrypt(RSA, pk, ENC.encode(p1)); })
-      .then(function(ct){ return api('req/' + key(un), 'PUT', {u: un, lv: lv, enc: b64(ct), ts: Date.now(), dev: String(navigator.userAgent || '').slice(0, 80)}); })
+      .then(function(ct){ return api('req/' + key(un), 'PUT', {u: un, lv: lv, inst: inst, enc: b64(ct), ts: Date.now(), dev: String(navigator.userAgent || '').slice(0, 80)}); })
       .then(function(){ return api('req/' + key(un)).then(function(back){ if(!back || back.u !== un) throw new Error('verify'); }); })
       .then(function(){
         try{ recent.push(Date.now()); localStorage.setItem('wedo.reg.ts', JSON.stringify(recent)); }catch(x){}
@@ -14948,7 +14975,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     if(!A.list.length) return h + '<p style="margin:2px 0 8px">ยังไม่มีคำขอสมัครใหม่ · นักเรียนกด “📝 สมัครสมาชิกใหม่” ที่หน้าเข้าสู่ระบบ</p>';
     return h + '<div style="margin:2px 0 6px"><button type="button" class="oab" data-ra="all"' + (A.busy ? ' disabled' : '') + '>✅ อนุมัติทั้งหมด (' + A.list.length + ')</button></div>' +
       '<table><thead><tr><th>ชื่อ</th><th>ส่งเมื่อ</th><th></th></tr></thead><tbody>' + A.list.map(function(q){
-        return '<tr><td><b>' + esc(q.u) + '</b></td><td>' + ago(q.ts || 0) + '</td>' +
+        return '<tr><td><b>' + esc(q.u) + '</b><div style="font-size:12px;color:#6b5a7d">🏫 ' + esc(q.inst || 'Space Robot') + '</div></td><td>' + ago(q.ts || 0) + '</td>' +
           '<td><button type="button" data-ra="ok" data-k="' + esc(q.k) + '"' + (A.busy ? ' disabled' : '') + '>✅ อนุมัติ</button><button type="button" class="del" data-ra="no" data-k="' + esc(q.k) + '"' + (A.busy ? ' disabled' : '') + '>❌ ไม่อนุมัติ</button></td></tr>';
       }).join('') + '</tbody></table>';
   };
@@ -14959,7 +14986,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     openKey(window.__REG_KEY, adminPw).then(function(pk){ A.priv = pk; }, function(){ A.keyBad = true; throw new Error('key'); })
     .then(function(){ api('key').then(function(rec){ if(rec && rec.pub) return openKey(rec, adminPw).then(function(k2){ A.priv2 = k2; }); }).catch(function(){}); return api('req'); }).then(function(all){
       var L = [], old = [];
-      Object.keys(all || {}).forEach(function(k){ var q = all[k]; if(!q || !q.u) return; if(Date.now() - (q.ts || 0) > 30 * 86400000) old.push(k); else L.push({k: k, u: q.u, lv: q.lv, ts: q.ts, enc: q.enc}); });
+      Object.keys(all || {}).forEach(function(k){ var q = all[k]; if(!q || !q.u) return; if(Date.now() - (q.ts || 0) > 30 * 86400000) old.push(k); else L.push({k: k, u: q.u, lv: q.lv, inst: q.inst || '', ts: q.ts, enc: q.enc}); });
       old.forEach(function(k){ api('req/' + k, 'DELETE').catch(function(){}); });
       L.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); }); A.list = L; A.stat = '🟢 เชื่อมต่อฐานข้อมูลออนไลน์แล้ว · อัปเดต ' + new Date().toLocaleTimeString('th-TH') + ' · รีเฟรชเองทุก 15 วินาที'; redraw();
     }).catch(function(e){
@@ -14973,7 +15000,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
     var sel = document.querySelector('#oaBox select[data-rlv="' + q.k + '"]'), lv = sel ? sel.value : (q.lv === 'senior' ? 'senior' : 'junior');
     return C.decrypt(RSA, A.priv, unb64(q.enc)).catch(function(e0){ if(A.priv2) return C.decrypt(RSA, A.priv2, unb64(q.enc)); throw e0; }).then(function(pt){
       return window.__oaApi.run('add', {username: q.u, password: DEC.decode(pt), role: 'student', level: lv}, 'อนุมัติ ' + q.u + ' แล้ว');
-    }).then(function(r){ if(!r || !r.ok) return {fail: 'เพิ่ม ' + q.u + ' ใน Google Sheet ไม่สำเร็จ · ถ้าชีตไม่รับรหัส 241565 ต้องตั้งรหัสจัดการใน Apps Script ของชีตให้เป็น 241565'}; return api('req/' + q.k, 'DELETE').then(function(){ return {ok: 1}; }, function(){ return {ok: 1}; }); },
+    }).then(function(r){ if(r && r.ok && window.__inst){ window.__inst.set(q.u, q.inst).catch(function(){}); try{ window.__oaApi.draw(); }catch(x){} } if(!r || !r.ok) return {fail: 'เพิ่ม ' + q.u + ' ใน Google Sheet ไม่สำเร็จ · ถ้าชีตไม่รับรหัส 241565 ต้องตั้งรหัสจัดการใน Apps Script ของชีตให้เป็น 241565'}; return api('req/' + q.k, 'DELETE').then(function(){ return {ok: 1}; }, function(){ return {ok: 1}; }); },
       function(){ return {fail: 'เปิดรหัสของ ' + q.u + ' ไม่ได้ (คำขอนี้ใช้กุญแจเก่า) · กด ❌ แล้วให้สมัครใหม่'}; });
   }
   function done(){ A.busy = false; A.list = (A.list || []).filter(function(q){ return !q.gone; }); redraw(); }
@@ -15025,7 +15052,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v366'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v367'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -16057,7 +16084,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 /* v348: เด็กที่เปิดแอปค้างไว้ได้ระบบใหม่ทันที · เช็กเวอร์ชันบนเซิร์ฟเวอร์ทุก 60 วินาที
    มีเวอร์ชันใหม่ → ขึ้นแถบ "อัปเดต" · ถ้าไม่ได้แข่งอยู่ จะอัปเดตเองตอนสลับกลับมาที่แอปหรือว่างครบ 20 วินาที */
 (function(){
-  var MINE = 'v366', NEWV = '', bar = null, idleT = 0;
+  var MINE = 'v367', NEWV = '', bar = null, idleT = 0;
   function num(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
   function busy(){
     try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return true; }catch(e){}
