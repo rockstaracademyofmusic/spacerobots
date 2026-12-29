@@ -3306,6 +3306,47 @@ html:not(.mComp) .pzmenu [data-pz="cupreg"]{display:none}
 /* v369: ย้ายสถาบัน */
 #oaBox details.oaInst td:nth-child(2),#oaBox details.oaInst td:nth-child(3){white-space:nowrap}
 #oaBox select.oaMv{max-width:170px;min-height:32px;border:2px solid #2B1237;border-radius:10px;font:600 12.5px inherit;font-family:inherit;margin:2px 4px 2px 0;background:#FFF8E1;color:#2B1237}
+
+/* v370: ต่อหุ่น 3 มิติ */
+html:not(.mWedo) #btnBrick3,html:not(.mWedo) #phBrick3{display:none!important}
+#prjHome .ph-r .phB3{background:#FFD21F!important;font-weight:800}
+#b3Ov{position:fixed;inset:0;z-index:9000;background:#FFF8E1;display:flex;flex-direction:column;font-family:inherit;color:#2B1237;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#b3Ov[hidden]{display:none}
+#b3Ov button{font-family:inherit;color:#2B1237;cursor:pointer}
+#b3Ov .b3top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;background:#FFD21F;border-bottom:3px solid #2B1237}
+#b3Ov .b3tt{font-size:18px}
+#b3Ov .b3cnt{font-size:13px;font-weight:700;background:#2B1237;color:#fff;border-radius:999px;padding:2px 10px}
+#b3Ov .b3tools,#b3Ov .b3act{display:flex;gap:6px;flex-wrap:wrap}
+#b3Ov .b3act{margin-left:auto}
+#b3Ov .b3top button{min-height:38px;padding:0 12px;border:2.5px solid #2B1237;border-radius:12px;background:#fff;font-weight:700;font-size:14px;box-shadow:0 3px 0 #2B1237}
+#b3Ov .b3top button.on{background:#2EC27E;color:#fff}
+#b3Ov .b3top button:active{transform:translateY(2px);box-shadow:0 1px 0 #2B1237}
+#b3Ov .b3x{background:#E0334F!important;color:#fff!important;min-width:42px}
+#b3Ov .b3main{flex:1;display:flex;min-height:0}
+#b3Ov .b3side{width:208px;flex-shrink:0;overflow-y:auto;background:#fff;border-right:3px solid #2B1237;padding:8px}
+#b3Ov .b3cols{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px}
+#b3Ov .b3c{aspect-ratio:1;border:2.5px solid #2B1237;border-radius:8px;padding:0;min-width:0!important;min-height:0!important;width:100%;height:auto;box-shadow:none}
+#b3Ov .b3c.on{outline:3px solid #E0334F;outline-offset:1px;transform:scale(1.08)}
+#b3Ov .b3parts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#b3Ov .b3p{min-height:0!important;min-width:0!important;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border:2px solid #d9cfe3;border-radius:12px;background:#fff;font-size:11.5px;font-weight:700;line-height:1.15;text-align:center}
+#b3Ov .b3p.on{border-color:#2B1237;background:#FFF3C4;box-shadow:0 3px 0 #2B1237}
+#b3Ov .b3stage{flex:1;position:relative;min-width:0}
+#b3Ov .b3cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#b3Ov .b3cam{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#b3Ov .b3cam button{width:44px;height:44px;border:2.5px solid #2B1237;border-radius:12px;background:#fff;font-size:20px;font-weight:800;box-shadow:0 3px 0 #2B1237}
+#b3Ov .b3help{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:700;background:rgba(255,255,255,.85);border:2px solid #2B1237;border-radius:10px;padding:4px 8px;pointer-events:none}
+#b3Ov .b3msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#2B1237;color:#fff;font-weight:700;border-radius:999px;padding:6px 14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#b3Ov .b3msg.on{opacity:1}
+@media (max-width:760px){
+  #b3Ov .b3main{flex-direction:column-reverse}
+  #b3Ov .b3side{width:auto;height:150px;border-right:0;border-top:3px solid #2B1237;display:flex;flex-direction:column}
+  #b3Ov .b3cols{display:flex;overflow-x:auto;gap:6px;flex-shrink:0}
+  #b3Ov .b3c{width:30px;height:30px;flex-shrink:0}
+  #b3Ov .b3parts{display:flex;overflow-x:auto;flex-shrink:0}
+  #b3Ov .b3p{width:70px;flex-shrink:0}
+  #b3Ov .b3top button{min-height:34px;padding:0 8px;font-size:13px}
+  #b3Ov .b3help{display:none}
+}
 </style>
 </head>
 <body>
@@ -12147,7 +12188,7 @@ window.__I18N_DICT = {"วางบล็อกที่นี่":"Drop blocks 
     document.body.appendChild(tipBox);
     document.addEventListener('pointerdown', function(e){ if(tipBox && !tipBox.hidden && e.target !== pill && !pill.contains(e.target)) tipBox.hidden = true; }, true);
   }
-  var VER = 'v369';
+  var VER = 'v370';
   function diag(){
     var n = 0, ids = [];
     try{ var l = navigator.getGamepads ? navigator.getGamepads() : []; for(var i = 0; i < l.length; i++) if(l[i]){ n++; ids.push(String(l[i].id).slice(0, 40)); } }catch(e){}
@@ -15089,7 +15130,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
   document.addEventListener('click', function(e){ var p = e.target.closest && e.target.closest('#lvOv [data-lv]'); if(!p) return; setTimeout(function(){ var tb = document.getElementById('tabBlocks'); if(tb) tb.click(); lab(); }, 100); });
 })();
 </script>
-<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v369'; })();</script>
+<script>(function(){ var e = document.getElementById('gateVer'); if(e) e.textContent = 'เวอร์ชัน ' + 'v370'; })();</script>
 <script>(function(){ function fix(){ var f = document.getElementById('gateForm'), a = document.getElementById('oaBtn'), v = document.getElementById('gateVer'); if(!f || !a){ return setTimeout(fix, 300); } if(v && a.nextSibling !== v) f.insertBefore(a, v); } fix(); })();</script>
 <script>
 (function(){
@@ -16121,7 +16162,7 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 /* v348: เด็กที่เปิดแอปค้างไว้ได้ระบบใหม่ทันที · เช็กเวอร์ชันบนเซิร์ฟเวอร์ทุก 60 วินาที
    มีเวอร์ชันใหม่ → ขึ้นแถบ "อัปเดต" · ถ้าไม่ได้แข่งอยู่ จะอัปเดตเองตอนสลับกลับมาที่แอปหรือว่างครบ 20 วินาที */
 (function(){
-  var MINE = 'v369', NEWV = '', bar = null, idleT = 0;
+  var MINE = 'v370', NEWV = '', bar = null, idleT = 0;
   function num(v){ return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
   function busy(){
     try{ if(window.__sumo && window.__sumo._G && window.__sumo._G()) return true; }catch(e){}
@@ -16640,5 +16681,237 @@ window.__REG_KEY = {"pub":"{\"key_ops\":[\"encrypt\"],\"ext\":true,\"alg\":\"RSA
 </script>
 
 
+<script>
+/* v370: 🧱 ต่อหุ่น 3 มิติ (หน้า WeDo 2.0 เท่านั้น) · ตัวต่อขนาดจริง: 1 ปุ่ม = 8 มม., เพลต 3.2 มม., บริก 9.6 มม. */
+(function(){
+  var N = 24, PH = 0.4, SR = 0.3, SHt = 0.2, G = 0.012, MAXH = 90;
+  var COLORS = [['#C91A09','แดง'],['#0055BF','น้ำเงิน'],['#F2CD37','เหลือง'],['#237841','เขียว'],['#F4F4F4','ขาว'],['#1B2A34','ดำ'],['#FE8A18','ส้ม'],['#A0A5A9','เทา'],['#6C6E68','เทาเข้ม'],['#5A93DB','ฟ้า'],['#E4ADC8','ชมพู'],['#81007B','ม่วง'],['#582A12','น้ำตาล'],['#BBE90B','เขียวมะนาว']];
+  var TYPES = [
+    {id:'b11', w:1, d:1, h:3, n:'บริก 1×1'}, {id:'b12', w:1, d:2, h:3, n:'บริก 1×2'}, {id:'b14', w:1, d:4, h:3, n:'บริก 1×4'}, {id:'b16', w:1, d:6, h:3, n:'บริก 1×6'},
+    {id:'b22', w:2, d:2, h:3, n:'บริก 2×2'}, {id:'b24', w:2, d:4, h:3, n:'บริก 2×4'}, {id:'b26', w:2, d:6, h:3, n:'บริก 2×6'},
+    {id:'p11', w:1, d:1, h:1, n:'เพลต 1×1'}, {id:'p12', w:1, d:2, h:1, n:'เพลต 1×2'}, {id:'p14', w:1, d:4, h:1, n:'เพลต 1×4'}, {id:'p22', w:2, d:2, h:1, n:'เพลต 2×2'}, {id:'p24', w:2, d:4, h:1, n:'เพลต 2×4'}, {id:'p28', w:2, d:8, h:1, n:'เพลต 2×8'}, {id:'p44', w:4, d:4, h:1, n:'เพลต 4×4'}, {id:'p66', w:6, d:6, h:1, n:'เพลต 6×6'},
+    {id:'t12', w:1, d:2, h:1, n:'แผ่นเรียบ 1×2', flat:1}, {id:'t22', w:2, d:2, h:1, n:'แผ่นเรียบ 2×2', flat:1},
+    {id:'s12', w:1, d:2, h:3, n:'ลาดเอียง 1×2', slope:1}, {id:'s22', w:2, d:2, h:3, n:'ลาดเอียง 2×2', slope:1}, {id:'s32', w:3, d:2, h:3, n:'ลาดเอียง 3×2', slope:1},
+    {id:'r22', w:2, d:2, h:3, n:'บริกกลม 2×2', round:1}, {id:'r11', w:1, d:1, h:3, n:'บริกกลม 1×1', round:1}
+  ];
+  var T = {}; TYPES.forEach(function(t){ T[t.id] = t; });
+  function U(){ return String(window.WEDO_USER || 'guest'); }
+  function KEY(){ return 'u.' + U() + '.wedo.bricks3d'; }
+
+  /* ---------- เรขาคณิต ---------- */
+  function Mesh(){ this.p = []; this.n = []; }
+  Mesh.prototype.tri = function(a, b, c, nx, ny, nz){
+    if(nx === undefined){ var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2], vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2]; nx = uy*vz-uz*vy; ny = uz*vx-ux*vz; nz = ux*vy-uy*vx; var l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; }
+    this.p.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]); for(var i = 0; i < 3; i++) this.n.push(nx, ny, nz);
+  };
+  Mesh.prototype.quad = function(a, b, c, d){ this.tri(a, b, c); this.tri(a, c, d); };
+  Mesh.prototype.box = function(x0, y0, z0, x1, y1, z1, noBottom){
+    var A=[x0,y0,z0], B=[x1,y0,z0], C=[x1,y0,z1], D=[x0,y0,z1], E=[x0,y1,z0], F=[x1,y1,z0], H=[x1,y1,z1], I=[x0,y1,z1];
+    this.quad(E, I, H, F); if(!noBottom) this.quad(A, B, C, D);
+    this.quad(A, E, F, B); this.quad(C, H, I, D); this.quad(D, I, E, A); this.quad(B, F, H, C);
+  };
+  Mesh.prototype.cyl = function(cx, cz, y0, y1, r, seg, cap){
+    for(var i = 0; i < seg; i++){
+      var a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+      var x0 = cx + Math.cos(a0) * r, z0 = cz + Math.sin(a0) * r, x1 = cx + Math.cos(a1) * r, z1 = cz + Math.sin(a1) * r;
+      var am = (a0 + a1) / 2, nx = Math.cos(am), nz = Math.sin(am);
+      this.tri([x0,y0,z0], [x0,y1,z0], [x1,y1,z1], nx, 0, nz); this.tri([x0,y0,z0], [x1,y1,z1], [x1,y0,z1], nx, 0, nz);
+      if(cap !== false) this.tri([cx,y1,cz], [x1,y1,z1], [x0,y1,z0], 0, 1, 0);
+    }
+  };
+  function studs(m, w, d, y, seg, rows){ for(var x = 0; x < w; x++) for(var z = 0; z < d; z++){ if(rows && rows.indexOf(z) < 0) continue; m.cyl(x + 0.5, z + 0.5, y, y + SHt, SR, seg); } }
+  function build(t){
+    var m = new Mesh(), H = t.h * PH;
+    if(t.slope){
+      /* ด้านหลัง (z=0) สูงเต็ม มีปุ่มแถวแรก · ลาดลงไปด้านหน้า (z=d) */
+      var w = t.w - G, x0 = G, zb = G, zt = 1 - G * 0, zf = t.d - G, lip = 0.12;
+      var P = [[zb, 0], [zf, 0], [zf, lip], [zt, H], [zb, H]];
+      var L = P.map(function(q){ return [x0, q[1], q[0]]; }), R = P.map(function(q){ return [w, q[1], q[0]]; });
+      m.tri(L[0], L[1], L[2]); m.tri(L[0], L[2], L[3]); m.tri(L[0], L[3], L[4]);
+      m.tri(R[0], R[2], R[1]); m.tri(R[0], R[3], R[2]); m.tri(R[0], R[4], R[3]);
+      for(var i = 0; i < P.length; i++){ var j = (i + 1) % P.length; m.quad(L[i], R[i], R[j], L[j]); }
+      studs(m, t.w, t.d, H, 16, [0]);
+    }else if(t.round){
+      var r = t.w / 2 - G, c = t.w / 2;
+      m.cyl(c, c, 0, H, r, 28, true);
+      if(t.w > 1) studs(m, t.w, t.d, H, 16); else m.cyl(c, c, H, H + SHt, SR, 16);
+    }else{
+      m.box(G, 0, G, t.w - G, H, t.d - G);
+      if(!t.flat) studs(m, t.w, t.d, H, 16);
+    }
+    return m;
+  }
+  function baseMesh(){ var m = new Mesh(); m.box(0, -0.25, 0, N, 0, N); studs(m, N, N, 0, 10); return m; }
+
+  /* ---------- คณิต ---------- */
+  function mul(a, b){ var o = new Float32Array(16); for(var i = 0; i < 4; i++) for(var j = 0; j < 4; j++){ var s = 0; for(var k = 0; k < 4; k++) s += a[k*4+j] * b[i*4+k]; o[i*4+j] = s; } return o; }
+  function persp(f, as, n, fa){ var t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / as; o[5] = t; o[10] = (fa + n) / (n - fa); o[11] = -1; o[14] = 2 * fa * n / (n - fa); return o; }
+  function look(e, c){ var fx = c[0]-e[0], fy = c[1]-e[1], fz = c[2]-e[2], l = Math.hypot(fx, fy, fz); fx /= l; fy /= l; fz /= l;
+    var sx = fy*0 - fz*1, sy = fz*0 - fx*0, sz = fx*1 - fy*0; l = Math.hypot(sx, sy, sz); sx /= l; sy /= l; sz /= l;
+    var ux = sy*fz - sz*fy, uy = sz*fx - sx*fz, uz = sx*fy - sy*fx;
+    var o = new Float32Array([sx, ux, -fx, 0, sy, uy, -fy, 0, sz, uz, -fz, 0, 0, 0, 0, 1]);
+    o[12] = -(sx*e[0] + sy*e[1] + sz*e[2]); o[13] = -(ux*e[0] + uy*e[1] + uz*e[2]); o[14] = fx*e[0] + fy*e[1] + fz*e[2]; return {m: o, f: [fx,fy,fz], s: [sx,sy,sz], u: [ux,uy,uz]}; }
+  function model(px, py, pz, rot, w, d){ var c = Math.cos(rot * Math.PI / 2), s = Math.sin(rot * Math.PI / 2);
+    var tx = -w / 2, tz = -d / 2;
+    return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, px + c*tx + s*tz, py, pz - s*tx + c*tz, 1]); }
+
+  /* ---------- สถานะ ---------- */
+  var ov, cv, gl, prog, loc = {}, meshes = {}, baseBuf, parts = [], hist = [], tool = 'add', cur = 'b24', col = 0, rot = 0, ghost = null;
+  var cam = {th: -0.75, ph: 0.85, dist: 30, tx: N / 2, ty: 0, tz: N / 2}, view = null, dirty = true;
+  function save(){ try{ localStorage.setItem(KEY(), JSON.stringify(parts.map(function(q){ return [q.t, q.x, q.y, q.z, q.r, q.c]; }))); }catch(e){} }
+  function load(){ parts = []; try{ var a = JSON.parse(localStorage.getItem(KEY()) || '[]'); (a || []).forEach(function(q){ if(T[q[0]]) parts.push({t: q[0], x: q[1]|0, y: q[2]|0, z: q[3]|0, r: q[4]&3, c: q[5]|0}); }); }catch(e){} }
+  function snap(){ hist.push(JSON.stringify(parts)); if(hist.length > 60) hist.shift(); }
+  function fp(t, r){ return r & 1 ? [t.d, t.w] : [t.w, t.d]; }
+  function hmap(skip){ var h = new Int16Array(N * N); parts.forEach(function(q){ if(q === skip) return; var t = T[q.t], f = fp(t, q.r); for(var x = q.x; x < q.x + f[0]; x++) for(var z = q.z; z < q.z + f[1]; z++){ if(x >= 0 && z >= 0 && x < N && z < N){ var k = x + z * N; h[k] = Math.max(h[k], q.y + t.h); } } }); return h; }
+
+  /* ---------- GL ---------- */
+  var VS = 'attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec3 vW;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;gl_Position=uVP*w;}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;uniform vec4 uC;uniform vec3 uE;void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(0.45,0.85,0.35));vec3 L2=normalize(vec3(-0.6,0.35,-0.5));float d=max(dot(n,L),0.0);float d2=max(dot(n,L2),0.0)*0.28;vec3 V=normalize(uE-vW);vec3 Hh=normalize(L+V);float sp=pow(max(dot(n,Hh),0.0),48.0)*0.45;float amb=0.36+0.14*n.y;vec3 c=uC.rgb*(amb+d*0.72+d2)+vec3(sp);gl_FragColor=vec4(c,uC.a);}';
+  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  function upload(m){ var b = {p: gl.createBuffer(), n: gl.createBuffer(), c: m.p.length / 3};
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.p), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.n), gl.STATIC_DRAW); return b; }
+  function initGL(){
+    gl = cv.getContext('webgl', {antialias: true, alpha: false}) || cv.getContext('experimental-webgl'); if(!gl) return false;
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+    ['aP', 'aN'].forEach(function(a){ loc[a] = gl.getAttribLocation(prog, a); gl.enableVertexAttribArray(loc[a]); });
+    ['uVP', 'uM', 'uC', 'uE'].forEach(function(u){ loc[u] = gl.getUniformLocation(prog, u); });
+    TYPES.forEach(function(t){ meshes[t.id] = upload(build(t)); }); baseBuf = upload(baseMesh());
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.CULL_FACE); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); return true;
+  }
+  function hex(h, a){ var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, a == null ? 1 : a]; }
+  function drawBuf(b, M, c){ gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.vertexAttribPointer(loc.aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.vertexAttribPointer(loc.aN, 3, gl.FLOAT, false, 0, 0); gl.uniformMatrix4fv(loc.uM, false, M); gl.uniform4fv(loc.uC, c); gl.drawArrays(gl.TRIANGLES, 0, b.c); }
+  function partM(q){ var t = T[q.t], f = fp(t, q.r); return model(q.x + f[0] / 2, q.y * PH, q.z + f[1] / 2, q.r, t.w, t.d); }
+  function eye(){ return [cam.tx + cam.dist * Math.cos(cam.ph) * Math.cos(cam.th), cam.ty + cam.dist * Math.sin(cam.ph), cam.tz + cam.dist * Math.cos(cam.ph) * Math.sin(cam.th)]; }
+  function render(){
+    if(!dirty || !gl || ov.hidden) return; dirty = false;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(1, cv.clientWidth * dpr | 0), Hh = Math.max(1, cv.clientHeight * dpr | 0);
+    if(cv.width !== W || cv.height !== Hh){ cv.width = W; cv.height = Hh; }
+    gl.viewport(0, 0, W, Hh); gl.clearColor(0.86, 0.93, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    var e = eye(); view = look(e, [cam.tx, cam.ty, cam.tz]); view.e = e; view.fov = 0.8; view.as = W / Hh;
+    gl.uniformMatrix4fv(loc.uVP, false, mul(persp(view.fov, view.as, 0.3, 400), view.m)); gl.uniform3fv(loc.uE, e);
+    drawBuf(baseBuf, model(0, 0, 0, 0, 0, 0), hex('#4B9F4A'));
+    parts.forEach(function(q){ drawBuf(meshes[q.t], partM(q), hex(COLORS[q.c] ? COLORS[q.c][0] : '#999')); });
+    if(ghost && tool === 'add'){ gl.enable(gl.BLEND); gl.depthMask(false); drawBuf(meshes[ghost.t], partM(ghost), ghost.bad ? [1, 0.2, 0.2, 0.45] : hex(COLORS[col][0], 0.55)); gl.depthMask(true); gl.disable(gl.BLEND); }
+    else if(ghost && ghost.hit){ gl.enable(gl.BLEND); gl.depthMask(false); var q = ghost.hit; drawBuf(meshes[q.t], partM(q), tool === 'del' ? [1, 0.15, 0.15, 0.55] : hex(COLORS[col][0], 0.75)); gl.depthMask(true); gl.disable(gl.BLEND); }
+  }
+  function loop(){ if(ov && !ov.hidden){ render(); requestAnimationFrame(loop); } }
+
+  /* ---------- เล็งเป้า ---------- */
+  function ray(px, py){
+    var r = cv.getBoundingClientRect(), nx = (px - r.left) / r.width * 2 - 1, ny = 1 - (py - r.top) / r.height * 2, k = Math.tan(view.fov / 2);
+    var d = [0, 0, 0]; for(var i = 0; i < 3; i++) d[i] = view.f[i] + view.s[i] * nx * k * view.as + view.u[i] * ny * k;
+    var l = Math.hypot(d[0], d[1], d[2]); return {o: view.e, d: [d[0]/l, d[1]/l, d[2]/l]};
+  }
+  function slab(R, mn, mx){ var t0 = -1e9, t1 = 1e9, ax = -1, sg = 0;
+    for(var i = 0; i < 3; i++){ if(Math.abs(R.d[i]) < 1e-9){ if(R.o[i] < mn[i] || R.o[i] > mx[i]) return null; continue; }
+      var a = (mn[i] - R.o[i]) / R.d[i], b = (mx[i] - R.o[i]) / R.d[i], s = -1; if(a > b){ var tt = a; a = b; b = tt; s = 1; }
+      if(a > t0){ t0 = a; ax = i; sg = R.d[i] > 0 ? -1 : 1; } if(b < t1) t1 = b; if(t0 > t1) return null; }
+    return t0 > 0 ? {t: t0, ax: ax, sg: sg} : null; }
+  function pick(px, py){
+    var R = ray(px, py), best = null;
+    parts.forEach(function(q){ var t = T[q.t], f = fp(t, q.r), h = slab(R, [q.x, q.y * PH, q.z], [q.x + f[0], (q.y + t.h) * PH, q.z + f[1]]); if(h && (!best || h.t < best.t)){ best = h; best.q = q; } });
+    if(R.d[1] < 0){ var tb = -R.o[1] / R.d[1], bx = R.o[0] + R.d[0] * tb, bz = R.o[2] + R.d[2] * tb; if(bx >= 0 && bz >= 0 && bx < N && bz < N && (!best || tb < best.t)) best = {t: tb, ax: 1, sg: 1, q: null}; }
+    if(!best) return null; best.p = [R.o[0] + R.d[0] * best.t, R.o[1] + R.d[1] * best.t, R.o[2] + R.d[2] * best.t]; return best;
+  }
+  function aim(px, py){
+    var h = pick(px, py); if(!h){ ghost = null; dirty = true; return; }
+    if(tool !== 'add'){ ghost = {hit: h.q}; dirty = true; return; }
+    var p = h.p.slice(); if(h.ax !== 1 || h.sg < 0){ p[h.ax] += h.sg * 0.5; }
+    var t = T[cur], f = fp(t, rot), cx = Math.floor(p[0]), cz = Math.floor(p[2]);
+    var x0 = Math.max(0, Math.min(N - f[0], cx - ((f[0] - 1) >> 1))), z0 = Math.max(0, Math.min(N - f[1], cz - ((f[1] - 1) >> 1)));
+    var hm = hmap(), y = 0; for(var x = x0; x < x0 + f[0]; x++) for(var z = z0; z < z0 + f[1]; z++) y = Math.max(y, hm[x + z * N]);
+    ghost = {t: cur, x: x0, y: y, z: z0, r: rot, c: col, bad: y + t.h > MAXH}; dirty = true;
+  }
+  function act(px, py){
+    aim(px, py); if(!ghost) return;
+    if(tool === 'add'){ if(ghost.bad){ say('สูงเกินไปแล้ว'); return; } snap(); parts.push({t: ghost.t, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: col}); }
+    else if(ghost.hit){ snap(); if(tool === 'del') parts.splice(parts.indexOf(ghost.hit), 1); else if(tool === 'paint') ghost.hit.c = col; else if(tool === 'copy'){ hist.pop(); cur = ghost.hit.t; col = ghost.hit.c; rot = ghost.hit.r; setTool('add'); ui(); } }
+    save(); aim(px, py); count();
+  }
+
+  /* ---------- UI ---------- */
+  function say(t){ var m = ov.querySelector('.b3msg'); if(!m) return; m.textContent = t; m.classList.add('on'); clearTimeout(say._t); say._t = setTimeout(function(){ m.classList.remove('on'); }, 1600); }
+  function count(){ var c = ov.querySelector('.b3cnt'); if(c) c.textContent = parts.length + ' ชิ้น'; }
+  function icon(t, color){
+    var w = t.w, d = t.d, s = Math.min(34 / ((w + d) * 0.87), 30 / ((w + d) * 0.5 + t.h * 0.4 + 0.3), 13), hh = t.h * 0.4 * s;
+    var ox = 22 + (d - w) * s * 0.87 / 2, oy = 24 - ((w + d) * s * 0.5 - hh - s * 0.25) / 2;
+    function P(x, y, z){ return [ox + (x - z) * s * 0.87, oy + (x + z) * s * 0.5 - y]; }
+    var top = [P(0, hh, 0), P(w, hh, 0), P(w, hh, d), P(0, hh, d)], L = [P(0, hh, d), P(w, hh, d), P(w, 0, d), P(0, 0, d)], R = [P(w, hh, 0), P(w, hh, d), P(w, 0, d), P(w, 0, 0)];
+    if(t.slope){ top = [P(0, hh, 0), P(w, hh, 0), P(w, hh, 1), P(0, hh, 1)]; L = [P(0, 2, d), P(w, 2, d), P(w, 0, d), P(0, 0, d)]; R = [P(w, hh, 0), P(w, hh, 1), P(w, 2, d), P(w, 0, d), P(w, 0, 0)]; var sl = [P(0, hh, 1), P(w, hh, 1), P(w, 2, d), P(0, 2, d)]; }
+    function poly(a, f){ return '<polygon points="' + a.map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="' + f + '" stroke="#2B1237" stroke-width="1" stroke-linejoin="round"/>'; }
+    var g = poly(L, 'rgba(0,0,0,.25)') + poly(R, 'rgba(0,0,0,.12)'); g = poly(L, color) + poly(L, 'rgba(0,0,0,.22)') + poly(R, color) + poly(R, 'rgba(0,0,0,.1)') + (sl ? poly(sl, color) + poly(sl, 'rgba(255,255,255,.12)') : '') + poly(top, color) + poly(top, 'rgba(255,255,255,.18)');
+    if(!t.flat){ for(var x = 0; x < w; x++) for(var z = 0; z < (t.slope ? 1 : d); z++){ var c = P(x + 0.5, hh, z + 0.5); g += '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + (c[1] - 1.5).toFixed(1) + '" rx="' + (s * 0.3).toFixed(1) + '" ry="' + (s * 0.18).toFixed(1) + '" fill="' + color + '" stroke="#2B1237" stroke-width=".8"/>'; } }
+    if(t.round){ var cc = P(w / 2, hh, d / 2), rr = w * s * 0.62; g = '<rect x="' + (cc[0] - rr).toFixed(1) + '" y="' + cc[1].toFixed(1) + '" width="' + (rr * 2).toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="' + color + '" stroke="#2B1237"/><rect x="' + (cc[0] - rr).toFixed(1) + '" y="' + cc[1].toFixed(1) + '" width="' + (rr * 2).toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="rgba(0,0,0,.15)"/><ellipse cx="' + cc[0].toFixed(1) + '" cy="' + (cc[1] + hh).toFixed(1) + '" rx="' + rr.toFixed(1) + '" ry="' + (rr * 0.55).toFixed(1) + '" fill="' + color + '" stroke="#2B1237"/><ellipse cx="' + cc[0].toFixed(1) + '" cy="' + cc[1].toFixed(1) + '" rx="' + rr.toFixed(1) + '" ry="' + (rr * 0.55).toFixed(1) + '" fill="' + color + '" stroke="#2B1237"/><ellipse cx="' + cc[0].toFixed(1) + '" cy="' + (cc[1] - 2).toFixed(1) + '" rx="' + (rr * 0.45).toFixed(1) + '" ry="' + (rr * 0.25).toFixed(1) + '" fill="' + color + '" stroke="#2B1237"/>'; }
+    return '<svg viewBox="0 0 44 46" width="40" height="42" aria-hidden="true">' + g + '</svg>';
+  }
+  function ui(){
+    var pl = ov.querySelector('.b3parts'), cl = ov.querySelector('.b3cols');
+    pl.innerHTML = TYPES.map(function(t){ return '<button type="button" class="b3p' + (t.id === cur ? ' on' : '') + '" data-p="' + t.id + '" aria-pressed="' + (t.id === cur) + '" title="' + t.n + '">' + icon(t, COLORS[col][0]) + '<span>' + t.n.replace(/^(บริก|เพลต|แผ่นเรียบ|ลาดเอียง|บริกกลม) /, function(a){ return a.trim() + '<br>'; }) + '</span></button>'; }).join('');
+    cl.innerHTML = COLORS.map(function(c, i){ return '<button type="button" class="b3c' + (i === col ? ' on' : '') + '" data-c="' + i + '" style="background:' + c[0] + '" aria-label="สี' + c[1] + '" aria-pressed="' + (i === col) + '" title="' + c[1] + '"></button>'; }).join('');
+    ov.querySelectorAll('[data-tool]').forEach(function(b){ var on = b.dataset.tool === tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    count(); dirty = true;
+  }
+  function setTool(t){ tool = t; ghost = null; ui(); }
+  function make(){
+    ov = document.createElement('div'); ov.id = 'b3Ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ต่อหุ่น 3 มิติ');
+    ov.innerHTML = '<div class="b3top"><b class="b3tt">🧱 ต่อหุ่น 3 มิติ</b><span class="b3cnt">0 ชิ้น</span>' +
+      '<div class="b3tools"><button type="button" data-tool="add" title="วางชิ้นใหม่">➕ ต่อ</button><button type="button" data-tool="paint" title="แตะชิ้นเพื่อเปลี่ยนเป็นสีที่เลือก">🎨 ทาสี</button><button type="button" data-tool="copy" title="แตะชิ้นเพื่อหยิบแบบเดียวกัน">🫳 หยิบแบบ</button><button type="button" data-tool="del" title="แตะชิ้นเพื่อเอาออก">❌ เอาออก</button></div>' +
+      '<div class="b3act"><button type="button" data-b3="rot" title="หมุนชิ้น (R)">🔄 หมุนชิ้น</button><button type="button" data-b3="undo" title="ย้อนกลับ (Ctrl+Z)">↶ ย้อน</button><button type="button" data-b3="clear" title="ล้างทั้งหมด">🗑 ล้าง</button><button type="button" class="b3x" data-b3="close" aria-label="ปิด">✕</button></div></div>' +
+      '<div class="b3main"><div class="b3side"><div class="b3cols" role="group" aria-label="สี"></div><div class="b3parts" role="group" aria-label="ชิ้นส่วน"></div></div>' +
+      '<div class="b3stage"><canvas class="b3cv" aria-label="พื้นที่ต่อตัวต่อ 3 มิติ: ลากเพื่อหมุนมุมมอง แตะเพื่อวางชิ้น"></canvas>' +
+      '<div class="b3cam"><button type="button" data-b3="zin" aria-label="ซูมเข้า">＋</button><button type="button" data-b3="zout" aria-label="ซูมออก">－</button><button type="button" data-b3="home" aria-label="มุมเริ่มต้น">🎥</button></div>' +
+      '<div class="b3help">ลาก = หมุนมุมมอง · แตะ = วางชิ้น · 2 นิ้ว = ซูม</div><div class="b3msg" role="status" aria-live="polite"></div></div></div>';
+    document.body.appendChild(ov); cv = ov.querySelector('canvas');
+    if(!initGL()){ ov.querySelector('.b3stage').innerHTML = '<p style="padding:20px">เครื่องนี้ไม่รองรับภาพ 3 มิติ (WebGL)</p>'; }
+    ov.addEventListener('click', function(ev){
+      var b = ev.target.closest('button'); if(!b) return;
+      if(b.dataset.p){ cur = b.dataset.p; if(tool !== 'add') tool = 'add'; ui(); return; }
+      if(b.dataset.c){ col = +b.dataset.c; if(tool === 'del' || tool === 'copy') tool = 'add'; ui(); return; }
+      if(b.dataset.tool){ setTool(b.dataset.tool); return; }
+      var a = b.dataset.b3;
+      if(a === 'close') close();
+      else if(a === 'rot'){ rot = (rot + 1) & 3; if(lastXY) aim(lastXY[0], lastXY[1]); dirty = true; say('หมุนชิ้น ' + rot * 90 + '°'); }
+      else if(a === 'undo'){ if(hist.length){ parts = JSON.parse(hist.pop()); save(); count(); ghost = null; dirty = true; } else say('ย้อนไม่ได้แล้ว'); }
+      else if(a === 'clear'){ if(!parts.length) return; if(b.dataset.sure){ snap(); parts = []; save(); count(); dirty = true; delete b.dataset.sure; b.textContent = '🗑 ล้าง'; say('ล้างแล้ว · กด ↶ ย้อน เพื่อเอากลับ'); } else { b.dataset.sure = 1; b.textContent = 'กดอีกครั้ง'; setTimeout(function(){ delete b.dataset.sure; b.textContent = '🗑 ล้าง'; }, 2500); } }
+      else if(a === 'zin'){ cam.dist = Math.max(6, cam.dist * 0.82); dirty = true; }
+      else if(a === 'zout'){ cam.dist = Math.min(90, cam.dist * 1.22); dirty = true; }
+      else if(a === 'home'){ cam.th = -0.75; cam.ph = 0.85; cam.dist = 30; cam.tx = N / 2; cam.tz = N / 2; dirty = true; }
+    });
+    var P = {}, down = null, moved = false, pinch = 0, lastXY = null;
+    cv.addEventListener('pointerdown', function(e){ cv.setPointerCapture(e.pointerId); P[e.pointerId] = [e.clientX, e.clientY]; var k = Object.keys(P); if(k.length === 1){ down = [e.clientX, e.clientY, cam.th, cam.ph]; moved = false; } else { moved = true; var a = P[k[0]], b = P[k[1]]; pinch = [Math.hypot(a[0]-b[0], a[1]-b[1]), cam.dist]; } });
+    cv.addEventListener('pointermove', function(e){
+      lastXY = [e.clientX, e.clientY];
+      if(!P[e.pointerId]){ if(e.pointerType === 'mouse') aim(e.clientX, e.clientY); return; }
+      P[e.pointerId] = [e.clientX, e.clientY]; var k = Object.keys(P);
+      if(k.length >= 2 && pinch){ var a = P[k[0]], b = P[k[1]], dd = Math.hypot(a[0]-b[0], a[1]-b[1]); cam.dist = Math.max(6, Math.min(90, pinch[1] * pinch[0] / Math.max(dd, 10))); dirty = true; return; }
+      if(down){ var dx = e.clientX - down[0], dy = e.clientY - down[1]; if(!moved && Math.hypot(dx, dy) > 7) moved = true;
+        if(moved){ cam.th = down[2] + dx * 0.008; cam.ph = Math.max(0.12, Math.min(1.5, down[3] + dy * 0.006)); ghost = null; dirty = true; } }
+    });
+    function up(e){ var was = P[e.pointerId]; delete P[e.pointerId]; if(Object.keys(P).length < 2) pinch = 0;
+      if(was && down && !moved && !Object.keys(P).length) act(e.clientX, e.clientY);
+      if(!Object.keys(P).length) down = null; }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function(e){ delete P[e.pointerId]; down = null; pinch = 0; });
+    cv.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse' && !P[e.pointerId]){ ghost = null; dirty = true; } });
+    cv.addEventListener('wheel', function(e){ e.preventDefault(); cam.dist = Math.max(6, Math.min(90, cam.dist * (e.deltaY > 0 ? 1.1 : 0.9))); dirty = true; }, {passive: false});
+    document.addEventListener('keydown', function(e){ if(ov.hidden) return; if(e.key === 'r' || e.key === 'R'){ ov.querySelector('[data-b3="rot"]').click(); } else if((e.ctrlKey || e.metaKey) && e.key === 'z'){ e.preventDefault(); ov.querySelector('[data-b3="undo"]').click(); } else if(e.key === 'Escape') close(); });
+    window.addEventListener('resize', function(){ dirty = true; });
+  }
+  function open(){ if(!ov) make(); load(); hist = []; ghost = null; ov.hidden = false; document.documentElement.classList.add('b3On'); ui(); dirty = true; requestAnimationFrame(loop); }
+  function close(){ if(ov){ ov.hidden = true; } document.documentElement.classList.remove('b3On'); }
+  window.__brick3d = {open: open, close: close, _parts: function(){ return parts; }, _cam: cam};
+
+  /* ปุ่มเปิด: หน้า WeDo 2.0 เท่านั้น */
+  function btn(){
+    var r = document.getElementById('row1'), b = document.getElementById('btnBrick3');
+    if(r && !b){ b = document.createElement('button'); b.type = 'button'; b.id = 'btnBrick3'; b.className = 'diagbtn'; b.title = 'ต่อหุ่นจากตัวต่อแบบ 3 มิติ'; b.textContent = '🧱 ต่อหุ่น 3D'; b.addEventListener('click', open);
+      var d = document.getElementById('btnDiag'); if(d && d.parentNode === r) r.insertBefore(b, d.nextSibling); else r.appendChild(b); }
+    var ph = document.querySelector('#prjHome .ph-r');
+    if(ph && !document.getElementById('phBrick3')){ var c = document.createElement('button'); c.type = 'button'; c.id = 'phBrick3'; c.className = 'phB3'; c.textContent = '🧱 ต่อหุ่น 3D'; c.title = 'ต่อหุ่นจากตัวต่อแบบ 3 มิติ'; c.addEventListener('click', open); ph.insertBefore(c, ph.querySelector('[data-ph="inst"]') || null); }
+    if(ov && !ov.hidden && !document.documentElement.classList.contains('mWedo')) close();
+  }
+  btn(); setInterval(btn, 1500);
+})();
+</script>
 </body>
 </html>
