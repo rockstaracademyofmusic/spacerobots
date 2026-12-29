@@ -1,0 +1,5 @@
+parts3d.json contains 3D part geometry converted from the LDraw.org Parts Library
+(https://library.ldraw.org), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Original part authors are listed in each LDraw part file. Changes: geometry flattened, re-oriented,
+re-scaled and quantised for the Space Robots 3D builder; trademark logo geometry removed.
+LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this app.
